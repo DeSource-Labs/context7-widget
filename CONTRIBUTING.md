@@ -135,10 +135,13 @@ changelogs.
   `@typescript-eslint` requires `<6.1`. Keep TypeScript 5.9 inside the Nuxt package because `@nuxt/module-builder`
   requires `^5.9.3`. Resolve these peers from each package with `resolvePeersFromWorkspaceRoot: false`.
 - Declare Vitest directly in the Nuxt package so `@nuxt/test-utils` and the test runner resolve the same version.
-- Keep `@angular/build` at `22.2.4`: `22.2.5` adds `@oxc-parser/binding-wasm32-wasi@0.150.0`, which pins
-  `@emnapi/core` and `@emnapi/runtime` to `2.0.0-alpha.3`. Its `@napi-rs/wasm-runtime` dependency requires newer
-  peers, so `pnpm check:peers` fails. Remove the pin when Angular ships a compatible WASM dependency tree.
-- Run `pnpm update -r --latest`, `pnpm check:peers`, and `pnpm audit:prod` after changing manifests.
+- `@angular/build` 22.3.0 uses `@oxc-parser/binding-wasm32-wasi@0.158.0`, which pins `@emnapi/core` and
+  `@emnapi/runtime` to `2.0.0-alpha.6`. Keep the scoped `@napi-rs/wasm-runtime` override at `1.2.5`, the latest
+  version supporting those peers. Remove it when Angular ships a compatible WASM dependency tree.
+- `@nuxt/module-builder` 1.0.4 requires `vue-sfc-transformer` 0.3.x, while its `mkdist` 2.4.1 dependency still
+  declares 0.1.x. Keep the peer exception scoped to the installed transformer version and verify Nuxt builds.
+- Run `pnpm update -r --latest '!typescript'`, `pnpm dedupe`, `pnpm check:peers`, and `pnpm audit:prod` after
+  changing manifests. Update TypeScript within the compatible ranges above.
 - Keep a dependency below `latest` only when a named consumer cannot support the newer release. Document that reason
   next to the constraint or in the change that introduces it. Releases inside pnpm's minimum release age window must
   also wait until they are eligible.
