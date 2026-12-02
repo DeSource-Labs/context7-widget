@@ -48,6 +48,10 @@
           This is a working widget. Adjust its text, style, placement, and behavior in the live preview. When it feels
           right, choose your integration below and copy the code.
         </p>
+        <p>
+          To download the widget only when someone opens chat, follow the
+          <a href="#load-on-first-interaction">load on first interaction guide</a> for your framework.
+        </p>
         <p class="prerequisite">
           Before connecting your library, enable its widget in Context7's Admin → Chat settings and allow your site's
           domain.
@@ -325,6 +329,8 @@
         </div>
       </div>
     </section>
+
+    <DeferredLoadingSection />
 
     <section id="positions" class="examples-section examples-section--positions">
       <div class="section-heading">
