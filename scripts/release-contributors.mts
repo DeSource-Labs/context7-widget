@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
@@ -38,6 +38,14 @@ interface AuthorsPage {
   };
 }
 
+interface LocalContributor {
+  author: GitAuthor;
+  representativeCommit: string;
+  isPrimaryAuthor: boolean;
+  inPreviousHistory: boolean;
+  inRelease: boolean;
+}
+
 export async function readReleaseContributors(
   options: GitHubOptions & {
     directory: string;
@@ -46,8 +54,7 @@ export async function readReleaseContributors(
     excludedContributors?: string[];
   }
 ): Promise<ReleaseContributors> {
-  const git = async (...args: string[]) =>
-    (await execFileAsync('git', args, { cwd: options.directory, maxBuffer: 32 * 1024 * 1024 })).stdout.trim();
+  const git = async (...args: string[]) => (await execFileAsync('git', args, { cwd: options.directory })).stdout.trim();
 
   if ((await git('rev-parse', '--is-shallow-repository')) === 'true') {
     throw new Error('Contributor credits require complete Git history. Fetch all history and tags first.');
@@ -56,13 +63,130 @@ export async function readReleaseContributors(
   // An existing release must stay pinned to its tag, even when HEAD has advanced.
   const hasTag = (await git('tag', '--list', options.version)) === options.version;
   const releaseRef = hasTag ? `refs/tags/${options.version}` : 'HEAD';
-  const releaseIds = (await git('rev-list', releaseRef, '--')).split('\n').filter(Boolean);
-  const previousIds = options.previousVersion
-    ? (await git('rev-list', `refs/tags/${options.previousVersion}`, '--')).split('\n').filter(Boolean)
-    : [];
-  const commits = await readCommitAuthors([...new Set([...releaseIds, ...previousIds])], options);
+  const releaseCommit = await git('rev-parse', '--verify', `${releaseRef}^{commit}`);
+  const previousCommit = options.previousVersion
+    ? await git('rev-parse', '--verify', `refs/tags/${options.previousVersion}^{commit}`)
+    : undefined;
+  const excluded = new Set(
+    (options.excludedContributors ?? []).map((identity) => identity.trim().replace(/^@/, '').toLowerCase())
+  );
+  const identities = new Map<string, LocalContributor>();
 
-  return summarizeContributors(commits, new Set(releaseIds), new Set(previousIds), options.excludedContributors);
+  // Scan the release first to retain its Git names when a profile has no display name.
+  await scanGitHistory(
+    options.directory,
+    previousCommit ? `${previousCommit}..${releaseCommit}` : releaseCommit,
+    false,
+    identities,
+    excluded
+  );
+  if (previousCommit) await scanGitHistory(options.directory, previousCommit, true, identities, excluded);
+
+  const representatives = [
+    ...new Set([...identities.values()].map(({ representativeCommit }) => representativeCommit))
+  ];
+  const commits = await readCommitAuthors(representatives, options);
+  return summarizeContributors(identities, commits, excluded);
+}
+
+async function scanGitHistory(
+  directory: string,
+  range: string,
+  previous: boolean,
+  identities: Map<string, LocalContributor>,
+  excluded: ReadonlySet<string>
+): Promise<void> {
+  const child = spawn(
+    'git',
+    [
+      '-c',
+      'trailer.separators=:',
+      'log',
+      '-z',
+      '--no-show-signature',
+      '--no-patch',
+      '--no-notes',
+      '--encoding=UTF-8',
+      '--format=%H%x00%an%x00%ae%x00%(trailers:key=Co-authored-by,valueonly,unfold=true,separator=%x0a)',
+      range,
+      '--'
+    ],
+    { cwd: directory, stdio: ['ignore', 'pipe', 'pipe'] }
+  );
+  child.stdout.setEncoding('utf8');
+  child.stderr.setEncoding('utf8');
+  let stderr = '';
+  child.stderr.on('data', (chunk: string) => {
+    stderr = (stderr + chunk).slice(-8192);
+  });
+  const completion = new Promise<void>((resolve, reject) => {
+    child.once('error', reject);
+    child.once('close', (code, signal) => {
+      if (code === 0) resolve();
+      else reject(new Error(`Git history scan failed (${signal ?? code}): ${stderr.trim()}`));
+    });
+  });
+
+  const consume = async () => {
+    let buffer = '';
+    let fields: string[] = [];
+    for await (const chunk of child.stdout) {
+      buffer += chunk;
+      let separator: number;
+      while ((separator = buffer.indexOf('\0')) !== -1) {
+        fields.push(buffer.slice(0, separator));
+        buffer = buffer.slice(separator + 1);
+        if (fields.length !== 4) continue;
+        const [oid, name, email, trailers] = fields;
+        fields = [];
+        if (!/^[\da-f]{40,64}$/.test(oid)) throw new Error('Git history returned an invalid commit ID');
+        addIdentity({ name, email, user: null }, oid, true);
+        for (const trailer of trailers.split('\n')) {
+          const match = /^(.*?)\s*<([^<>]+)>\s*$/.exec(trailer);
+          if (match?.[1].trim()) addIdentity({ name: match[1].trim(), email: match[2], user: null }, oid, false);
+        }
+      }
+    }
+    if (fields.length || buffer.length) throw new Error('Git history ended with an incomplete author record');
+  };
+
+  try {
+    // Observe process failures while reading stdout, and require both to finish successfully.
+    await Promise.all([completion, consume()]);
+  } catch (error) {
+    child.kill();
+    child.stdout.destroy();
+    await completion.catch(() => {});
+    throw error;
+  }
+
+  function addIdentity(author: GitAuthor, oid: string, primary: boolean): void {
+    if (isAutomation(author, excluded)) return;
+    const key = localIdentityKey(author);
+    const identity = identities.get(key);
+    if (!identity) {
+      identities.set(key, {
+        author,
+        representativeCommit: oid,
+        isPrimaryAuthor: primary,
+        inPreviousHistory: previous,
+        inRelease: !previous
+      });
+      return;
+    }
+    identity.inPreviousHistory ||= previous;
+    identity.inRelease ||= !previous;
+    // Primary authors are available even when GitHub cannot recognize a coauthor trailer.
+    if (primary && !identity.isPrimaryAuthor) {
+      identity.representativeCommit = oid;
+      identity.isPrimaryAuthor = true;
+    }
+  }
+}
+
+function localIdentityKey(author: GitAuthor): string {
+  const email = author.email?.trim().toLowerCase();
+  return email ? `email:${email}` : `name:${author.name?.trim() ?? ''}`;
 }
 
 export async function readCommitAuthors(commitIds: string[], options: GitHubOptions): Promise<CommitAuthors[]> {
@@ -131,35 +255,31 @@ export async function readCommitAuthors(commitIds: string[], options: GitHubOpti
   return commits;
 }
 
-export function summarizeContributors(
+function summarizeContributors(
+  identities: ReadonlyMap<string, LocalContributor>,
   commits: CommitAuthors[],
-  releaseIds: ReadonlySet<string>,
-  previousIds: ReadonlySet<string>,
-  excludedContributors: string[] = []
+  excluded: ReadonlySet<string>
 ): ReleaseContributors {
-  const excluded = new Set(excludedContributors.map((identity) => identity.trim().replace(/^@/, '').toLowerCase()));
-  // A linked identity on another commit also resolves older, unlinked uses of the same email.
-  const usersByEmail = new Map<string, NonNullable<GitAuthor['user']>>();
-  for (const { authors } of commits) {
-    for (const author of authors) {
-      if (author.user && author.email) usersByEmail.set(author.email.trim().toLowerCase(), author.user);
-    }
-  }
-
+  const authorsByCommit = new Map(commits.map(({ oid, authors }) => [oid, authors]));
   const previousContributors = new Set<string>();
   const contributors = new Map<string, Contributor>();
-  for (const { oid, authors } of commits) {
-    for (const author of authors) {
-      const email = author.email?.trim().toLowerCase();
-      const user = author.user ?? (email ? usersByEmail.get(email) : undefined);
-      if (isAutomation({ ...author, user: user ?? null }, excluded)) continue;
-      const name = user?.name?.trim() || author.name?.trim() || user?.login;
-      if (!name) throw new Error(`Commit ${oid} has an author without a name or GitHub identity`);
-      const key = user ? `user:${user.id}` : email ? `email:${email}` : `name:${name}`;
-      if (previousIds.has(oid)) previousContributors.add(key);
-      if (releaseIds.has(oid) && !previousIds.has(oid) && !contributors.has(key)) {
-        contributors.set(key, { name, ...(user ? { login: user.login } : {}) });
-      }
+  for (const [localKey, identity] of identities) {
+    const matches = authorsByCommit
+      .get(identity.representativeCommit)
+      ?.filter((author) => localIdentityKey(author) === localKey);
+    const resolved = matches?.find(({ user }) => user !== null) ?? matches?.[0];
+    if (!resolved)
+      throw new Error(`GitHub did not return the expected author for commit ${identity.representativeCommit}`);
+    const { user } = resolved;
+    if (isAutomation({ ...identity.author, user }, excluded)) continue;
+    const name = user?.name?.trim() || identity.author.name?.trim() || user?.login;
+    if (!name)
+      throw new Error(`Commit ${identity.representativeCommit} has an author without a name or GitHub identity`);
+    const key = user ? `user:${user.id}` : localKey;
+    // Membership comes from every local occurrence, not just the commit used for identity lookup.
+    if (identity.inPreviousHistory) previousContributors.add(key);
+    if (identity.inRelease && !contributors.has(key)) {
+      contributors.set(key, { name, ...(user ? { login: user.login } : {}) });
     }
   }
 
