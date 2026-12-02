@@ -11,9 +11,16 @@ export default defineConfig({
     trace: 'retain-on-failure'
   },
   projects: context7E2EProjects,
-  webServer: {
-    command: 'pnpm exec ng serve demo --host 127.0.0.1 --port 5176',
-    reuseExistingServer: !process.env.CI,
-    url: 'http://127.0.0.1:5176'
-  }
+  webServer: [
+    {
+      command: 'pnpm exec ng serve demo --host 127.0.0.1 --port 5176',
+      reuseExistingServer: !process.env.CI,
+      url: 'http://127.0.0.1:5176'
+    },
+    {
+      command: 'pnpm exec ng serve demo --configuration lazy --host 127.0.0.1 --port 5178',
+      reuseExistingServer: false,
+      url: 'http://127.0.0.1:5178'
+    }
+  ]
 });

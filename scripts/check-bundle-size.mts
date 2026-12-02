@@ -37,16 +37,37 @@ const sveltePackageRoot = fileURLToPath(new URL('../packages/svelte', import.met
 const fileBudgets: readonly FileBudget[] = [
   { file: 'packages/core/dist/widget.js', maxGzipBytes: 22_850 },
   { file: 'packages/vue/dist/index.js', maxGzipBytes: 8_500 },
+  { file: 'packages/vue/dist/lazy.js', maxGzipBytes: 2_200 },
   { file: 'packages/vue/dist/styles.css', maxGzipBytes: 5_500 },
   { file: 'packages/react/dist/styles.css', maxGzipBytes: 5_500 },
   { file: 'packages/svelte/dist/Context7Widget.svelte', maxGzipBytes: 9_000 },
   { file: 'packages/svelte/dist/styles.css', maxGzipBytes: 5_500 },
-  { file: 'packages/nuxt/dist/module.mjs', maxGzipBytes: 950 },
+  { file: 'packages/nuxt/dist/module.mjs', maxGzipBytes: 1_300 },
+  { file: 'packages/nuxt/dist/runtime/lazy-component.d.ts', maxGzipBytes: 200 },
+  { file: 'packages/nuxt/dist/runtime/lazy-unstyled-component.d.ts', maxGzipBytes: 200 },
   { file: 'packages/angular/dist/fesm2022/desource-context7-widget-angular.mjs', maxGzipBytes: 13_600 },
   { file: 'packages/angular/dist/styles.css', maxGzipBytes: 5_500 }
 ];
 
 const consumerBudgets: readonly ConsumerBudget[] = [
+  {
+    alias: { '@desource/context7-widget/kit': coreKit },
+    contents: "export { createLazyContext7Widget } from './packages/vue/dist/lazy.js';",
+    external: ['vue'],
+    forbiddenMarkers: ['api/v2/widget/chat', 'data-c7-copy-code', 'Context7WidgetElement'],
+    maxGzipBytes: 2_210,
+    name: 'Vue /lazy deferred trigger consumer (also used by Nuxt)',
+    resolveDir: workspaceRoot
+  },
+  {
+    alias: { '@desource/context7-widget/kit': coreKit },
+    contents: "export * from './packages/vue/dist/runtime.js';",
+    external: ['vue'],
+    forbiddenMarkers: ['api/v2/widget/chat', 'data-c7-copy-code', 'Context7WidgetElement'],
+    maxGzipBytes: 500,
+    name: 'Vue /runtime renderer-free consumer',
+    resolveDir: workspaceRoot
+  },
   {
     contents: "export { resolveContext7AnchorLayout } from '@desource/context7-widget/core';",
     forbiddenMarkers: ['api/v2/widget/chat', 'data:image', 'Context7WidgetElement'],

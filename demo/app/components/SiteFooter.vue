@@ -13,6 +13,7 @@
       <div class="site-footer__group" aria-label="Project links">
         <strong>Product</strong>
         <a href="/examples">Live examples</a>
+        <a href="/examples#load-on-first-interaction">Load on first interaction</a>
         <a href="/customization">Customization guide</a>
         <a class="external" href="/widget.js" target="_blank" rel="noopener noreferrer">Hosted widget.js</a>
       </div>

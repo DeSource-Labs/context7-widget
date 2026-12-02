@@ -145,6 +145,52 @@ The composer supports multiline input: Enter sends and Shift+Enter inserts a new
 
 Triggers synchronize `aria-controls`, `aria-expanded`, and `aria-haspopup`. Centered dialogs trap focus, isolate background content, and lock page scrolling; corner and anchored panels remain non-modal. External trigger attributes are restored after unmount.
 
+## Load on first interaction
+
+Use Svelte's [{#await} block](https://svelte.dev/docs/svelte/await) with a dynamic
+import to load the widget and its stylesheet after someone activates your help
+button.
+
+```svelte
+<!-- DeferredWidget.svelte -->
+<script lang="ts">
+  import { Context7Widget } from '@desource/context7-widget-svelte';
+  import '@desource/context7-widget-svelte/styles.css';
+</script>
+
+<Context7Widget library="/owner/repo" customTrigger="#docs-help" defaultOpen />
+```
+
+```svelte
+<!-- DocsHelp.svelte -->
+<script lang="ts">
+  let activated = $state(false);
+</script>
+
+<button id="docs-help" type="button" onclick={() => (activated = true)}>Ask docs</button>
+
+{#if activated}
+  {#await import('./DeferredWidget.svelte')}
+    <p role="status">Loading docs…</p>
+  {:then { default: DeferredWidget }}
+    <DeferredWidget />
+  {:catch}
+    <p role="alert">Docs could not load. <button onclick={() => location.reload()}>Reload page</button></p>
+  {/await}
+{/if}
+```
+
+`defaultOpen` opens the widget after the first download; later clicks use its
+external-trigger binding. Leave `activated` true when the dialog closes to keep
+conversation state. Do not also import the widget or its stylesheet from an
+eager application module. First use pays the download cost; subsequent opens
+reuse the mounted instance. A page reload recovers from failed imports that the
+browser may cache.
+
+The [runnable example](demo/lazy/App.svelte) and its
+[deferred module](demo/lazy/DeferredWidget.svelte) are checked against production
+bundles for deferred renderer/styles, keyboard activation, and reopening.
+
 ## Data flow and privacy
 
 The browser sends the library id and conversation messages directly to `https://context7.com/api/v2/widget/chat`. DeSource Labs does not proxy chat content. The package adds no analytics, cookies, or persistent browser storage. Do not send secrets or sensitive personal data; review Context7 policies for backend processing and retention.

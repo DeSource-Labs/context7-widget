@@ -51,7 +51,10 @@
     },
     "./package.json": "./package.json"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "**/styled-component.*",
+    "**/styled-composable.*"
+  ],
   "scripts": {
     "clean": "rimraf dist .nuxt coverage 'tests/fixtures/**/.nuxt' 'tests/fixtures/**/.output'",
     "clean:modules": "rimraf node_modules",

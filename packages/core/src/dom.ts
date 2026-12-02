@@ -39,6 +39,13 @@ export interface Context7CustomTriggerResolution {
   readonly selector: string;
 }
 
+/** Normalize an external trigger id or CSS selector without importing widget configuration or rendering. */
+export function normalizeContext7WidgetTrigger(value: unknown): string {
+  const selector = typeof value === 'string' ? value.trim() : '';
+  if (!selector) return '';
+  return /^[a-zA-Z_][\w-]*$/.test(selector) ? `#${selector}` : selector;
+}
+
 /** Resolve an end-aligned floating panel within the visible visual viewport. */
 export function resolveContext7AnchorLayout({
   anchor,

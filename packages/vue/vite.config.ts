@@ -5,8 +5,8 @@ import dts from 'vite-plugin-dts';
 export default defineConfig({
   build: {
     lib: {
-      entry: 'src/index.ts',
-      fileName: () => 'index.js',
+      entry: { index: 'src/index.ts', lazy: 'src/lazy.ts', runtime: 'src/runtime.ts' },
+      fileName: (_format, entryName) => `${entryName}.js`,
       formats: ['es']
     },
     rollupOptions: {

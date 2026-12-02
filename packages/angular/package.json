@@ -44,7 +44,7 @@
     "./styles.css"
   ],
   "scripts": {
-    "clean": "rimraf dist dist-demo tsconfig.tsbuildinfo test-results coverage .angular",
+    "clean": "rimraf dist demo/dist dist-demo tsconfig.tsbuildinfo test-results coverage .angular",
     "clean:modules": "rimraf node_modules",
     "build": "pnpm clean && ng build context7-widget-angular && pnpm build:css",
     "build:css": "sass src/styles.scss dist/styles.css --no-source-map --style=compressed",

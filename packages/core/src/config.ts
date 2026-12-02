@@ -1,6 +1,7 @@
 import deSourceLabsLogoSource from './assets/desourcelabs.png?inline';
 import { DEFAULT_CONTEXT7_INITIAL_MESSAGE } from './runtime.js';
 import { context7WidgetLabels, resolveContext7WidgetLabels } from './labels.js';
+import { normalizeContext7WidgetTrigger } from './dom.js';
 import type {
   Context7LauncherVariant,
   Context7Position,
@@ -71,12 +72,7 @@ export function resolveContext7WidgetConfig(options: Context7WidgetConfigInput):
   };
 }
 
-/** Normalize an external trigger id or CSS selector for DOM lookup. */
-export function normalizeContext7WidgetTrigger(value: unknown): string {
-  const selector = normalizeOptionalString(value);
-  if (!selector) return '';
-  return /^[a-zA-Z_][\w-]*$/.test(selector) ? `#${selector}` : selector;
-}
+export { normalizeContext7WidgetTrigger } from './dom.js';
 
 function normalizeBoolean(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback;

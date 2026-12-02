@@ -147,6 +147,33 @@ const docs = useContext7Widget({
 
 External selector, Vue ref, and direct `Element` triggers work as described by the Vue package.
 
+### Defer loading until an external trigger is activated
+
+Enable `lazy` to keep the conversation renderer and widget CSS out of the initial page load:
+
+```ts
+export default defineNuxtConfig({
+  modules: ['@desource/context7-widget-nuxt'],
+  context7Widget: {
+    lazy: true,
+    defaults: { library: '/owner/repo' }
+  }
+});
+```
+
+```vue
+<template>
+  <button id="docs-chat" type="button">Ask docs</button>
+  <Context7Widget custom-trigger="#docs-chat" />
+</template>
+```
+
+The external button binds after mount. Its first activation loads the panel and stylesheet, then opens chat. The mounted panel is retained for subsequent opens. Bare trigger ids, CSS selectors, reactive refs, and replaced buttons remain supported. An imperative `open()`, `send()`, controlled `open`, or `defaultOpen` also loads the renderer. The `ready` event fires when that renderer mounts, not when the deferred trigger binds. Load failures emit `error`. Activating the trigger again calls the loader again; cached chunk or stylesheet failures may require a page reload.
+
+This option uses the Vue package's [`/lazy` factory](../vue/README.md). Nuxt owns registration, CSS loading, and prefetch configuration; Vue owns the component lifecycle and controls.
+
+Built-in and slotted launchers load after mount because their markup belongs to the renderer. With `css: false`, the application must provide widget styles itself. The composable's programmatic mounting path remains eager; applications that only need external triggers can use the component alone. Leave `lazy` disabled to preserve the existing SSR markup and eager loading behavior.
+
 ## Module options
 
 ```ts
@@ -157,6 +184,7 @@ export default defineNuxtConfig({
     componentName: 'Context7Widget',
     composable: true,
     css: true,
+    lazy: false,
     defaults: {
       library: '/owner/repo',
       preset: 'default',
@@ -166,13 +194,14 @@ export default defineNuxtConfig({
 });
 ```
 
-| Option          | Default          | Purpose                                                     |
-| --------------- | ---------------- | ----------------------------------------------------------- |
-| `component`     | `true`           | Auto-register the native Vue component                      |
-| `componentName` | `Context7Widget` | Change the auto-imported component name                     |
-| `composable`    | `true`           | Auto-import `useContext7Widget`                             |
-| `css`           | `true`           | Add `@desource/context7-widget-vue/styles.css` globally     |
-| `defaults`      | `{}`             | Provide app-wide widget props to components and composables |
+| Option          | Default          | Purpose                                                         |
+| --------------- | ---------------- | --------------------------------------------------------------- |
+| `component`     | `true`           | Auto-register the native Vue component                          |
+| `componentName` | `Context7Widget` | Change the auto-imported component name                         |
+| `composable`    | `true`           | Auto-import `useContext7Widget`                                 |
+| `css`           | `true`           | Add `@desource/context7-widget-vue/styles.css` globally         |
+| `lazy`          | `false`          | Load external-trigger widgets and their CSS on first activation |
+| `defaults`      | `{}`             | Provide app-wide widget props to components and composables     |
 
 `defaults` accepts serializable widget props. Instance props take precedence. Controlled `open` state and DOM-backed `customTrigger` values belong on a component instance, so the module type excludes them.
 

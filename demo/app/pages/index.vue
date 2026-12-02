@@ -134,6 +134,10 @@ context7-widget::part(send-button) {
         <CodeBlock id="svelte-install" label="Svelte package" :code="svelteInstall" />
         <CodeBlock id="angular-install" label="Angular package" :code="angularInstall" />
       </div>
+      <p>
+        Defer the widget and its styles until a visitor opens chat. Follow the
+        <a href="/examples#load-on-first-interaction">Load on first interaction</a> guide for your framework.
+      </p>
     </section>
 
     <section id="use-cases" class="use-cases-section">

@@ -54,7 +54,7 @@
     "**/*.css"
   ],
   "scripts": {
-    "clean": "rimraf dist .svelte-kit tsconfig.tsbuildinfo test-results coverage",
+    "clean": "rimraf dist demo/dist .svelte-kit tsconfig.tsbuildinfo test-results coverage",
     "clean:modules": "rimraf node_modules",
     "build": "pnpm clean && pnpm build:package && pnpm build:css",
     "build:package": "svelte-package --input src --output dist --tsconfig tsconfig.json",

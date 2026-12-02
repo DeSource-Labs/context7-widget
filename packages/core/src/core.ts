@@ -8,9 +8,9 @@ export {
   syncContext7CopyButton
 } from './copy-action.js';
 export type { Context7CopyActionControllerOptions } from './copy-action.js';
-export { context7WidgetDefaults, normalizeContext7WidgetTrigger, resolveContext7WidgetConfig } from './config.js';
+export { context7WidgetDefaults, resolveContext7WidgetConfig } from './config.js';
 export type { Context7WidgetConfigInput } from './config.js';
-export { resolveContext7AnchorLayout } from './dom.js';
+export { normalizeContext7WidgetTrigger, resolveContext7AnchorLayout } from './dom.js';
 export type { Context7AnchorLayout, Context7AnchorLayoutOptions, Context7AnchorRect } from './dom.js';
 export { Context7ConversationEngine, createContext7ConversationEngine } from './engine.js';
 export { context7WidgetLabels, resolveContext7WidgetLabels } from './labels.js';

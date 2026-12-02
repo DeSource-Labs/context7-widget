@@ -2,7 +2,7 @@ import { defineNuxtConfig } from 'nuxt/config';
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-07-15',
-  modules: ['@desource/context7-widget-nuxt'],
+  modules: ['./modules/lazy-loading-snippets', '@desource/context7-widget-nuxt'],
   context7Widget: {
     defaults: {
       library: '/desource-labs/context7-widget',

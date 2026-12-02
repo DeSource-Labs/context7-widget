@@ -59,6 +59,15 @@
             "styles": ["src/styles.scss", "demo/styles.css"]
           },
           "configurations": {
+            "lazy": {
+              "browser": "demo/lazy/main.ts",
+              "tsConfig": "demo/lazy/tsconfig.app.json",
+              "styles": [],
+              "outputPath": "demo/dist/lazy",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false
+            },
             "production": {
               "optimization": true,
               "outputHashing": "all",
@@ -74,6 +83,10 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
+            "lazy": {
+              "buildTarget": "demo:build:lazy",
+              "hmr": false
+            },
             "production": {
               "buildTarget": "demo:build:production"
             },

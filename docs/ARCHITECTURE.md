@@ -138,6 +138,28 @@ over the Vue adapter. Nuxt registers Vue entry points by package path, adds the
 Vue stylesheet, and injects serializable defaults. It has no renderer,
 conversation engine, transport, or copied Vue public type list.
 
+Deferred loading follows the same ownership rule. Vue owns the opt-in `/lazy`
+factory, including trigger binding, controller forwarding, and component
+lifecycle. Nuxt's `lazy` option selects that factory and configures deferred CSS
+and build-manifest prefetch hints. Vue's `/runtime` entry shares injection keys
+and controller registration without importing the renderer; it is an integration
+surface, not a second implementation of widget state.
+
+React, Svelte, and Angular can defer their native components and styles with
+`React.lazy`, dynamic imports in an await block, and Angular `@defer`, respectively.
+Their package guides and browser fixtures cover first activation and retaining
+the mounted conversation after closing. They do not need copies of Vue's proxy
+or public registry exports. Shared options, conversation behavior, styles, and
+controller semantics remain in the existing package contracts.
+
+The completed-Markdown cache lives in a separate core module, re-exported from
+`/kit`. Vue, Svelte, and Angular share it; React memoizes completed markup with
+`useMemo`. The kit itself contains only re-exports and types. Option helpers,
+registry helpers, and trigger normalization live in modules without rendering
+dependencies, so bundlers can keep Markdown and transport out of deferred
+widgets' initial chunks. The packed Nuxt 3/4 tests check fetched asset contents,
+not only the absence of a mounted panel.
+
 React separates its component and hook entries so component-only consumers do
 not retain `react-dom`; the package root remains a compatibility entry that
 exports both surfaces. Each emitted React entry and shared chunk preserves

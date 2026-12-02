@@ -210,6 +210,71 @@ the built-in launcher visible and bind when the target enters the document.
 The package restores authored trigger ARIA attributes when a trigger changes or
 the widget is destroyed.
 
+## Load on first interaction
+
+Use Angular's [@defer block](https://angular.dev/guide/templates/defer) to load a
+standalone wrapper after someone activates your help button. Keep the widget
+stylesheet in that wrapper so Angular defers it with the component.
+
+```ts
+// deferred-widget.ts
+import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
+import { Context7Widget } from '@desource/context7-widget-angular';
+
+@Component({
+  selector: 'app-deferred-widget',
+  imports: [Context7Widget],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  styles: `
+    @import '@desource/context7-widget-angular/styles.css';
+  `,
+  template: `<context7-widget library="/owner/repo" customTrigger="#docs-help" [defaultOpen]="true" />`
+})
+export class DeferredWidget {}
+```
+
+```ts
+// docs-help.ts
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { DeferredWidget } from './deferred-widget';
+
+@Component({
+  selector: 'app-docs-help',
+  imports: [DeferredWidget],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <button id="docs-help" type="button" (click)="activated.set(true)">Ask docs</button>
+    @defer (when activated()) {
+      <app-deferred-widget />
+    } @loading {
+      <p role="status">Loading docs…</p>
+    } @error {
+      <p role="alert">Docs could not load. <button (click)="reload()">Reload page</button></p>
+    }
+  `
+})
+export class DocsHelp {
+  readonly activated = signal(false);
+
+  reload(): void {
+    location.reload();
+  }
+}
+```
+
+`defaultOpen` opens the widget after the first download; later clicks use its
+external-trigger binding. `@defer` retains the mounted component when the dialog
+closes, preserving conversation state. Keep the wrapper out of `viewChild`
+queries and other eager references, and remove the widget stylesheet from
+application-wide styles. First use pays the download cost; subsequent opens
+reuse the mounted instance. A page reload recovers from failed imports that the
+browser may cache.
+
+The [runnable example](demo/lazy/lazy-app.ts) and its
+[deferred wrapper](demo/lazy/deferred-widget.ts) are checked against production
+bundles for deferred renderer/styles, keyboard activation, and reopening.
+
 ## Customization
 
 The component renders native Angular DOM under `.context7-widget`; it does not
