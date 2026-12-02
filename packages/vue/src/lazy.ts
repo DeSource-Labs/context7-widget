@@ -17,7 +17,6 @@ import {
   defineComponent,
   h,
   inject,
-  mergeProps,
   nextTick,
   onBeforeUnmount,
   onMounted,
@@ -37,13 +36,16 @@ export function createLazyContext7Widget(loader: () => Promise<typeof Context7Wi
       const component = shallowRef<Component>();
       const instance = shallowRef<Context7WidgetExpose | null>(null);
       const placeholder = shallowRef<HTMLElement | null>(null);
-      const panelId = `context7-widget-deferred-${useId().replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+      const panelId = `context7-widget-deferred-${useId().replace(/[^\w-]/g, '-')}`;
       const widgetId = computed(() => (props.widgetId || defaults.widgetId)?.trim() || 'default');
       const trigger = computed(() => {
-        const value = toValue(props.customTrigger ?? defaults.customTrigger);
+        const { customTrigger = defaults.customTrigger } = props;
+        // Unresolved template refs/getters must not become built-in launchers.
+        const value = customTrigger === undefined ? undefined : (toValue(customTrigger) ?? null);
         return typeof value === 'string' ? normalizeContext7WidgetTrigger(value) || undefined : value;
       });
       const listeners = new Set<Context7WidgetStateListener>();
+      const forwardError = (detail: unknown) => emit('error', detail);
       let pending: Promise<Context7WidgetExpose | null> | undefined;
       let requestedOpen: boolean | undefined;
       let requestGeneration = 0;
@@ -88,14 +90,14 @@ export function createLazyContext7Widget(loader: () => Promise<typeof Context7Wi
         } catch (error) {
           if (!disposed) {
             requestedOpen = false;
-            const detail = {
-              error: error instanceof Error ? error.message : String(error),
-              library: (props.library || defaults.library)?.trim() || '',
-              widget: placeholder.value,
-              widgetId: widgetId.value
-            };
-            if (attrs.onError) emit('error', detail);
-            else console.error('[Context7 Widget] Could not load the chat panel.', error);
+            if (attrs.onError || attrs.onErrorOnce) {
+              forwardError({
+                error: error instanceof Error ? error.message : String(error),
+                library: (props.library || defaults.library)?.trim() || '',
+                widget: placeholder.value,
+                widgetId: widgetId.value
+              });
+            } else console.error('[Context7 Widget] Chat load failed.', error);
           }
           throw error;
         } finally {
@@ -123,6 +125,7 @@ export function createLazyContext7Widget(loader: () => Promise<typeof Context7Wi
         if (component.value || disposed) return;
         unbind();
         const target = trigger.value;
+        if (target === null) return;
         if (typeof target !== 'string' && !isContext7WidgetTriggerElement(target)) {
           // Built-in and slotted launchers need the renderer immediately.
           loadFromInteraction();
@@ -225,11 +228,15 @@ export function createLazyContext7Widget(loader: () => Promise<typeof Context7Wi
         component.value
           ? h(
               component.value,
-              mergeProps(
-                attrs,
-                { ...props, defaultOpen: requestedOpen === false ? false : props.defaultOpen },
-                { ref: instance }
-              ),
+              {
+                ...attrs,
+                ...props,
+                defaultOpen: requestedOpen === false ? false : props.defaultOpen,
+                // Keep once-listener ownership across download and renderer errors.
+                onError: forwardError,
+                onErrorOnce: undefined,
+                ref: instance
+              },
               slots
             )
           : h('div', {

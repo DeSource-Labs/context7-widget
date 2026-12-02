@@ -72,7 +72,11 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     );
 
     if (lazy) {
-      const normalize = (file: string) => resolve(nuxt.options.srcDir, file).replace(/\.[cm]?[jt]s$/, '');
+      let clientRoot = nuxt.options.srcDir;
+      nuxt.hook('vite:configResolved', ({ root }, { isClient }) => {
+        if (isClient) clientRoot = root ?? nuxt.options.srcDir;
+      });
+      const normalize = (file: string) => resolve(clientRoot, file).replace(/\.[cm]?[jt]s$/, '');
       const deferredEntries = new Set(
         ['component', 'styled-component'].map((entry) => normalize(resolver.resolve(`./runtime/${entry}`)))
       );
@@ -123,7 +127,7 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
     publicRuntimeConfig[RUNTIME_CONFIG_KEY] = {
       ...configuredRuntime,
-      // Keep empty keys declared so Nuxt can apply deployment-time environment overrides.
+      // Keep empty keys for environment overrides.
       defaults: { ...moduleDefaults, ...configuredDefaults, ...runtimeDefaults }
     } satisfies NonNullable<ModulePublicRuntimeConfig['context7Widget']>;
     addPlugin(resolver.resolve('./runtime/plugin'));

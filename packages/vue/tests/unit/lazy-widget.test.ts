@@ -24,6 +24,7 @@ function mount(
     component?: typeof Context7Widget;
     defaults?: Partial<Context7WidgetProps>;
     onError?: (error: unknown) => void;
+    onErrorOnce?: (error: unknown) => void;
     onReady?: () => void;
     onOpenChange?: (open: boolean) => void;
   } = {}
@@ -48,6 +49,7 @@ function mount(
         ref: exposed,
         class: 'host-theme',
         onError: extra.onError,
+        onErrorOnce: extra.onErrorOnce,
         'onUpdate:open': extra.onOpenChange,
         onReady: extra.onReady
       })
@@ -103,6 +105,117 @@ describe('deferred widget', () => {
     fail(new Error('offline'));
     await flush();
     expect(onError).toHaveBeenCalledOnce();
+  });
+
+  it.each([false, true])('reports download failures to a once listener with regular listener: %s', async (regular) => {
+    const onErrorOnce = vi.fn();
+    const onError = regular ? vi.fn() : undefined;
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { target, loader, exposed } = mount({}, vi.fn().mockRejectedValue(new Error('offline')), {
+        onError,
+        onErrorOnce
+      });
+      target.click();
+      await flush();
+      target.click();
+      await flush();
+      expect(loader).toHaveBeenCalledTimes(2);
+      expect(onErrorOnce).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ error: 'offline', library: '/owner/repo', widgetId: 'lazy-test' })
+      );
+      if (onError) expect(onError).toHaveBeenCalledTimes(2);
+      expect(logged).not.toHaveBeenCalled();
+
+      loader.mockResolvedValueOnce(Context7Widget);
+      target.click();
+      await flush();
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('request failed')));
+      await exposed.value!.send('How do I install it?');
+      expect(onErrorOnce).toHaveBeenCalledOnce();
+      if (onError) expect(onError).toHaveBeenCalledTimes(3);
+    } finally {
+      logged.mockRestore();
+    }
+  });
+
+  it.each([undefined, true])(
+    'waits for an unwrapped template ref with injected trigger: %s',
+    async (defaultTrigger) => {
+      const trigger = ref<Element | null>(null);
+      const visible = ref(false);
+      const loader = vi.fn(async () => Context7Widget);
+      const component = createLazyContext7Widget(loader);
+      const host = document.createElement('div');
+      document.body.append(host);
+      const app = createApp({
+        render: () =>
+          h('div', [
+            h(component, { library: '/owner/repo', customTrigger: trigger.value }),
+            visible.value ? h('button', { ref: trigger, type: 'button' }, 'Ask docs') : null
+          ])
+      });
+      app.provide(context7WidgetDefaultsKey, { customTrigger: defaultTrigger });
+      apps.push(app);
+      app.mount(host);
+      await flush();
+      expect(loader).not.toHaveBeenCalled();
+
+      visible.value = true;
+      await flush();
+      const button = host.querySelector('button')!;
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+      expect(loader).not.toHaveBeenCalled();
+      button.click();
+      await flush();
+      expect(loader).toHaveBeenCalledOnce();
+      expect(host.querySelector('dialog')?.hasAttribute('open')).toBe(true);
+    }
+  );
+
+  it.each([
+    ['ref', null],
+    ['ref', undefined],
+    ['getter', null],
+    ['getter', undefined]
+  ] as const)('waits for a %s resolving to %s before binding its element', async (kind, initial) => {
+    const trigger = ref<Element | null | undefined>(initial);
+    const loader = vi.fn(async () => Context7Widget);
+    const component = createLazyContext7Widget(loader);
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app = createApp({
+      render: () =>
+        h(component, {
+          library: '/owner/repo',
+          customTrigger: kind === 'ref' ? trigger : () => trigger.value
+        })
+    });
+    apps.push(app);
+    app.mount(host);
+    await flush();
+    expect(loader).not.toHaveBeenCalled();
+
+    const button = document.createElement('button');
+    document.body.append(button);
+    trigger.value = button;
+    await flush();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(loader).not.toHaveBeenCalled();
+    button.click();
+    await flush();
+    expect(loader).toHaveBeenCalledOnce();
+    expect(host.querySelector('dialog')?.hasAttribute('open')).toBe(true);
+  });
+
+  it('inherits the default external trigger when the prop is omitted', async () => {
+    const { target, loader } = mount({ customTrigger: undefined }, undefined, { defaults: { customTrigger: '#docs' } });
+    await flush();
+    expect(loader).not.toHaveBeenCalled();
+    expect(target.getAttribute('aria-expanded')).toBe('false');
+    target.click();
+    await flush();
+    expect(loader).toHaveBeenCalledOnce();
   });
 
   it('does not replay an imperative open after the controlled prop closes during loading', async () => {

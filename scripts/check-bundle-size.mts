@@ -55,7 +55,7 @@ const consumerBudgets: readonly ConsumerBudget[] = [
     contents: "export { createLazyContext7Widget } from './packages/vue/dist/lazy.js';",
     external: ['vue'],
     forbiddenMarkers: ['api/v2/widget/chat', 'data-c7-copy-code', 'Context7WidgetElement'],
-    maxGzipBytes: 2_200,
+    maxGzipBytes: 2_210,
     name: 'Vue /lazy deferred trigger consumer (also used by Nuxt)',
     resolveDir: workspaceRoot
   },

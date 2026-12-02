@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { resolve } from 'node:path';
 
 const { addComponentMock, addImportsMock, addPluginMock, createResolverMock } = vi.hoisted(() => ({
   addComponentMock: vi.fn(),
@@ -101,6 +102,37 @@ describe('Nuxt module', () => {
       name: 'Context7Widget'
     });
     expect(nuxt.options.css).toEqual([]);
+  });
+
+  it('resolves deferred manifest sources against the client Vite root', async () => {
+    const { nuxt, hooks } = createNuxtStub();
+    nuxt.options.srcDir = '/site/app';
+    const runtimeRoot = '/site/node_modules/@desource/context7-widget-nuxt/dist';
+    createResolverMock.mockReturnValueOnce({
+      resolve: (...parts: string[]) => resolve(runtimeRoot, ...parts),
+      resolvePath: async (entry: string) => entry
+    });
+    await setup({ ...defaultOptions, lazy: true }, nuxt);
+    const configResolved = hooks['vite:configResolved'] as unknown as
+      ((config: { root?: string }, context: { isClient: boolean }) => void) | undefined;
+    configResolved?.({}, { isClient: true });
+    configResolved?.({ root: '/site' }, { isClient: true });
+    configResolved?.({ root: '/site/server' }, { isClient: false });
+    const manifest = {
+      styled: {
+        src: 'node_modules/@desource/context7-widget-nuxt/dist/runtime/styled-component.js',
+        prefetch: true,
+        css: ['widget.css']
+      },
+      unstyled: { src: `${runtimeRoot}/runtime/component.ts`, prefetch: true },
+      'widget.css': { prefetch: true },
+      'pages/example.vue': { prefetch: true }
+    };
+    (hooks['build:manifest'] as unknown as (value: typeof manifest) => void)(manifest);
+    expect(manifest.styled.prefetch).toBe(false);
+    expect(manifest.unstyled.prefetch).toBe(false);
+    expect(manifest['widget.css'].prefetch).toBe(false);
+    expect(manifest['pages/example.vue'].prefetch).toBe(true);
   });
 
   it('keeps global styles for manually imported components when auto-registration is disabled', async () => {
