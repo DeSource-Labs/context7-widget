@@ -2,6 +2,7 @@ import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { readCoordinatedPublicPackages } from './public-packages.mts';
+import { formatContributorSections, readReleaseContributors } from './release-contributors.mts';
 
 const rootDirectory = process.cwd();
 const publicPackages = await readCoordinatedPublicPackages(rootDirectory);
@@ -27,10 +28,11 @@ const releaseEntries = await Promise.all(
   publicPackages.map(async (packageJson) => {
     const changelogPath = path.join(rootDirectory, 'packages', packageJson.directory, 'CHANGELOG.md');
     const changelog = await readFile(changelogPath, 'utf8');
-    return [packageJson.name, extractChangelogEntry(changelog, version, packageJson.name)] as const;
+    return [packageJson.name, extractChangelogEntry(changelog, version, packageJson.name), changelog] as const;
   })
 );
 const releaseNotes = releaseEntries.find(([name]) => name === corePackage.name)?.[1];
+const coreChangelog = releaseEntries.find(([name]) => name === corePackage.name)?.[2] ?? '';
 const releaseNotesPath = process.env.RELEASE_NOTES_PATH;
 
 if (!releaseNotes) throw new Error(`Core changelog entry for ${version} is empty`);
@@ -39,7 +41,21 @@ if (!releaseNotesPath) {
   throw new Error('RELEASE_NOTES_PATH must point to the release notes output file');
 }
 
-await writeFile(releaseNotesPath, `${releaseNotes}\n`);
+const versions = [...coreChangelog.matchAll(/^##\s+(\S+)\s*$/gm)].map((match) => match[1]);
+const previousVersion = versions[versions.indexOf(version) + 1];
+if (previousVersion && !isSemver(previousVersion)) {
+  throw new Error(`Core changelog has an invalid previous version: ${previousVersion}`);
+}
+const contributors = await readReleaseContributors({
+  directory: rootDirectory,
+  version,
+  previousVersion,
+  excludedContributors: process.env.RELEASE_EXCLUDED_CONTRIBUTORS?.split(','),
+  repository: process.env.GITHUB_REPOSITORY ?? 'DeSource-Labs/context7-widget',
+  token: process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? ''
+});
+
+await writeFile(releaseNotesPath, `${releaseNotes}\n\n${formatContributorSections(contributors)}\n`);
 
 if (process.env.GITHUB_OUTPUT) {
   const versionWithoutBuild = version.split('+', 1)[0];

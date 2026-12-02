@@ -95,12 +95,35 @@ After the release commit reaches `main`, `.github/workflows/release.yml`:
 1. installs dependencies with the frozen lockfile;
 2. verifies that every public package has the core package version;
 3. extracts the matching entry from `packages/core/CHANGELOG.md`;
-4. runs the full `pnpm check:release` quality gate;
-5. publishes the already-verified build artifacts to npm with provenance and without package-specific Git tags;
-6. creates one Git tag named `X.Y.Z`;
-7. creates one GitHub release named `X.Y.Z` using the extracted changelog entry.
+4. adds contributor credits from every commit since the previous version in the core changelog;
+5. runs the release quality gate;
+6. publishes the already-verified build artifacts to npm with provenance and without package-specific Git tags;
+7. creates one Git tag named `X.Y.Z`;
+8. creates one GitHub release named `X.Y.Z` using the changelog entry and contributor credits.
 
 Versions such as `2.0.0-beta.0` are marked as GitHub pre-releases.
+
+### Contributor credits
+
+Release notes include `❤️ Contributors` and, when someone is new, `🎉 New Contributors`. Credits include commit
+authors and human `Co-authored-by` authors across the entire repository, including commits not mentioned in the core changelog.
+GitHub display names and linked aliases are used when available; unlinked authors retain their Git author name.
+Known bot and AI agent identities are excluded. Committers are not counted separately.
+For additional agent accounts, set the `RELEASE_EXCLUDED_CONTRIBUTORS` repository variable (or local environment
+variable) to a comma-separated list of GitHub logins or commit email addresses. Matching is case-insensitive.
+
+A contributor is new when they have no authored or coauthored commit in the history of the previous release tag.
+The first release includes all history through its tag, so every contributor is new. The New Contributors section
+is omitted when no one is new. Rerunning preparation for an existing version uses its tag rather than later commits
+on `HEAD`.
+
+Preparation requires complete Git history, release tags, and `GH_TOKEN` or `GITHUB_TOKEN` for GitHub identity
+lookups. The workflow supplies these. Missing tags or failed API lookups stop preparation rather than publishing
+incomplete credits. To preview locally after fetching tags and configuring a token:
+
+```bash
+RELEASE_NOTES_PATH=/tmp/context7-release-notes.md pnpm release:prepare
+```
 
 ## Manual Recovery
 
