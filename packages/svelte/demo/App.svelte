@@ -32,38 +32,39 @@
 
 <main data-testid="context7-demo" class="demo-shell">
   <section class="demo-controls" aria-label="Widget demo controls">
-    <label
-      >Theme<select bind:value={theme} data-testid="theme"
-        ><option>auto</option><option>light</option><option>dark</option></select
-      ></label
-    >
-    <label
-      >Preset<select bind:value={preset} data-testid="preset"
-        ><option>default</option><option>minimal</option><option>glass</option><option>neo</option><option
-          >terminal</option
-        ><option>brutalist</option></select
-      ></label
-    >
-    <label
-      >Position<select bind:value={position} data-testid="position"
-        ><option>bottom-right</option><option>bottom-left</option><option>top-right</option><option>top-left</option
-        ><option>center</option><option>anchor</option></select
-      ></label
-    >
-    <label
-      >Trigger<select bind:value={triggerMode} data-testid="trigger-mode"
-        ><option>managed</option><option>external</option><option>built-in</option></select
-      ></label
-    >
+    <label>
+      Theme<select bind:value={theme} data-testid="theme">
+        <option>auto</option><option>light</option><option>dark</option>
+      </select>
+    </label>
+    <label>
+      Preset<select bind:value={preset} data-testid="preset">
+        <option>default</option><option>minimal</option><option>glass</option><option>neo</option><option>
+          terminal
+        </option><option>brutalist</option>
+      </select>
+    </label>
+    <label>
+      Position<select bind:value={position} data-testid="position">
+        <option>bottom-right</option><option>bottom-left</option><option>top-right</option><option>
+          top-left
+        </option><option>center</option><option>anchor</option>
+      </select>
+    </label>
+    <label>
+      Trigger<select bind:value={triggerMode} data-testid="trigger-mode">
+        <option>managed</option><option>external</option><option>built-in</option>
+      </select>
+    </label>
     <label>Panel width<input bind:value={panelWidth} data-testid="panel-width" type="text" /></label>
     <label>Panel height<input bind:value={panelHeight} data-testid="panel-height" type="text" /></label>
     <label>Accent<input bind:value={color} data-testid="accent" type="text" /></label>
-    <label class="checkbox-control"
-      ><input bind:checked={backdrop} data-testid="backdrop" type="checkbox" />Backdrop</label
-    >
-    <label class="checkbox-control"
-      ><input bind:checked={closeOnOutsideClick} data-testid="close-outside" type="checkbox" />Close outside</label
-    >
+    <label class="checkbox-control">
+      <input bind:checked={backdrop} data-testid="backdrop" type="checkbox" />Backdrop
+    </label>
+    <label class="checkbox-control">
+      <input bind:checked={closeOnOutsideClick} data-testid="close-outside" type="checkbox" />Close outside
+    </label>
   </section>
 
   <section class="demo-stage">

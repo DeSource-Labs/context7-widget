@@ -25,7 +25,9 @@
       data-testid="child-content"
       onkeydown={onChildKey}
       onkeyup={onChildKey}
-      onkeypress={onChildKey}>Child content</button
+      onkeypress={onChildKey}
     >
+      Child content
+    </button>
   </Context7Widget>
 </section>

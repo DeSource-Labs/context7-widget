@@ -32,59 +32,48 @@
   "type": "module",
   "private": false,
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "directory": "dist",
+    "linkDirectory": false
   },
-  "main": "./dist/fesm2022/context7-widget-angular.mjs",
-  "module": "./dist/fesm2022/context7-widget-angular.mjs",
-  "types": "./dist/types/context7-widget-angular.d.ts",
-  "files": [
-    "dist",
-    "CHANGELOG.md",
-    "README.md",
-    "NOTICE"
-  ],
   "exports": {
-    ".": {
-      "import": {
-        "types": "./dist/types/context7-widget-angular.d.ts",
-        "default": "./dist/fesm2022/context7-widget-angular.mjs"
-      }
-    },
-    "./styles.css": "./dist/styles.css"
+    ".": "./src/public-api.ts",
+    "./styles.css": "./styles.css"
   },
   "sideEffects": [
-    "./dist/styles.css"
+    "./styles.css"
   ],
   "scripts": {
     "clean": "rimraf dist dist-demo tsconfig.tsbuildinfo test-results coverage .angular",
     "clean:modules": "rimraf node_modules",
-    "build": "pnpm clean && ng-packagr -p ng-package.json -c tsconfig.lib.json && node scripts/finalize-dist.mts && pnpm build:css",
+    "build": "pnpm clean && ng build context7-widget-angular && pnpm build:css",
     "build:css": "sass src/styles.scss dist/styles.css --no-source-map --style=compressed",
     "dev:demo": "ng serve demo --host 127.0.0.1 --port 5176",
     "typecheck": "ngc -p tsconfig.lib.json --noEmit && ngc -p tsconfig.spec.json --noEmit && ngc -p demo/tsconfig.app.json --noEmit",
     "test:e2e": "playwright test",
     "test:unit": "ng test context7-widget-angular --watch=false",
-    "test:unit:coverage": "ng test context7-widget-angular --watch=false --coverage"
+    "test:unit:coverage": "ng test context7-widget-angular --watch=false --coverage",
+    "test:compat": "node tests/compatibility/check.mts",
+    "publish:check": "node ../../scripts/check-package.mts --profile esm-only"
   },
   "dependencies": {
     "@desource/context7-widget": "workspace:*",
     "tslib": "^2.9.1"
   },
   "peerDependencies": {
-    "@angular/common": "^22.0.0",
-    "@angular/core": "^22.0.0",
-    "@angular/platform-browser": "^22.0.0"
+    "@angular/common": "^19.0.0 || ^20.0.0 || ^21.0.0 || ^22.0.0",
+    "@angular/core": "^19.0.0 || ^20.0.0 || ^21.0.0 || ^22.0.0",
+    "@angular/platform-browser": "^19.0.0 || ^20.0.0 || ^21.0.0 || ^22.0.0"
   },
   "devDependencies": {
-    "@angular/build": "22.2.7",
-    "@angular/cli": "^22.2.7",
-    "@angular/common": "^22.2.6",
-    "@angular/compiler": "^22.2.6",
-    "@angular/compiler-cli": "^22.2.6",
-    "@angular/core": "^22.2.6",
-    "@angular/platform-browser": "^22.2.6",
-    "@angular/platform-server": "^22.2.6",
-    "ng-packagr": "^22.2.6",
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/platform-server": "^22.3.0",
     "typescript": "~6.0.3"
   }
 }
