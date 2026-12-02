@@ -51,7 +51,7 @@ Import the stylesheet once in the application build:
 @import '@desource/context7-widget-angular/styles.css';
 ```
 
-Angular 22 is required.
+Angular 19, 20, 21, and 22 are supported.
 
 ## Component
 
@@ -341,6 +341,10 @@ The ESM entry and declarations are safe to import during SSR. Declarative SSR
 does not access browser globals; browser-only listeners, modal state, focus,
 and trigger binding start after view initialization. `Context7WidgetService.mount`
 and `unmount` are client-side ownership APIs.
+
+The package uses `@angular/build:library` to produce a partial-compiled Angular
+Package Format build. Compatibility tests compile, link, and render the packed
+package with Angular 19, 20, 21, and 22.
 
 Angular and `@desource/context7-widget/kit` remain external dependencies, so
 applications can deduplicate Angular and tree-shake unused kit modules. Styles

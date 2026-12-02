@@ -1,6 +1,6 @@
 {
   "name": "@desource/context7-widget-nuxt",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Nuxt 3 and Nuxt 4 module for the native Vue Context7 documentation chat widget.",
   "keywords": [
     "context7",
@@ -65,13 +65,14 @@
     "test:unit:coverage": "pnpm dev:prepare && vitest run --config vitest.unit.config.ts --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage",
     "test:e2e": "pnpm test:e2e:fixtures && pnpm test:e2e:packed",
     "test:e2e:fixtures": "pnpm dev:prepare && vitest run --config vitest.e2e.config.ts",
-    "test:e2e:packed": "node tests/release/packed-consumer.mts"
+    "test:e2e:packed": "node tests/release/packed-consumer.mts",
+    "publish:check": "node ../../scripts/check-package.mts --profile esm-only"
   },
   "dependencies": {
     "@desource/context7-widget": "workspace:*",
     "@desource/context7-widget-vue": "workspace:*",
-    "@nuxt/kit": "^4.6.4",
-    "@nuxt/schema": "^4.6.4"
+    "@nuxt/kit": "^4.7.1",
+    "@nuxt/schema": "^4.7.1"
   },
   "peerDependencies": {
     "nuxt": "^3.17.0 || ^4.0.0",
@@ -80,9 +81,9 @@
   "devDependencies": {
     "@nuxt/module-builder": "^1.0.4",
     "@nuxt/test-utils": "^4.4.0",
-    "nuxt": "^4.6.4",
+    "nuxt": "^4.7.1",
     "typescript": "~5.9.3",
-    "vitest": "^5.1.0",
-    "vue": "^3.5.45"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.46"
   }
 }

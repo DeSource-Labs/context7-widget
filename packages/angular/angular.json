@@ -9,6 +9,15 @@
       "sourceRoot": ".",
       "prefix": "context7",
       "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "tsconfig.lib.json",
+            "outputPath": "dist",
+            "assets": ["CHANGELOG.md", "NOTICE"],
+            "allowedNonPeerDependencies": ["@desource/context7-widget"]
+          }
+        },
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {

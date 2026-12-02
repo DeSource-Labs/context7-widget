@@ -1,6 +1,6 @@
 {
   "name": "@desource/context7-widget-react",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Native React component and hook for a customizable Context7 documentation chat widget.",
   "keywords": [
     "context7",
@@ -72,7 +72,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:e2e": "playwright test",
     "test:unit": "vitest run",
-    "test:unit:coverage": "vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage"
+    "test:unit:coverage": "vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage",
+    "publish:check": "node ../../scripts/check-package.mts --profile esm-only"
   },
   "dependencies": {
     "@desource/context7-widget": "workspace:*"
@@ -87,7 +88,7 @@
     }
   },
   "devDependencies": {
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "react": "^19.3.1",

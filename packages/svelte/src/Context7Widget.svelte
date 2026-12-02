@@ -1033,8 +1033,10 @@
         aria-label={busy ? resolvedConfig.labels.stopResponse : resolvedConfig.labels.sendQuestion}
         class="c7-send"
         part="send-button"
-        type="submit">{busy ? resolvedConfig.labels.stop : resolvedConfig.labels.send}</button
+        type="submit"
       >
+        {busy ? resolvedConfig.labels.stop : resolvedConfig.labels.send}
+      </button>
     </form>
 
     <footer class="c7-footer" part="footer">

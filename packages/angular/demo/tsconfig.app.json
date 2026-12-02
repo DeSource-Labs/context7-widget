@@ -4,7 +4,10 @@
     "declaration": false,
     "noEmit": false,
     "outDir": "../dist-demo/out-tsc",
-    "types": []
+    "types": [],
+    "paths": {
+      "@desource/context7-widget-angular": ["../dist"]
+    }
   },
   "angularCompilerOptions": {
     "compilationMode": "full",

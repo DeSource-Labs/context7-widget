@@ -51,7 +51,7 @@ pnpm test:unit:coverage
 pnpm build
 pnpm build:all
 pnpm size:check
-pnpm validate:packages
+pnpm publish:check
 pnpm check:release
 ```
 
@@ -109,7 +109,7 @@ Before opening a PR:
 - Run `pnpm lint`
 - Run `pnpm build:all`
 - Run `pnpm size:check`
-- Run `pnpm validate:packages`
+- Run `pnpm publish:check`
 - Run `pnpm test:all`
 - Update docs for public API changes
 - Add a changeset for publishable package changes. Select every public package so the user-facing summary is copied to
@@ -128,23 +128,19 @@ pnpm changeset
 Do not add changesets for site-only or internal-only documentation changes unless they should appear in npm
 changelogs.
 
-## Dependency Policy
+Each package exposes `publish:check`. The root command runs these checks across the workspace.
+The shared `scripts/check-package.mts` packs each package once, then runs strict publint and
+Are the Types Wrong against that same tarball.
 
-- Prefer the latest stable release that satisfies every direct peer and toolchain constraint.
-- Use TypeScript 6.0 for shared tooling and Angular: the Angular compiler requires `>=6.0 <6.1`, and
-  `@typescript-eslint` requires `<6.1`. Keep TypeScript 5.9 inside the Nuxt package because `@nuxt/module-builder`
-  requires `^5.9.3`. Resolve these peers from each package with `resolvePeersFromWorkspaceRoot: false`.
-- Declare Vitest directly in the Nuxt package so `@nuxt/test-utils` and the test runner resolve the same version.
-- Keep `@angular/build` at `22.2.4`: `22.2.5` adds `@oxc-parser/binding-wasm32-wasi@0.150.0`, which pins
-  `@emnapi/core` and `@emnapi/runtime` to `2.0.0-alpha.3`. Its `@napi-rs/wasm-runtime` dependency requires newer
-  peers, so `pnpm check:peers` fails. Remove the pin when Angular ships a compatible WASM dependency tree.
-- Run `pnpm update -r --latest`, `pnpm check:peers`, and `pnpm audit:prod` after changing manifests.
-- Keep a dependency below `latest` only when a named consumer cannot support the newer release. Document that reason
-  next to the constraint or in the change that introduces it. Releases inside pnpm's minimum release age window must
-  also wait until they are eligible.
-- Do not add `minimumReleaseAgeExclude` entries without a documented security or compatibility reason.
-- Treat install scripts as denied by default. Add an `allowBuilds` entry only when a verified build or runtime path
-  needs it.
+The Angular package uses `@angular/build:library` and publishes its generated `dist` package.
+Angular 22 and TypeScript 6 are build tools; consumers may use Angular 19–22. The manual
+Angular Compatibility workflow tests each major's minimum version with its own TypeScript compiler,
+Angular linker, and zoneless SSR against packed packages. To run one case locally:
+
+```bash
+pnpm --filter '@desource/context7-widget-angular...' build
+pnpm --filter @desource/context7-widget-angular test:compat 19.0.0 5.6.3
+```
 
 ## Release Process
 

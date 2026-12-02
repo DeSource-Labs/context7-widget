@@ -1,6 +1,6 @@
 {
   "name": "@desource/context7-widget",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Customizable Context7 documentation chat widget with TypeScript helpers and a drop-in script build.",
   "keywords": [
     "context7",
@@ -82,6 +82,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:e2e": "playwright test",
     "test:unit": "vitest run",
-    "test:unit:coverage": "vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage"
+    "test:unit:coverage": "vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage",
+    "publish:check": "node ../../scripts/check-package.mts --profile esm-only"
   }
 }

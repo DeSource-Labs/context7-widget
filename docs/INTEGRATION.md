@@ -29,7 +29,7 @@ See [Context7's widget setup](https://context7.com/docs/howto/chat-widget).
 | Nuxt 3 or 4 app                  | Use `@desource/context7-widget-nuxt`    |
 | React or Next.js app             | Use `@desource/context7-widget-react`   |
 | Svelte 5 or SvelteKit app        | Use `@desource/context7-widget-svelte`  |
-| Angular 22 app                   | Use `@desource/context7-widget-angular` |
+| Angular 19–22 app                | Use `@desource/context7-widget-angular` |
 
 ## Data Flow And Privacy
 
