@@ -51,7 +51,7 @@ pnpm test:unit:coverage
 pnpm build
 pnpm build:all
 pnpm size:check
-pnpm validate:packages
+pnpm publish:check
 pnpm check:release
 ```
 
@@ -109,7 +109,7 @@ Before opening a PR:
 - Run `pnpm lint`
 - Run `pnpm build:all`
 - Run `pnpm size:check`
-- Run `pnpm validate:packages`
+- Run `pnpm publish:check`
 - Run `pnpm test:all`
 - Update docs for public API changes
 - Add a changeset for publishable package changes. Select every public package so the user-facing summary is copied to
@@ -127,6 +127,20 @@ pnpm changeset
 
 Do not add changesets for site-only or internal-only documentation changes unless they should appear in npm
 changelogs.
+
+Each package exposes `publish:check`. The root command runs these checks across the workspace.
+The shared `scripts/check-package.mts` packs each package once, then runs strict publint and
+Are the Types Wrong against that same tarball.
+
+The Angular package uses `@angular/build:library` and publishes its generated `dist` package.
+Angular 22 and TypeScript 6 are build tools; consumers may use Angular 19–22. The manual
+Angular Compatibility workflow tests each major's minimum version with its own TypeScript compiler,
+Angular linker, and zoneless SSR against packed packages. To run one case locally:
+
+```bash
+pnpm --filter '@desource/context7-widget-angular...' build
+pnpm --filter @desource/context7-widget-angular test:compat 19.0.0 5.6.3
+```
 
 ## Release Process
 

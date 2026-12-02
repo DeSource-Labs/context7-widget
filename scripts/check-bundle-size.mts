@@ -42,7 +42,7 @@ const fileBudgets: readonly FileBudget[] = [
   { file: 'packages/svelte/dist/Context7Widget.svelte', maxGzipBytes: 9_000 },
   { file: 'packages/svelte/dist/styles.css', maxGzipBytes: 5_500 },
   { file: 'packages/nuxt/dist/module.mjs', maxGzipBytes: 950 },
-  { file: 'packages/angular/dist/fesm2022/context7-widget-angular.mjs', maxGzipBytes: 13_600 },
+  { file: 'packages/angular/dist/fesm2022/desource-context7-widget-angular.mjs', maxGzipBytes: 13_600 },
   { file: 'packages/angular/dist/styles.css', maxGzipBytes: 5_500 }
 ];
 
@@ -145,7 +145,7 @@ const consumerBudgets: readonly ConsumerBudget[] = [
     forbiddenMarkers: ['Context7WidgetElement', 'customElements.define'],
     maxGzipBytes: 21_650,
     name: 'Angular component with core /kit consumer',
-    resolveDir: fileURLToPath(new URL('../packages/angular', import.meta.url))
+    resolveDir: fileURLToPath(new URL('../packages/angular/dist', import.meta.url))
   }
 ];
 

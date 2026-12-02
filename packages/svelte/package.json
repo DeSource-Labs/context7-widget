@@ -63,7 +63,8 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json",
     "test:e2e": "playwright test",
     "test:unit": "vitest run",
-    "test:unit:coverage": "vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage"
+    "test:unit:coverage": "vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage",
+    "publish:check": "node ../../scripts/check-package.mts --profile esm-only"
   },
   "dependencies": {
     "@desource/context7-widget": "workspace:*"
