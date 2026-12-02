@@ -621,7 +621,7 @@ const renderAnswer = (event: Context7ConversationEvent<'c7:answer'>, render: Vue
   render.renderFrame ??= requestRenderFrame(() => {
     render.renderFrame = null;
     render.answerItem!.content = render.answer;
-    void scrollToBottom();
+    scrollToBottom();
   });
 };
 
@@ -631,7 +631,7 @@ const flushAnswerRender = (render: VueAnswerRender, answer: string) => {
   if (render.answerItem) {
     render.answerItem.content = answer;
     render.answerItem.streaming = false;
-    void scrollToBottom();
+    scrollToBottom();
   }
 };
 
@@ -663,7 +663,7 @@ const renderBridge = createContext7ConversationRenderBridge<VueAnswerRender>({
       kind: 'error',
       question: event.detail.question
     });
-    void scrollToBottom();
+    scrollToBottom();
   },
   onQuestion: renderQuestion,
   onToolCall(event) {
@@ -685,7 +685,7 @@ const appendToolCall = (toolCall: Context7ToolCall) => {
     result: '',
     toolCallId: toolCall.toolCallId
   });
-  void scrollToBottom();
+  scrollToBottom();
 };
 
 const updateToolResult = (toolResult: Context7ToolResult) => {
@@ -699,7 +699,7 @@ const updateToolResult = (toolResult: Context7ToolResult) => {
     item.hasResult = true;
     item.result = result;
   }
-  void scrollToBottom();
+  scrollToBottom();
 };
 
 const scrollToBottom = () => {
