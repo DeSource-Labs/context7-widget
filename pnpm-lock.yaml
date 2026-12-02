@@ -323,7 +323,7 @@ importers:
         version: 2.9.1
     devDependencies:
       '@angular/build':
-        specifier: 22.3.0
+        specifier: ^22.3.0
         version: 22.3.0(84de6bf85834327b51079b55a2a80692)
       '@angular/cli':
         specifier: ^22.3.0
