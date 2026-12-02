@@ -64,9 +64,8 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
   async setup(options, nuxt) {
     const resolver = createResolver(import.meta.url);
     const lazy = options.lazy && options.component;
-    const componentEntry = resolver.resolve(
-      lazy ? (options.css ? './runtime/lazy-component' : './runtime/lazy-unstyled-component') : './runtime/component'
-    );
+    const lazyComponentEntry = options.css ? './runtime/lazy-component' : './runtime/lazy-unstyled-component';
+    const componentEntry = resolver.resolve(lazy ? lazyComponentEntry : './runtime/component');
     const composableEntry = resolver.resolve(
       lazy && options.css ? './runtime/styled-composable' : './runtime/composable'
     );
@@ -127,7 +126,7 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
     publicRuntimeConfig[RUNTIME_CONFIG_KEY] = {
       ...configuredRuntime,
-      // Keep empty keys for environment overrides.
+      // Keep empty env override keys.
       defaults: { ...moduleDefaults, ...configuredDefaults, ...runtimeDefaults }
     } satisfies NonNullable<ModulePublicRuntimeConfig['context7Widget']>;
     addPlugin(resolver.resolve('./runtime/plugin'));

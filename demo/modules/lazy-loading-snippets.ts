@@ -16,36 +16,52 @@ const sources = {
   angular: { heading: defaultHeading, filenames: ['deferred-widget.ts', 'docs-help.ts'] }
 };
 
+interface CodeFence {
+  lines: string[];
+  closed: boolean;
+}
+
+function readCodeFence(lines: Iterator<string>, opening: string): CodeFence {
+  const content: string[] = [];
+  for (let next = lines.next(); !next.done; next = lines.next()) {
+    const closing = /^ {0,3}(`{3,}|~{3,})\s*$/.exec(next.value)?.[1];
+    if (closing && closing[0] === opening[0] && closing.length >= opening.length) {
+      return { lines: content, closed: true };
+    }
+    content.push(next.value);
+  }
+  return { lines: content, closed: false };
+}
+
+function* readMarkdownChunks(markdown: string): Generator<string | CodeFence> {
+  const lines = markdown.replace(/\r\n?/g, '\n').split('\n').values();
+  for (const line of lines) {
+    const opening = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    yield opening ? readCodeFence(lines, opening) : line;
+  }
+}
+
 /** Extract the documented examples at build time without shipping README text or a Markdown parser. */
 export function extractLoadingSnippets(markdown: string, heading: string, filenames: readonly string[]) {
-  const depth = heading.match(/^#+/)?.[0].length;
+  const depth = /^#+/.exec(heading)?.[0].length;
   if (!depth) throw new Error(`Invalid snippet section heading: ${heading}`);
 
   const blocks: string[][] = [];
   let matches = 0;
   let inSection = false;
-  let fence: { marker: string; length: number; lines: string[] | undefined } | undefined;
+  let unclosedFence = false;
 
-  for (const line of markdown.replace(/\r\n?/g, '\n').split('\n')) {
-    if (fence) {
-      const closing = /^ {0,3}(`{3,}|~{3,})\s*$/.exec(line)?.[1];
-      if (closing?.[0] === fence.marker && closing.length >= fence.length) {
-        if (fence.lines) blocks.push(fence.lines);
-        fence = undefined;
-      } else {
-        fence.lines?.push(line);
+  for (const chunk of readMarkdownChunks(markdown)) {
+    if (typeof chunk !== 'string') {
+      if (inSection) {
+        blocks.push(chunk.lines);
+        unclosedFence = !chunk.closed;
       }
       continue;
     }
 
-    const opening = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
-    if (opening) {
-      fence = { marker: opening[0]!, length: opening.length, lines: inSection ? [] : undefined };
-      continue;
-    }
-
-    const level = /^(#{1,6})\s/.exec(line)?.[1]?.length;
-    if (line.trimEnd() === heading) {
+    const level = /^(#{1,6})\s/.exec(chunk)?.[1]?.length;
+    if (chunk.trimEnd() === heading) {
       matches++;
       inSection = true;
     } else if (level && level <= depth) {
@@ -54,7 +70,7 @@ export function extractLoadingSnippets(markdown: string, heading: string, filena
   }
 
   if (matches !== 1) throw new Error(`Expected one "${heading}" section; found ${matches}.`);
-  if (fence?.lines) throw new Error(`Unclosed code fence in "${heading}".`);
+  if (unclosedFence) throw new Error(`Unclosed code fence in "${heading}".`);
   if (blocks.length !== filenames.length) {
     throw new Error(`Expected ${filenames.length} code blocks in "${heading}"; found ${blocks.length}.`);
   }

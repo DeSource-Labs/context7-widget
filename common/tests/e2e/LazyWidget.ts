@@ -75,7 +75,7 @@ export function testLazyContext7Widget(path = '/lazy.html'): void {
   });
 }
 
-async function hasWidgetStyles(page: Page): Promise<boolean> {
+function hasWidgetStyles(page: Page): Promise<boolean> {
   return page.evaluate(() =>
     [...document.styleSheets].some((sheet) =>
       [...sheet.cssRules].some((rule) => rule.cssText.includes('.context7-widget'))

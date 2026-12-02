@@ -31,7 +31,13 @@ function DocsHelp() {
       </button>
       {activated && (
         <LoadBoundary>
-          <Suspense fallback={<p role="status">Loading docs…</p>}>
+          <Suspense
+            fallback={
+              <p>
+                <output>Loading docs…</output>
+              </p>
+            }
+          >
             <DeferredWidget />
           </Suspense>
         </LoadBoundary>

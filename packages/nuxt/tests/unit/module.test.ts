@@ -69,6 +69,10 @@ async function setup(options: ModuleOptions, nuxt: NuxtStub): Promise<void> {
 }
 
 describe('Nuxt module', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it('defers the renderer and stylesheet when lazy loading is enabled', async () => {
     const { nuxt, hooks } = createNuxtStub();
     await setup({ ...defaultOptions, lazy: true }, nuxt);
@@ -141,9 +145,6 @@ describe('Nuxt module', () => {
     expect(addComponentMock).not.toHaveBeenCalled();
     expect(nuxt.options.css).toEqual(['@desource/context7-widget-vue/styles.css']);
     expect(addImportsMock).toHaveBeenCalledWith({ from: './runtime/composable', name: 'useContext7Widget' });
-  });
-  beforeEach(() => {
-    vi.clearAllMocks();
   });
 
   it('exposes Nuxt 3/4 metadata and zero-configuration defaults', () => {

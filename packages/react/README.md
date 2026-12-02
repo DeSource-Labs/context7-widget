@@ -109,7 +109,13 @@ export function DocsHelp() {
         Ask docs
       </button>
       {activated && (
-        <Suspense fallback={<p role="status">Loading docs…</p>}>
+        <Suspense
+          fallback={
+            <p>
+              <output>Loading docs…</output>
+            </p>
+          }
+        >
           <DeferredWidget />
         </Suspense>
       )}

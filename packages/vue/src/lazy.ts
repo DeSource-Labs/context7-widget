@@ -252,16 +252,17 @@ export function createLazyContext7Widget(loader: () => Promise<typeof Context7Wi
     {
       name: 'LazyContext7Widget',
       inheritAttrs: false,
-      props: Object.fromEntries(
-        [...context7WidgetOptionKeys, 'open'].map((key) => [
-          key,
-          ['backdrop', 'closeOnOutsideClick', 'defaultOpen', 'open'].includes(key)
-            ? { type: Boolean, default: undefined }
-            : key === 'customTrigger'
-              ? { type: [Boolean, String, Object, Function], default: undefined }
+      props: {
+        ...Object.fromEntries(
+          [...context7WidgetOptionKeys, 'open'].map((key) => [
+            key,
+            ['backdrop', 'closeOnOutsideClick', 'defaultOpen', 'open'].includes(key)
+              ? { type: Boolean, default: undefined }
               : null
-        ])
-      ) as ComponentObjectPropsOptions<Context7WidgetProps>
+          ])
+        ),
+        customTrigger: { type: [Boolean, String, Object, Function], default: undefined }
+      } as ComponentObjectPropsOptions<Context7WidgetProps>
     }
   ) as unknown as typeof Context7Widget;
 }
