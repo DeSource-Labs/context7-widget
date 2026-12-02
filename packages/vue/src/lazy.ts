@@ -6,7 +6,8 @@ import {
   normalizeContext7WidgetTrigger,
   resolveContext7CustomTrigger,
   restoreTriggerAccessibility,
-  type Context7TriggerA11yState
+  type Context7TriggerA11yState,
+  type Context7WidgetErrorEventDetail
 } from '@desource/context7-widget/kit';
 import type Context7Widget from './components/Context7Widget.vue';
 import type { Context7WidgetExpose, Context7WidgetProps, Context7WidgetStateListener } from './types';
@@ -45,7 +46,7 @@ export function createLazyContext7Widget(loader: () => Promise<typeof Context7Wi
         return typeof value === 'string' ? normalizeContext7WidgetTrigger(value) || undefined : value;
       });
       const listeners = new Set<Context7WidgetStateListener>();
-      const forwardError = (detail: unknown) => emit('error', detail);
+      const forwardError = (detail: Context7WidgetErrorEventDetail) => emit('error', detail);
       let pending: Promise<Context7WidgetExpose | null> | undefined;
       let requestedOpen: boolean | undefined;
       let requestGeneration = 0;
@@ -94,10 +95,11 @@ export function createLazyContext7Widget(loader: () => Promise<typeof Context7Wi
               forwardError({
                 error: error instanceof Error ? error.message : String(error),
                 library: (props.library || defaults.library)?.trim() || '',
-                widget: placeholder.value,
+                question: '',
+                widget: placeholder.value!,
                 widgetId: widgetId.value
               });
-            } else console.error('[Context7 Widget] Chat load failed.', error);
+            } else console.error('[Context7 Widget] Load failed.', error);
           }
           throw error;
         } finally {

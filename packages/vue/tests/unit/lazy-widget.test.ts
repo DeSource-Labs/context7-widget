@@ -572,7 +572,7 @@ describe('deferred widget', () => {
     failed.target.click();
     await flush();
     expect(onError).toHaveBeenCalledWith(
-      expect.objectContaining({ error: 'offline', library: '', widgetId: 'default' })
+      expect.objectContaining({ error: 'offline', library: '', question: '', widgetId: 'default' })
     );
 
     let reject!: (error: Error) => void;
