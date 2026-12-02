@@ -128,27 +128,6 @@ pnpm changeset
 Do not add changesets for site-only or internal-only documentation changes unless they should appear in npm
 changelogs.
 
-## Dependency Policy
-
-- Prefer the latest stable release that satisfies every direct peer and toolchain constraint.
-- Use TypeScript 6.0 for shared tooling and Angular: the Angular compiler requires `>=6.0 <6.1`, and
-  `@typescript-eslint` requires `<6.1`. Keep TypeScript 5.9 inside the Nuxt package because `@nuxt/module-builder`
-  requires `^5.9.3`. Resolve these peers from each package with `resolvePeersFromWorkspaceRoot: false`.
-- Declare Vitest directly in the Nuxt package so `@nuxt/test-utils` and the test runner resolve the same version.
-- `@angular/build` 22.3.0 uses `@oxc-parser/binding-wasm32-wasi@0.158.0`, which pins `@emnapi/core` and
-  `@emnapi/runtime` to `2.0.0-alpha.6`. Keep the scoped `@napi-rs/wasm-runtime` override at `1.2.5`, the latest
-  version supporting those peers. Remove it when Angular ships a compatible WASM dependency tree.
-- `@nuxt/module-builder` 1.0.4 requires `vue-sfc-transformer` 0.3.x, while its `mkdist` 2.4.1 dependency still
-  declares 0.1.x. Keep the peer exception scoped to the installed transformer version and verify Nuxt builds.
-- Run `pnpm update -r --latest '!typescript'`, `pnpm dedupe`, `pnpm check:peers`, and `pnpm audit:prod` after
-  changing manifests. Update TypeScript within the compatible ranges above.
-- Keep a dependency below `latest` only when a named consumer cannot support the newer release. Document that reason
-  next to the constraint or in the change that introduces it. Releases inside pnpm's minimum release age window must
-  also wait until they are eligible.
-- Do not add `minimumReleaseAgeExclude` entries without a documented security or compatibility reason.
-- Treat install scripts as denied by default. Add an `allowBuilds` entry only when a verified build or runtime path
-  needs it.
-
 ## Release Process
 
 Maintainers publish the fixed package group through a reviewed release pull request. The release workflow runs the full
