@@ -1,5 +1,19 @@
 # @desource/context7-widget-vue
 
+## 0.4.0
+
+### Minor Changes
+
+- Core | Angular | Nuxt | React | Svelte | Vue Upgrades:
+  - Extends Angular support to versions 19, 20, 21, and 22, with matching peer dependencies and integration documentation.
+  - Migrates the Angular package to `@angular/build:library` and publishes the generated Angular Package Format output from `dist`. Removes `ng-packagr` and the custom post-build cleanup script while preserving public imports and the separate stylesheet.
+  - Updates framework, build, linting, testing, release, and demo dependencies, including pnpm 12.25.1.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @desource/context7-widget@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
