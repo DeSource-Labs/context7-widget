@@ -7,7 +7,7 @@ import { Context7Widget } from '@desource/context7-widget-angular';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: `
-    @import '@desource/context7-widget-angular/styles.css';
+    @import '../../dist/styles.css';
   `,
   template: `
     <context7-widget
