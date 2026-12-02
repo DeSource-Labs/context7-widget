@@ -1,5 +1,22 @@
 # @desource/context7-widget-angular
 
+## 0.5.0
+
+### Minor Changes
+
+- Core | Angular | Nuxt | React | Svelte | Vue Upgrades:
+  - Adds `createLazyContext7Widget` through Vue’s `/lazy` entry and Nuxt’s opt-in `lazy` option for external-trigger widgets. Binds the existing button after mount and loads the conversation renderer on first activation, with stylesheet loading deferred through the supplied loader or Nuxt integration.
+  - Preserves eager defaults, controlled visibility, imperative controls, trigger replacement, and error handling. Keeps widgets mounted after closing so reopening retains conversation history and drafts.
+  - Adds Vue’s lightweight `/runtime` entry for sharing defaults and controllers without importing the renderer. Keeps component lifecycle behavior in Vue and Nuxt integration focused on registration, styles, and prefetch configuration.
+  - Documents and tests native deferred-loading integrations using React `lazy` and `Suspense`, Svelte await blocks, and Angular `@defer`, including loading states and recovery from failed downloads.
+  - Keeps the core `/kit` entry as a re-export surface, separating Markdown caching, option helpers, registry helpers, and trigger normalization into internal modules. Preserves public exports while allowing lightweight consumers to exclude rendering and transport code.
+  - Suppresses Nuxt prefetch hints for the deferred renderer and stylesheet. Adds production consumer coverage for Nuxt 3 and 4 and bundle checks for renderer-free entry points.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @desource/context7-widget@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes
