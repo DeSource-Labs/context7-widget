@@ -1,4 +1,5 @@
 import { addComponent, addImports, addPlugin, createResolver, defineNuxtModule } from '@nuxt/kit';
+import { resolve } from 'node:path';
 import type { NuxtModule } from '@nuxt/schema';
 import { mergeContext7WidgetOptions } from '@desource/context7-widget/kit';
 import type { Context7WidgetProps } from '@desource/context7-widget-vue';
@@ -19,6 +20,8 @@ export interface ModuleOptions {
   composable?: boolean;
   /** Add the Vue package stylesheet to Nuxt's global CSS. Defaults to true. */
   css?: boolean;
+  /** Defer external-trigger widgets and their CSS until first activation. Defaults to false. */
+  lazy?: boolean;
   /** App-wide widget props inherited by components and composable-owned widgets. */
   defaults?: Context7WidgetNuxtDefaults;
 }
@@ -55,12 +58,37 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     componentName: COMPONENT_NAME,
     composable: true,
     css: true,
+    lazy: false,
     defaults: {}
   },
   async setup(options, nuxt) {
     const resolver = createResolver(import.meta.url);
-    const componentEntry = resolver.resolve('./runtime/component');
-    const composableEntry = resolver.resolve('./runtime/composable');
+    const lazy = options.lazy && options.component;
+    const componentEntry = resolver.resolve(
+      lazy ? (options.css ? './runtime/lazy-component' : './runtime/lazy-unstyled-component') : './runtime/component'
+    );
+    const composableEntry = resolver.resolve(
+      lazy && options.css ? './runtime/styled-composable' : './runtime/composable'
+    );
+
+    if (lazy) {
+      const normalize = (file: string) => resolve(nuxt.options.srcDir, file).replace(/\.[cm]?[jt]s$/, '');
+      const deferredEntries = new Set(
+        ['component', 'styled-component'].map((entry) => normalize(resolver.resolve(`./runtime/${entry}`)))
+      );
+      nuxt.hook('build:manifest', (manifest) => {
+        const deferredChunks = new Set(
+          Object.keys(manifest).filter((id) => deferredEntries.has(normalize(manifest[id]!.src ?? id)))
+        );
+        for (const id of deferredChunks) {
+          const chunk = manifest[id];
+          if (!chunk || chunk.isEntry) continue;
+          // Include extracted shared chunks, but leave application entry preloads intact.
+          chunk.prefetch = false;
+          for (const dependency of [...(chunk.imports ?? []), ...(chunk.css ?? [])]) deferredChunks.add(dependency);
+        }
+      });
+    }
 
     nuxt.hook('prepare:types', ({ references }) => {
       if (!references.some((reference) => 'types' in reference && reference.types === MODULE_NAME)) {
@@ -82,7 +110,7 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       });
     }
 
-    if (options.css) {
+    if (options.css && !lazy) {
       const styleEntry = await resolver.resolvePath(STYLE_ENTRY);
       if (!nuxt.options.css.includes(styleEntry)) nuxt.options.css.unshift(styleEntry);
     }

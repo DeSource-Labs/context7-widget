@@ -78,6 +78,59 @@ launcher, pass `true` for a React-managed button, pass an element id or CSS
 selector for an external trigger, or pass an `Element`/React ref. A function in
 the `trigger` prop can render custom contents inside the managed button.
 
+## Load on first interaction
+
+Use React's [lazy and Suspense](https://react.dev/reference/react/lazy) to defer
+the widget until someone activates your help button. Keep the stylesheet in the
+deferred module so it also stays out of the initial page load.
+
+```tsx
+// DeferredWidget.tsx
+import { Context7Widget } from '@desource/context7-widget-react/component';
+import '@desource/context7-widget-react/styles.css';
+
+export default function DeferredWidget() {
+  return <Context7Widget library="/owner/repo" customTrigger="#docs-help" defaultOpen />;
+}
+```
+
+```tsx
+// DocsHelp.tsx
+import { lazy, Suspense, useState } from 'react';
+
+const DeferredWidget = lazy(() => import('./DeferredWidget'));
+
+export function DocsHelp() {
+  const [activated, setActivated] = useState(false);
+
+  return (
+    <>
+      <button id="docs-help" type="button" onClick={() => setActivated(true)}>
+        Ask docs
+      </button>
+      {activated && (
+        <Suspense fallback={<p role="status">Loading docs…</p>}>
+          <DeferredWidget />
+        </Suspense>
+      )}
+    </>
+  );
+}
+```
+
+`defaultOpen` opens the widget after the first download; later clicks use its
+external-trigger binding. Leave `activated` true when the dialog closes to keep
+conversation state. Do not also import the widget or its stylesheet from an
+eager application module. First use pays the download cost; subsequent opens
+reuse the mounted instance.
+
+Place an error boundary around `Suspense` to handle failed chunk downloads.
+React caches a rejected lazy import, so the
+[runnable example](demo/lazy/main.tsx) offers a page reload instead of repeatedly
+rendering the same rejected component. Its
+[deferred module](demo/lazy/DeferredWidget.tsx) and shared browser tests verify
+that neither the renderer nor styles load before activation.
+
 ## Controlled Open State
 
 Omit `open` for internal state initialized by `defaultOpen`. Use `open` and

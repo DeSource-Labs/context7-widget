@@ -6,10 +6,14 @@ import type {
   Context7WidgetSendResult,
   UseContext7WidgetReturn
 } from '@src/index';
-import { useContext7Widget } from '@src/index';
+import { Context7Widget, useContext7Widget } from '@src/index';
+import { createLazyContext7Widget } from '@src/lazy';
 import { ref } from 'vue';
 
 declare function expectType<Type>(value: Type): void;
+
+const LazyContext7Widget = createLazyContext7Widget(async () => Context7Widget);
+expectType<typeof Context7Widget>(LazyContext7Widget);
 
 expectType<Partial<Context7WidgetLabels>>({ poweredBy: 'Propulsé par' });
 expectType<Context7WidgetProps>({ preset: 'glass' } as Context7WidgetProps);

@@ -216,6 +216,37 @@ External custom triggers hide the Vue floating launcher only after they bind.
 Missing or late-rendered selectors keep the launcher available and bind
 automatically when the target appears.
 
+## Deferred Loading
+
+For an external button, import the lazy factory separately to keep the conversation renderer and widget CSS out of the initial bundle:
+
+```vue
+<script setup lang="ts">
+import { createLazyContext7Widget } from '@desource/context7-widget-vue/lazy';
+
+const LazyContext7Widget = createLazyContext7Widget(async () => {
+  const [widget] = await Promise.all([
+    import('@desource/context7-widget-vue'),
+    import('@desource/context7-widget-vue/styles.css')
+  ]);
+  return widget.Context7Widget;
+});
+</script>
+
+<template>
+  <button id="docs-chat" type="button">Ask docs</button>
+  <LazyContext7Widget custom-trigger="docs-chat" library="/owner/repo" />
+</template>
+```
+
+The factory returns a component with the same props, events, slots, and exposed controls as `Context7Widget`. It binds external triggers after mount and loads the renderer on first activation, then retains it across closes. Bare IDs, CSS selectors, refs, and direct elements work. Repeated clicks while loading still toggle the requested open state.
+
+`open()`, `send()`, `retry()`, controlled `open`, and `defaultOpen` also load the renderer. Built-in and slotted launchers load after mount because their markup belongs to the renderer. SSR emits a hidden placeholder; `ready` fires when the renderer mounts. Load failures emit `error`, and another activation retries the loader. A browser-cached chunk or stylesheet failure may require a page reload.
+
+Controls remain effective during loading: `close()` cancels a pending open, and `cancel()` or `reset()` prevents queued `send()` and `retry()` calls from starting. Those calls resolve to `undefined` because no conversation request was sent. Each failed download emits one `error`, even when several controls requested it.
+
+Keep widget styles inside the loader to defer CSS too. Importing the regular component, plugin, or composable elsewhere can bring the renderer into the initial bundle. The regular composable's programmatic mounting remains synchronous and eager. Nuxt users can enable the module's `lazy` option, which uses this factory and configures asset prefetching.
+
 ## Customization
 
 The Vue component renders native Vue DOM under `.context7-widget`; it does not

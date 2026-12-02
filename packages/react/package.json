@@ -64,7 +64,7 @@
     "./dist/styles.css"
   ],
   "scripts": {
-    "clean": "rimraf dist tsconfig.tsbuildinfo test-results coverage",
+    "clean": "rimraf dist demo/dist tsconfig.tsbuildinfo test-results coverage",
     "clean:modules": "rimraf node_modules",
     "build": "pnpm clean && pnpm build:js && pnpm build:css",
     "build:css": "sass src/styles.scss dist/styles.css --no-source-map --style=compressed",

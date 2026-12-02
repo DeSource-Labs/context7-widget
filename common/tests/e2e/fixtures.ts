@@ -17,7 +17,7 @@ export const test = base.extend({
       try {
         // Pre-create these folders so macOS does not add deny-delete ACLs during browser startup.
         await Promise.all(
-          ['Downloads', 'Library/Application Support'].map((name) =>
+          ['Documents', 'Downloads', 'Library/Application Support'].map((name) =>
             mkdir(join(appDataDirectory, name), { mode: 0o700, recursive: true })
           )
         );

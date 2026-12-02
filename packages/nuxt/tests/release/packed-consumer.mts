@@ -4,12 +4,13 @@ import { createServer } from 'node:net';
 import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { chromium } from '@playwright/test';
+import { chromium, type Response } from '@playwright/test';
 
 type MatrixEntry = Readonly<{
   expectedMajor: number;
   label: string;
   range: string;
+  lazy?: boolean;
 }>;
 
 type PackageManifest = Readonly<{
@@ -20,7 +21,9 @@ type PackageManifest = Readonly<{
 
 const PACKAGE_MATRIX: readonly MatrixEntry[] = [
   { expectedMajor: 3, label: 'Nuxt 3', range: '^3.17.0' },
-  { expectedMajor: 4, label: 'Nuxt 4', range: '^4.0.0' }
+  { expectedMajor: 4, label: 'Nuxt 4', range: '^4.0.0' },
+  { expectedMajor: 3, label: 'Nuxt 3 lazy', range: '^3.17.0', lazy: true },
+  { expectedMajor: 4, label: 'Nuxt 4 lazy', range: '^4.0.0', lazy: true }
 ];
 
 const PACKAGE_NAMES = {
@@ -63,7 +66,16 @@ try {
 async function ensureBuiltArtifacts(): Promise<void> {
   const packageArtifacts = new Map<string, readonly string[]>([
     [PACKAGE_NAMES.core, ['packages/core/dist/kit.js', 'packages/core/dist/kit.d.ts']],
-    [PACKAGE_NAMES.vue, ['packages/vue/dist/index.js', 'packages/vue/dist/index.d.ts', 'packages/vue/dist/styles.css']],
+    [
+      PACKAGE_NAMES.vue,
+      [
+        'packages/vue/dist/index.js',
+        'packages/vue/dist/index.d.ts',
+        'packages/vue/dist/lazy.js',
+        'packages/vue/dist/lazy.d.ts',
+        'packages/vue/dist/styles.css'
+      ]
+    ],
     [
       PACKAGE_NAMES.nuxt,
       [
@@ -131,7 +143,7 @@ async function verifyConsumer(
   tarballs: Readonly<{ core: string; nuxt: string; vue: string }>,
   packageManager: string
 ): Promise<void> {
-  const consumerRoot = join(temporaryRoot, `nuxt-${matrixEntry.expectedMajor}`);
+  const consumerRoot = join(temporaryRoot, `nuxt-${matrixEntry.expectedMajor}${matrixEntry.lazy ? '-lazy' : ''}`);
   const appRoot = join(consumerRoot, 'app');
   await mkdir(appRoot, { recursive: true });
 
@@ -168,6 +180,7 @@ overrides:
 export default defineNuxtConfig({
   compatibilityDate: '2026-01-01',
   modules: ['${PACKAGE_NAMES.nuxt}'],
+  context7Widget: { lazy: ${matrixEntry.lazy === true} },
   srcDir: 'app',
   runtimeConfig: {
     public: {
@@ -182,8 +195,12 @@ export default defineNuxtConfig({
   await writeFile(
     join(appRoot, 'app.vue'),
     `<script setup lang="ts">
-const widget = useContext7Widget();
-const composableReady = typeof widget.open === 'function' && typeof widget.send === 'function';
+${
+  matrixEntry.lazy
+    ? ''
+    : `const widget = useContext7Widget();
+const composableReady = typeof widget.open === 'function' && typeof widget.send === 'function';`
+}
 const hydrated = ref(false);
 
 onMounted(() => {
@@ -194,9 +211,9 @@ onMounted(() => {
 <template>
   <main>
     <div id="contract-sentinel">context7-widget-packed:${matrixEntry.expectedMajor}</div>
-    <div id="composable-status">{{ composableReady ? 'composable:yes' : 'composable:no' }}</div>
+    ${matrixEntry.lazy ? '' : `<div id="composable-status">{{ composableReady ? 'composable:yes' : 'composable:no' }}</div>`}
     <div id="hydration-status">{{ hydrated ? 'hydration:ready' : 'hydration:pending' }}</div>
-    <Context7Widget />
+    ${matrixEntry.lazy ? '<button id="docs" type="button">Ask docs</button>\n    <Context7Widget custom-trigger="docs" />' : '<Context7Widget />'}
   </main>
 </template>
 `
@@ -220,13 +237,13 @@ onMounted(() => {
     label: `${matrixEntry.label} prepare`,
     timeoutMs: 240_000
   });
-  await assertGeneratedImportBoundary(consumerRoot);
+  await assertGeneratedImportBoundary(consumerRoot, matrixEntry.lazy);
   await run('pnpm', ['exec', 'nuxt', 'build'], {
     cwd: consumerRoot,
     label: `${matrixEntry.label} build`,
     timeoutMs: 360_000
   });
-  await assertProductionSsr(consumerRoot, matrixEntry.expectedMajor);
+  await assertProductionSsr(consumerRoot, matrixEntry.expectedMajor, matrixEntry.lazy);
 
   console.info(
     `${matrixEntry.label} ${installedNuxt.version}: isolated install, generated imports, production build, SSR, and browser hydration passed.`
@@ -253,14 +270,22 @@ for (const specifier of ${JSON.stringify([PACKAGE_NAMES.core, PACKAGE_NAMES.vue]
   });
 }
 
-async function assertGeneratedImportBoundary(consumerRoot: string): Promise<void> {
+async function assertGeneratedImportBoundary(consumerRoot: string, lazy = false): Promise<void> {
   const components = await readFile(join(consumerRoot, '.nuxt/components.d.ts'), 'utf8');
   const imports = await readFile(join(consumerRoot, '.nuxt/imports.d.ts'), 'utf8');
 
   assertContains(components, 'Context7Widget', 'generated component types');
-  assertContains(components, 'context7-widget-nuxt/dist/runtime/component', 'generated component proxy');
+  assertContains(
+    components,
+    `context7-widget-nuxt/dist/runtime/${lazy ? 'lazy-component' : 'component'}`,
+    'generated component proxy'
+  );
   assertContains(imports, 'useContext7Widget', 'generated composable types');
-  assertContains(imports, 'context7-widget-nuxt/dist/runtime/composable', 'generated composable proxy');
+  assertContains(
+    imports,
+    `context7-widget-nuxt/dist/runtime/${lazy ? 'styled-composable' : 'composable'}`,
+    'generated composable proxy'
+  );
 
   const forbiddenHostSpecifiers = [PACKAGE_NAMES.core, `${PACKAGE_NAMES.core}/kit`, PACKAGE_NAMES.vue];
   for (const generatedFile of [components, imports]) {
@@ -270,7 +295,7 @@ async function assertGeneratedImportBoundary(consumerRoot: string): Promise<void
   }
 }
 
-async function assertProductionSsr(consumerRoot: string, expectedMajor: number): Promise<void> {
+async function assertProductionSsr(consumerRoot: string, expectedMajor: number, lazy = false): Promise<void> {
   const serverEntry = join(consumerRoot, '.output/server/index.mjs');
   await access(serverEntry);
   const port = await reservePort();
@@ -297,13 +322,15 @@ async function assertProductionSsr(consumerRoot: string, expectedMajor: number):
     const serverUrl = `http://127.0.0.1:${port}/`;
     const html = await fetchWhenReady(serverUrl, child, serverOutput);
     assertContains(html, `context7-widget-packed:${expectedMajor}`, 'production SSR sentinel');
-    assertContains(html, 'composable:yes', 'production composable result');
+    if (!lazy) assertContains(html, 'composable:yes', 'production composable result');
     assertContains(html, 'hydration:pending', 'production pre-hydration state');
-    assertContains(html, 'class="context7-widget"', 'production component markup');
+    assertContains(html, lazy ? 'data-c7-deferred' : 'class="context7-widget"', 'production component markup');
     assertContains(html, `widget-id="packed-nuxt-${expectedMajor}"`, 'production runtime defaults');
-    assertContains(html, 'library="/vercel/nuxt"', 'production runtime library');
-    assertContains(html, 'position="anchor"', 'production runtime position');
-    await assertBrowserHydration(serverUrl);
+    if (!lazy) {
+      assertContains(html, 'library="/vercel/nuxt"', 'production runtime library');
+      assertContains(html, 'position="anchor"', 'production runtime position');
+    }
+    await assertBrowserHydration(serverUrl, lazy);
   } finally {
     child.kill('SIGTERM');
     await new Promise<void>((resolveClose) => {
@@ -320,10 +347,18 @@ async function assertProductionSsr(consumerRoot: string, expectedMajor: number):
   }
 }
 
-async function assertBrowserHydration(serverUrl: string): Promise<void> {
+async function assertBrowserHydration(serverUrl: string, lazy = false): Promise<void> {
   const browser = await chromium.launch();
   const page = await browser.newPage();
   const browserErrors: string[] = [];
+  const initialAssets: Promise<{ url: string; source: string }>[] = [];
+  const captureAsset = (response: Response) => {
+    if (/\.(?:m?js|css)(?:\?|$)/u.test(response.url())) {
+      initialAssets.push(response.text().then((source) => ({ url: response.url(), source })));
+    }
+  };
+
+  if (lazy) page.on('response', captureAsset);
 
   page.on('console', (message) => {
     if (message.type() === 'error') browserErrors.push(message.text());
@@ -334,17 +369,37 @@ async function assertBrowserHydration(serverUrl: string): Promise<void> {
     await page.goto(serverUrl, { waitUntil: 'domcontentloaded' });
 
     const hydrationStatus = page.locator('#hydration-status');
-    const trigger = page.locator('.context7-widget .c7-launcher');
+    const trigger = page.locator(lazy ? '#docs' : '.context7-widget .c7-launcher');
     const panel = page.locator('.context7-widget dialog');
 
     await hydrationStatus.waitFor({ state: 'visible' });
     await page.waitForFunction(() => document.querySelector('#hydration-status')?.textContent === 'hydration:ready');
+    if (lazy) {
+      await page.waitForLoadState('networkidle');
+      if ((await panel.count()) !== 0) throw new Error('Lazy widget mounted before interaction.');
+      const assets = await Promise.all(initialAssets);
+      const eagerAssets = assets.filter(({ source }) =>
+        /api\/v2\/widget\/chat|data-c7-copy-code|\.c7-panel/u.test(source)
+      );
+      if (eagerAssets.length) {
+        throw new Error(
+          `Lazy widget renderer or stylesheet loaded before interaction: ${eagerAssets.map(({ url }) => url).join(', ')}`
+        );
+      }
+      page.off('response', captureAsset);
+    }
     if ((await trigger.getAttribute('aria-expanded')) !== 'false') {
       throw new Error('Packed widget launcher did not hydrate into its closed state.');
     }
 
     await trigger.click();
     await panel.waitFor({ state: 'visible' });
+    if ((await panel.evaluate((element) => getComputedStyle(element).position)) !== 'fixed') {
+      throw new Error('Packed widget stylesheet did not load.');
+    }
+    if ((await page.locator('.context7-widget').getAttribute('library')) !== '/vercel/nuxt') {
+      throw new Error('Packed widget lost its runtime library default.');
+    }
     if ((await trigger.getAttribute('aria-expanded')) !== 'true') {
       throw new Error('Packed widget launcher did not expose its open state.');
     }

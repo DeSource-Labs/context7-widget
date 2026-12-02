@@ -421,6 +421,27 @@ export default {
 };
 ```
 
+## Deferred Loading
+
+Keep your help button in the initial page and load the widget and its stylesheet
+on first activation. Keep the component mounted after closing so conversation
+history and drafts survive reopening. The first opening waits for the download;
+later openings reuse the mounted widget.
+
+| Integration                                                                             | Loading boundary                                                                          |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [Vue](../packages/vue/README.md#deferred-loading)                                       | `createLazyContext7Widget` from `/lazy`; the caller supplies the renderer and CSS import. |
+| [Nuxt](../packages/nuxt/README.md#defer-loading-until-an-external-trigger-is-activated) | `lazy: true` uses the Vue factory and handles CSS and prefetch configuration.             |
+| [React](../packages/react/README.md#load-on-first-interaction)                          | `lazy` and `Suspense` around a component that imports the widget and CSS.                 |
+| [Svelte](../packages/svelte/README.md#load-on-first-interaction)                        | An await block imports a component that owns the widget and CSS.                          |
+| [Angular](../packages/angular/README.md#load-on-first-interaction)                      | `@defer` loads a standalone wrapper with the widget and its styles.                       |
+
+The native framework examples include loading and error states. Avoid importing
+the same renderer or stylesheet eagerly elsewhere in the application. Vue's
+factory also forwards imperative controls while the renderer is loading; Nuxt
+uses it to preserve the auto-imported component contract. The other frameworks
+use their existing loading APIs without an additional library proxy.
+
 ## Styling
 
 Use presets for a starting point, then override public CSS variables:

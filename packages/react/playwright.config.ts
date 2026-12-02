@@ -9,8 +9,9 @@ export default defineConfig({
   use: { baseURL: 'http://127.0.0.1:5176', trace: 'retain-on-failure' },
   projects: context7E2EProjects,
   webServer: {
-    command: 'pnpm exec vite demo --config demo/vite.config.ts --host 127.0.0.1 --port 5176',
-    reuseExistingServer: !process.env.CI,
+    command:
+      'pnpm exec vite build demo --config demo/vite.config.ts && pnpm exec vite preview demo --config demo/vite.config.ts --host 127.0.0.1 --port 5176',
+    reuseExistingServer: false,
     url: 'http://127.0.0.1:5176'
   }
 });

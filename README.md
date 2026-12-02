@@ -72,6 +72,9 @@ sharing the headless conversation engine, renderer bridge, transport, Markdown,
 types, defaults, and brand assets through `@desource/context7-widget/kit`. The
 Nuxt module configures the Vue package without adding another renderer.
 
+For a widget that stays closed on most visits, see the
+[deferred-loading integrations](./docs/INTEGRATION.md#deferred-loading).
+
 ## Before You Start
 
 Use a library you have claimed on Context7. In its **Admin → Chat** settings,

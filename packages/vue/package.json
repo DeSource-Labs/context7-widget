@@ -51,6 +51,16 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./runtime": {
+      "types": "./dist/runtime.d.ts",
+      "import": "./dist/runtime.js",
+      "default": "./dist/runtime.js"
+    },
+    "./lazy": {
+      "types": "./dist/lazy.d.ts",
+      "import": "./dist/lazy.js",
+      "default": "./dist/lazy.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },

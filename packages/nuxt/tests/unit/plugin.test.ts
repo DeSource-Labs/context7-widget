@@ -12,7 +12,7 @@ vi.mock('#app', () => ({
   useRuntimeConfig: () => runtimeConfig
 }));
 
-vi.mock('@desource/context7-widget-vue', () => ({
+vi.mock('@desource/context7-widget-vue/runtime', () => ({
   context7WidgetDefaultsKey
 }));
 
