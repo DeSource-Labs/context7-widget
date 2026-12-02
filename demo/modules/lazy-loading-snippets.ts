@@ -25,7 +25,7 @@ function readCodeFence(lines: Iterator<string>, opening: string): CodeFence {
   const content: string[] = [];
   for (let next = lines.next(); !next.done; next = lines.next()) {
     const closing = /^ {0,3}(`{3,}|~{3,})\s*$/.exec(next.value)?.[1];
-    if (closing && closing[0] === opening[0] && closing.length >= opening.length) {
+    if (closing?.startsWith(opening)) {
       return { lines: content, closed: true };
     }
     content.push(next.value);
