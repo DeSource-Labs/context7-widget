@@ -4,7 +4,6 @@
     "rootDir": "../..",
     "composite": false,
     "declaration": true,
-    "declarationMap": true,
     "emitDeclarationOnly": false,
     "jsx": "preserve",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
