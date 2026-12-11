@@ -9,12 +9,8 @@ resolvePeersFromWorkspaceRoot: false
 overrides:
   # Oxc 0.158.0 pins emnapi alpha.6, which wasm-runtime 1.2.6+ no longer supports.
   '@oxc-parser/binding-wasm32-wasi@0.158.0>@napi-rs/wasm-runtime': 1.2.5
-
-# @nuxt/module-builder 1.0.4 requires vue-sfc-transformer 0.3.x while its
-# bundled mkdist 2.4.1 still declares the compatible 0.1.x line.
-peerDependencyRules:
-  allowedVersions:
-    'mkdist@2.4.1>vue-sfc-transformer': 0.3.6
+  # @nuxt/module-builder 1.0.4 supplies 0.3.6, outside mkdist's declared peer range.
+  'mkdist@2.4.1>vue-sfc-transformer:peer': ^0.1.1 || 0.3.6
 
 allowBuilds:
   '@parcel/watcher': true
