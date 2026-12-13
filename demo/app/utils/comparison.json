@@ -15,7 +15,7 @@
     {
       "host": "html",
       "client": "baseline",
-      "label": "No widget",
+      "label": "No chat",
       "checks": [],
       "answer": 0,
       "change": null,
@@ -35,7 +35,7 @@
     {
       "host": "html",
       "client": "script",
-      "label": "DeSource script",
+      "label": "HTML script",
       "checks": [true, true, true, true, true, true, true, true],
       "answer": 52.2,
       "change": "37.1% less",
@@ -75,7 +75,7 @@
     {
       "host": "angular",
       "client": "baseline",
-      "label": "No widget",
+      "label": "No chat",
       "checks": [],
       "answer": 0,
       "change": null,
@@ -115,7 +115,7 @@
     {
       "host": "react",
       "client": "baseline",
-      "label": "No widget",
+      "label": "No chat",
       "checks": [],
       "answer": 0,
       "change": null,
@@ -155,7 +155,7 @@
     {
       "host": "svelte",
       "client": "baseline",
-      "label": "No widget",
+      "label": "No chat",
       "checks": [],
       "answer": 0,
       "change": null,
@@ -195,7 +195,7 @@
     {
       "host": "vue",
       "client": "baseline",
-      "label": "No widget",
+      "label": "No chat",
       "checks": [],
       "answer": 0,
       "change": null,
@@ -235,7 +235,7 @@
     {
       "host": "nuxt",
       "client": "baseline",
-      "label": "No widget",
+      "label": "No chat",
       "checks": [],
       "answer": 0,
       "change": null,

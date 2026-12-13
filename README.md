@@ -23,38 +23,40 @@ Angular, React, Svelte, Vue, or Nuxt integration.
 
 ## Why replace the official widget?
 
-Ask how to fetch the next page of results. In the official widget, the
-four-line TypeScript example runs together. DeSource keeps the line breaks
-and indentation. Readers can copy just the code or the full Markdown reply.
+Ask how to fetch the next page of results. The official Context7 widget
+runs the four-line TypeScript example together. DeSource Context7 Widget
+keeps the line breaks and indentation. Readers can copy just the code or
+the full Markdown reply.
 
-[![The same reply in the official Context7 script and DeSource’s dark Glass preset. The second panel preserves the TypeScript layout and adds copy buttons.](demo/public/comparison.png)](demo/public/comparison.png)
+[![The official widget with default styling and DeSource Context7 Widget with the Glass preset and dark theme. The enhanced panel preserves TypeScript indentation and adds copy buttons.](demo/public/comparison.png)](demo/public/comparison.png)
 
-Both scripts received the same mock reply. The right panel uses a custom
-title, mint accent and the dark Glass preset. The measurements below use
-default styling on both sides.
+Both scripts received the same mock reply. The enhanced panel pairs the
+Glass preset with a dark theme, a custom title and a mint accent. All six
+presets support light, dark and automatic themes. The measurements below
+use default styling on both sides.
 
 <!-- comparison:start -->
 
-On a plain HTML page, DeSource used **37.1% less CPU time** to display
-the same streamed reply. With chat open, Lighthouse scored DeSource
-**100/100 for accessibility**.
+On a plain HTML page, the enhanced widget used **37.1% less CPU time**
+to display the same streamed reply. It scored **100/100 for accessibility**
+in Lighthouse with chat open.
 
-| On a plain HTML page                      | Official script | DeSource script |
-| ----------------------------------------- | --------------- | --------------- |
-| Send a multiline question                 | —               | ✓               |
-| Keep code indentation                     | —               | ✓               |
-| Follow a long reply to the end            | —               | ✓               |
-| Copy just the code                        | —               | ✓               |
-| Copy the full Markdown reply              | —               | ✓               |
-| Retry a failed request                    | —               | ✓               |
-| Close with Escape and restore focus       | —               | ✓               |
-| Stop and keep the partial reply           | —               | ✓               |
-| CPU time for one streamed reply           | 82.99 ms        | 52.20 ms        |
-| Lighthouse · Accessibility with chat open | 95/100          | 100/100         |
-| Lighthouse · Performance                  | 100/100         | 100/100         |
-| Lighthouse · Accessibility                | 100/100         | 100/100         |
-| Lighthouse · Best practices               | 100/100         | 100/100         |
-| Lighthouse · SEO                          | 100/100         | 100/100         |
+| On a plain HTML page                      | Official | Enhanced |
+| ----------------------------------------- | -------- | -------- |
+| Send a multiline question                 | —        | ✓        |
+| Keep code indentation                     | —        | ✓        |
+| Follow a long reply to the end            | —        | ✓        |
+| Copy just the code                        | —        | ✓        |
+| Copy the full Markdown reply              | —        | ✓        |
+| Retry a failed request                    | —        | ✓        |
+| Close with Escape and restore focus       | —        | ✓        |
+| Stop and keep the partial reply           | —        | ✓        |
+| CPU time for one streamed reply           | 82.99 ms | 52.20 ms |
+| Lighthouse · Accessibility with chat open | 95/100   | 100/100  |
+| Lighthouse · Performance                  | 100/100  | 100/100  |
+| Lighthouse · Accessibility                | 100/100  | 100/100  |
+| Lighthouse · Best practices               | 100/100  | 100/100  |
+| Lighthouse · SEO                          | 100/100  | 100/100  |
 
 Both widgets opened from the keyboard and answered the question. A dash
 means the extra action was unavailable or failed. CPU times are medians of

@@ -46,15 +46,20 @@ export async function preview(browser: Browser) {
         'Missing example code'
       );
     const panel = await page.screenshot({ clip: { x: 460, y: 70, width: 440, height: 570 } });
+    const heading = enhanced
+      ? '<strong>Enhanced</strong>DeSource Context7 Widget'
+      : '<strong>Official</strong>Context7 script';
+    const appearance = enhanced ? 'the <b>Glass</b> preset and <b>dark</b> theme' : 'the default styling';
     panels.push(
-      `<div><strong>${enhanced ? 'DeSource' : 'Context7'}</strong>${enhanced ? 'Glass preset · dark' : 'Official script'}<img src="data:image/png;base64,${panel.toString('base64')}"></div>`
+      `<div>${heading}<p>Shown with ${appearance}</p><img src="data:image/png;base64,${panel.toString('base64')}"></div>`
     );
     await page.unrouteAll();
   }
-  await page.setViewportSize({ width: 880, height: 622 });
+  await page.setViewportSize({ width: 880, height: 646 });
   await page.setContent(`<style>
     body{display:flex;margin:0;background:#101513;color:#b8c4bc;font:15px system-ui}
     div{width:440px;padding-top:22px}strong{font-size:21px;line-height:28px;color:#f7f2e8;margin:0 12px 0 20px}
+    p{margin:4px 20px 0;line-height:20px}b{font-weight:600;color:#f7f2e8}
     div+div strong{color:#7cffb2}img{display:block;width:100%}
   </style>${panels.join('')}`);
   const screenshot = await page.screenshot();

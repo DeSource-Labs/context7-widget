@@ -2,7 +2,7 @@
   <section id="how-it-works" class="comparison-section" aria-labelledby="comparison-title">
     <div id="comparison" class="comparison">
       <div class="section-heading">
-        <p class="eyebrow">Official Context7 vs DeSource</p>
+        <p class="eyebrow">DeSource Context7 Widget</p>
         <h2 id="comparison-title">Same reply, different controls.</h2>
         <p>
           Copy a code block, retry a question or stop a reply midstream. Choose an integration to see which actions
@@ -12,34 +12,35 @@
 
       <div class="comparison__layout">
         <figure>
-          <a href="/comparison.png" aria-label="Open the full comparison screenshot">
-            <span v-for="side in ['official', 'desource']" :key="side">
-              <img src="/comparison.png" alt="" width="880" height="622" loading="lazy" />
+          <a href="/comparison.png" aria-label="See the official and enhanced widgets at full size">
+            <span v-for="side in ['official', 'enhanced']" :key="side">
+              <img src="/comparison.png" alt="" width="880" height="646" loading="lazy" />
             </span>
           </a>
           <figcaption>
-            The official script collapses the code onto fewer lines. Our dark Glass preset keeps the indentation and
-            adds separate buttons for copying the snippet and the full answer.
+            The enhanced widget keeps the indentation and adds separate buttons for copying the snippet and the full
+            answer. This example pairs the Glass preset with the dark theme. Choose from six presets and use a light,
+            dark or automatic theme.
           </figcaption>
         </figure>
 
         <div>
           <label class="comparison__select">
-            Compare with
+            Integration
             <select v-model="selected">
               <option v-for="item in options" :key="item.client" :value="item.client">{{ item.label }}</option>
             </select>
           </label>
           <label class="comparison__toggle">
             <input v-model="deferred" type="checkbox" />
-            Load DeSource on first click
+            Load the enhanced widget on first click
           </label>
           <table aria-live="polite">
             <thead>
               <tr>
                 <th scope="col">Reader actions</th>
                 <th scope="col">Official</th>
-                <th scope="col">DeSource</th>
+                <th scope="col">Enhanced</th>
               </tr>
             </thead>
             <tbody>
@@ -70,10 +71,10 @@
             </tbody>
           </table>
           <p class="comparison__result" role="status">
-            DeSource used <strong>{{ current.change }} CPU time</strong> to display the same streamed reply.
+            The enhanced widget used <strong>{{ current.change }} CPU time</strong> to display the same streamed reply.
           </p>
           <p v-if="deferred">
-            In this test the official script loads at startup. DeSource loads when the reader presses
+            The official script loads at startup in this test. The enhanced widget loads when the reader presses
             <a :href="guide">your help button</a>.
           </p>
           <p v-else>Use your own help button to <a :href="guide">load chat on first click</a>.</p>
@@ -83,9 +84,9 @@
               <thead>
                 <tr>
                   <th scope="col">Metric</th>
-                  <th scope="col">Base</th>
+                  <th scope="col">No chat</th>
                   <th scope="col">Official</th>
-                  <th scope="col">DeSource</th>
+                  <th scope="col">Enhanced</th>
                 </tr>
               </thead>
               <tbody>
@@ -98,11 +99,12 @@
               </tbody>
             </table>
             <p>
-              Base is the same page without chat. Lighthouse skips the official widget’s closed shadow root at startup.
-              For the open chat test, we expose those controls to the scanner and show the same answer in both widgets.
+              “No chat” is the same page without a widget. Lighthouse skips the official widget’s closed shadow root at
+              startup. For the open chat test, we expose those controls to the scanner and show the same answer in both
+              widgets.
             </p>
             <p v-for="row in pair" :key="row.client">
-              <strong>{{ row.label }} with chat open</strong> ·
+              <strong>{{ row.client === 'official' ? 'Official' : 'Enhanced' }} with chat open</strong> ·
               {{ row.open?.issues.join(' ') || 'No automated checks failed.' }}
             </p>
           </details>

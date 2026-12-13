@@ -10,9 +10,9 @@ const { date, sha, rounds, results } = JSON.parse(await readFile('output/compari
 };
 const labels: Record<string, string> = {
   html: 'HTML',
-  baseline: 'No widget',
+  baseline: 'No chat',
   official: 'Official',
-  script: 'DeSource script',
+  script: 'HTML script',
   deferred: 'Script on click',
   typescript: 'TypeScript',
   angular: 'Angular',
@@ -45,8 +45,8 @@ for (const row of clients) {
 }
 
 const native = clients.filter((r) => r.client === 'official');
-const desource = clients.filter((r) => r.client !== 'official');
-const eager = desource.filter((r) => !r.client.endsWith('deferred'));
+const enhanced = clients.filter((r) => r.client !== 'official');
+const eager = enhanced.filter((r) => !r.client.endsWith('deferred'));
 const change = (r: Row) => {
   const percent = Math.round((1 - r.answer / find('official', r.host).answer) * 1000) / 10;
   return percent === 0 ? 'the same' : Math.abs(percent) + '% ' + (percent > 0 ? 'less' : 'more');
@@ -69,7 +69,7 @@ async function replace(file: string, content: string) {
 }
 
 const summary = table(
-  ['On a plain HTML page', 'Official script', 'DeSource script'],
+  ['On a plain HTML page', labels.official, 'Enhanced'],
   [
     ...keys.map((key) => [checks[key], mark(official.checks[key]), mark(script.checks[key])]),
     ['CPU time for one streamed reply', duration(official), duration(script)],
@@ -83,9 +83,9 @@ const summary = table(
 
 await replace(
   'README.md',
-  `On a plain HTML page, DeSource used **${change(script)} CPU time** to display
-the same streamed reply. With chat open, Lighthouse scored DeSource
-**${script.open!.score}/100 for accessibility**.
+  `On a plain HTML page, the enhanced widget used **${change(script)} CPU time**
+to display the same streamed reply. It scored **${script.open!.score}/100 for accessibility**
+in Lighthouse with chat open.
 
 ${summary}
 
@@ -113,13 +113,13 @@ function scores(name: string, rows: Row[]) {
 const comparedTime = (r: Row) => duration(r) + ' (' + change(r) + ')';
 const report = [
   '## Chat controls',
-  `Both widgets opened from the keyboard and answered the question. We tested the
-official script on ${native.length} hosts and each of the ${eager.length} DeSource integrations with
-both eager and first-click loading. The table shows how many installations
-passed each check.`,
+  `Both widgets opened from the keyboard and answered the question. We tested
+the official script on ${native.length} hosts and all ${eager.length} integrations of the enhanced
+widget with both eager and first-click loading. The table shows how many
+installations passed each check.`,
   table(
-    ['Reader action', 'Official', 'DeSource'],
-    keys.map((key) => [checks[key], passes(native, key), passes(desource, key)])
+    ['Reader action', labels.official, 'Enhanced'],
+    keys.map((key) => [checks[key], passes(native, key), passes(enhanced, key)])
   ),
   '## CPU time per streamed reply',
   `We replayed the same 200-part answer in both widgets. The percentages
@@ -127,15 +127,10 @@ compare median CPU time across ${rounds} runs with the official script on the
 same host. Measurement starts when the reader sends a question with chat
 already open. The replay excludes live API latency.`,
   table(
-    ['Integration', 'Official', 'DeSource (eager)', 'DeSource (deferred)'],
+    ['Integration', labels.official, 'Enhanced (eager)', 'Enhanced (deferred)'],
     eager.map((r) => {
       const lazy = find(r.client === 'script' ? 'deferred' : r.client + '-deferred', r.host);
-      return [
-        r.client === 'script' ? 'HTML script' : label(r),
-        duration(find('official', r.host)),
-        comparedTime(r),
-        comparedTime(lazy)
-      ];
+      return [label(r), duration(find('official', r.host)), comparedTime(r), comparedTime(lazy)];
     })
   ),
   '## Mobile Lighthouse',
@@ -144,14 +139,16 @@ already open. The replay excludes live API latency.`,
     ['Page', 'Count', ...categories, 'Open chat accessibility'],
     [
       scores(
-        'Without chat',
+        labels.baseline,
         results.filter((r) => r.client === 'baseline')
       ),
-      scores('Official', native),
-      scores('DeSource', desource)
+      scores(labels.official, native),
+      scores('Enhanced', enhanced)
     ]
   ),
-  `For the open chat test we exposed the official script’s closed shadow root to Lighthouse. It ran ${range(native.map((r) => r.open!.applicable))} applicable automated checks on the official panel and ${range(desource.map((r) => r.open!.applicable))} on DeSource.`,
+  `For the open chat test we exposed the official script’s closed shadow root
+to Lighthouse. It ran ${range(native.map((r) => r.open!.applicable))} applicable automated checks on the official panel
+and ${range(enhanced.map((r) => r.open!.applicable))} on the enhanced panel.`,
   ...[...new Set(clients.flatMap(openIssues))].map((issue) => {
     const affected = clients.filter((r) => openIssues(r).includes(issue));
     const names = [...new Set(affected.map(label))];

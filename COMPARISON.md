@@ -1,25 +1,25 @@
 # Context7 widget comparison
 
-Compare what readers can do with an answer, how much CPU time the browser
-uses to display it and how each widget scores in Lighthouse. Both clients
-receive the same mock reply.
+**Official** uses the Context7 script. **Enhanced** uses DeSource Context7 Widget.
+Both receive the same mock reply so you can compare the controls, CPU time
+per answer and Lighthouse scores.
 
-[![The same TypeScript example in the official script and the dark Glass preset](demo/public/comparison.png)](demo/public/comparison.png)
+[![The same TypeScript reply in the official Context7 widget and DeSource Context7 Widget with the Glass preset and dark theme](demo/public/comparison.png)](demo/public/comparison.png)
 
 The screenshot uses the same greeting, question, answer and 400 × 540 px
-panel. The right side uses the Glass preset, dark theme, a custom title and
+panel. The enhanced widget uses the Glass preset, dark theme, a custom title and
 two accent variables. All benchmarks use default styling.
 
 <!-- comparison:start -->
 
 ## Chat controls
 
-Both widgets opened from the keyboard and answered the question. We tested the
-official script on 6 hosts and each of the 7 DeSource integrations with
-both eager and first-click loading. The table shows how many installations
-passed each check.
+Both widgets opened from the keyboard and answered the question. We tested
+the official script on 6 hosts and all 7 integrations of the enhanced
+widget with both eager and first-click loading. The table shows how many
+installations passed each check.
 
-| Reader action                       | Official | DeSource |
+| Reader action                       | Official | Enhanced |
 | ----------------------------------- | -------- | -------- |
 | Send a multiline question           | 0/6      | 14/14    |
 | Keep code indentation               | 0/6      | 14/14    |
@@ -37,7 +37,7 @@ compare median CPU time across 5 runs with the official script on the
 same host. Measurement starts when the reader sends a question with chat
 already open. The replay excludes live API latency.
 
-| Integration | Official | DeSource (eager)      | DeSource (deferred)   |
+| Integration | Official | Enhanced (eager)      | Enhanced (deferred)   |
 | ----------- | -------- | --------------------- | --------------------- |
 | HTML script | 82.99 ms | 52.20 ms (37.1% less) | 50.16 ms (39.6% less) |
 | TypeScript  | 82.99 ms | 51.22 ms (38.3% less) | 46.66 ms (43.8% less) |
@@ -51,13 +51,15 @@ already open. The replay excludes live API latency.
 
 The first four scores cover page load. The last measures accessibility with the completed answer visible. Each column shows the range of scores across the pages tested.
 
-| Page         | Count | Performance | Accessibility | Best practices | SEO | Open chat accessibility |
-| ------------ | ----- | ----------- | ------------- | -------------- | --- | ----------------------- |
-| Without chat | 6     | 100         | 100           | 100            | 100 | —                       |
-| Official     | 6     | 100         | 100           | 100            | 100 | 95                      |
-| DeSource     | 14    | 100         | 100           | 100            | 100 | 100                     |
+| Page     | Count | Performance | Accessibility | Best practices | SEO | Open chat accessibility |
+| -------- | ----- | ----------- | ------------- | -------------- | --- | ----------------------- |
+| No chat  | 6     | 100         | 100           | 100            | 100 | —                       |
+| Official | 6     | 100         | 100           | 100            | 100 | 95                      |
+| Enhanced | 14    | 100         | 100           | 100            | 100 | 100                     |
 
-For the open chat test we exposed the official script’s closed shadow root to Lighthouse. It ran 20 applicable automated checks on the official panel and 25 on DeSource.
+For the open chat test we exposed the official script’s closed shadow root
+to Lighthouse. It ran 20 applicable automated checks on the official panel
+and 25 on the enhanced panel.
 
 - **Official** (6 of 6 pages) · Insufficient contrast on “How do I fetch the second page?” and “Send”.
 
@@ -79,12 +81,12 @@ Measured 2026-12-13 against the [saved official script](upstream/context7-widget
   and works as described. Every widget must submit to the expected
   library and render the code block. The interaction test and the open-chat
   accessibility test expose the official script’s closed shadow root to the
-  scanner. Timings, screenshots and startup audits use the original script
+  scanner. Timings, screenshots and startup audits use the official script
   without that change.
 
 ## Integration options
 
-| Capability                                          | Official script                 | DeSource                                                                         |
+| Capability                                          | Official                        | Enhanced                                                                         |
 | --------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------- |
 | Set color, position, size, greeting and placeholder | ✓                               | ✓                                                                                |
 | Use presets, CSS variables and a custom launcher    | —                               | ✓                                                                                |
@@ -101,10 +103,10 @@ Svelte use their framework’s code splitting.
 
 **Fixtures.** Each of the six hosts renders the same heading and paragraph.
 We test it without chat, with [the official async script](upstream/context7-widget.latest.js)
-and with both eager and deferred DeSource installs. The HTML page tests our
+and with the enhanced widget loaded eagerly or on first click. The HTML page tests our
 async script and an esbuild bundle of the public TypeScript mount helper.
 Angular uses its production CLI builder. React, Svelte and Vue use Vite.
-Nuxt generates a prerendered page and enables the module for both DeSource installs.
+Nuxt generates a prerendered page and enables the module for both loading modes.
 
 **First click.** We compile the [loading examples](docs/INTEGRATION.md#deferred-loading)
 from the integration guide and package READMEs. The test activates the host's
@@ -118,7 +120,7 @@ Enter through 100 ms after stream completion, including scripting, layout,
 scrolling and the mock stream. The same 20-item Markdown list arrives as
 200 text deltas in 20 batches spaced 25 ms apart. The runner checks all 20
 items in the accessibility tree and fails on page errors or failed requests.
-The official client formats each delta. DeSource shows plain text while
+The official widget formats each delta. The enhanced widget shows plain text while
 streaming and formats the answer when it finishes or the reader stops it.
 
 **Lighthouse.** Each page gets one mobile navigation with simulated throttling
