@@ -126,13 +126,8 @@
     width: 37%;
   }
 
-  details ul {
-    color: var(--muted);
-    font-size: 0.9rem;
-    line-height: 1.55;
-    margin: 0.3rem 0 0;
-    overflow-wrap: anywhere;
-    padding-left: 1.25rem;
+  &__result strong {
+    color: var(--green);
   }
 
   &__method,

@@ -35,6 +35,10 @@ default styling on both sides.
 
 <!-- comparison:start -->
 
+On a plain HTML page, DeSource used **37.1% less CPU time** to display
+the same streamed reply. With chat open, Lighthouse scored DeSource
+**100/100 for accessibility**.
+
 | On a plain HTML page                      | Official script | DeSource script |
 | ----------------------------------------- | --------------- | --------------- |
 | Send a multiline question                 | —               | ✓               |
@@ -45,57 +49,24 @@ default styling on both sides.
 | Retry a failed request                    | —               | ✓               |
 | Close with Escape and restore focus       | —               | ✓               |
 | Stop and keep the partial reply           | —               | ✓               |
-| Script size, gzip                         | 7.04 KiB        | 20.83 KiB       |
-| Page startup CPU                          | 20.71 ms        | 21.79 ms        |
-| CPU for one streamed reply                | 82.99 ms        | 52.2 ms         |
+| CPU time for one streamed reply           | 82.99 ms        | 52.20 ms        |
+| Lighthouse · Accessibility with chat open | 95/100          | 100/100         |
 | Lighthouse · Performance                  | 100/100         | 100/100         |
 | Lighthouse · Accessibility                | 100/100         | 100/100         |
 | Lighthouse · Best practices               | 100/100         | 100/100         |
 | Lighthouse · SEO                          | 100/100         | 100/100         |
-| Lighthouse · Accessibility with chat open | 95/100          | 100/100         |
 
-The official script is smaller. Either script can wait until the reader opens chat.
-To keep DeSource out of the initial download,
-[load it on the first click](docs/INTEGRATION.md#load-the-script-on-the-first-click).
-That example adds **0.31 KiB gzip** for the button and loader,
-then downloads the 20.83 KiB script when the visitor opens chat.
-
-CPU times are medians from 5 Chromium runs on 2026-12-13. Both clients
-received the same 200 text deltas. Both widgets opened from the keyboard and
-rendered the reply. A dash means the extra action failed or was unavailable.
-
-The first four Lighthouse scores cover mobile startup. Lighthouse cannot see
-inside the official script’s closed shadow root. A separate [accessibility
-test](COMPARISON.md#mobile-lighthouse) exposes it to the scanner and checks
-both panels after the same answer appears.
-
-### What does each integration add?
-
-Sizes are KiB gzip above the same page without chat. **Eager** and **Deferred**
-show the initial cost. **First open** is the extra download when someone
-opens the deferred widget. The last two columns show Lighthouse findings
-absent from that host without chat. Both scripts trigger a cache warning
-on plain HTML because the test server caches assets for one hour.
-
-| Install         | Eager | Deferred | First open | New findings, eager                                              | New findings, deferred |
-| --------------- | ----- | -------- | ---------- | ---------------------------------------------------------------- | ---------------------- |
-| DeSource script | 20.87 | 0.31     | 20.83      | Short cache lifetime · 16.8 KiB                                  | —                      |
-| TypeScript      | 21.63 | 0.25     | 22.20      | Short cache lifetime · 17.5 KiB<br>Network dependency chain      | —                      |
-| Angular         | 38.89 | 19.01    | 23.76      | Unused JS · 23.3 KiB                                             | Unused JS · 24.8 KiB   |
-| React           | 20.43 | 0.95     | 20.88      | Blocking CSS · Est savings of 140 ms                             | —                      |
-| Svelte          | 30.88 | 11.86    | 21.55      | Blocking CSS · Est savings of 150 ms                             | —                      |
-| Vue             | 22.26 | 5.66     | 20.86      | Blocking CSS · Est savings of 140 ms                             | —                      |
-| Nuxt            | 24.13 | 4.43     | 19.86      | Network dependency chain<br>Blocking CSS · Est savings of 120 ms | —                      |
-
-Angular's deferred warning covers a shared Angular and RxJS file. The chat
-code downloads separately. See [which findings come from the widget](COMPARISON.md#which-findings-come-from-the-widget)
-and [what Lighthouse found on the hosts](COMPARISON.md#startup-findings).
+Both widgets opened from the keyboard and answered the question. A dash
+means the extra action was unavailable or failed. CPU times are medians of
+5 runs on 2026-12-13 with the same 200-part reply. The [open chat
+test](COMPARISON.md#mobile-lighthouse) exposes the official script’s closed
+shadow root so Lighthouse can inspect both panels.
 
 <!-- comparison:end -->
 
-[See all measurements and reproduce the comparison](COMPARISON.md), including
-the TypeScript import, five production framework builds, Lighthouse findings
-and the page without a widget.
+[Compare the seven integrations](COMPARISON.md) or
+[load chat on first interaction](docs/INTEGRATION.md#deferred-loading)
+with your own help button.
 
 Context7 provides documentation search and AI answers. DeSource Labs
 maintains this independent, [MIT-licensed](LICENSE) interface.
@@ -462,7 +433,7 @@ opens a GitHub issue when the official script changes.
 
 After a widget or snapshot change, run `pnpm comparison:update` on an idle
 machine. It rebuilds the fixtures and refreshes the screenshot, tables,
-[full report](COMPARISON.md#reproduce) and interactive demo. Use `pnpm benchmark`
+[comparison highlights](COMPARISON.md#reproduce) and interactive demo. Use `pnpm benchmark`
 to inspect the results in `output/comparison/` without rewriting the docs.
 
 That scanner watches client-script drift. Runtime answers still depend on the

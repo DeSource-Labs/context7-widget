@@ -428,11 +428,6 @@ and load the widget and its stylesheet when someone presses it. Keep the
 component mounted after closing so conversation history and drafts survive.
 The first open waits for the download. Later opens reuse the mounted widget.
 
-This keeps the widget stylesheet off the initial rendering path. Code
-splitting can still add framework code at startup, especially in small
-Angular and Svelte apps. [Compare both downloads](../COMPARISON.md#what-loads-and-what-runs)
-before choosing between the built-in launcher and a deferred install.
-
 | Integration                                                                             | Loading boundary                                                                          |
 | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | [Vue](../packages/vue/README.md#deferred-loading)                                       | `createLazyContext7Widget` from `/lazy`; the caller supplies the renderer and CSS import. |
@@ -499,9 +494,7 @@ async function loadChat() {
 button.addEventListener('click', loadChat, { once: true });
 ```
 
-The comparison inlines the small compiled entry in a `<script type="module">`
-after the button and serves the generated chunk alongside the page. In an
-app, keep the handler in your existing client entry. Register it after the
+Keep the handler in your existing client entry. Register it after the
 button mounts and remove it on unmount if your framework manages the page.
 
 ## Styling
