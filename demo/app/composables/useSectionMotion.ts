@@ -1,5 +1,4 @@
 const cardSelector = [
-  '.audience-card',
   '.path-card',
   '.use-case',
   '.example-card',

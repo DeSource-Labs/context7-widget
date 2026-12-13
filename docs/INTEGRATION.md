@@ -423,10 +423,10 @@ export default {
 
 ## Deferred Loading
 
-Keep your help button in the initial page and load the widget and its stylesheet
-on first activation. Keep the component mounted after closing so conversation
-history and drafts survive reopening. The first opening waits for the download;
-later openings reuse the mounted widget.
+If most visitors leave chat closed, put your help button on the initial page
+and load the widget and its stylesheet when someone presses it. Keep the
+component mounted after closing so conversation history and drafts survive.
+The first open waits for the download. Later opens reuse the mounted widget.
 
 | Integration                                                                             | Loading boundary                                                                          |
 | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -441,6 +441,61 @@ the same renderer or stylesheet eagerly elsewhere in the application. Vue's
 factory also forwards imperative controls while the renderer is loading; Nuxt
 uses it to preserve the auto-imported component contract. The other frameworks
 use their existing loading APIs without an additional library proxy.
+
+### Load the script on the first click
+
+For a plain HTML page, let the visitor's first click load the script and open
+the panel. The widget binds to the same button for subsequent clicks. A failed
+download lets the visitor try again.
+
+```html
+<button type="button" id="ask-docs">Ask Docs AI</button>
+<script>
+  const button = document.getElementById('ask-docs');
+  function loadChat() {
+    button.textContent = 'Loading docs…';
+    const script = document.createElement('script');
+    script.src = 'https://context7.desourcelabs.com/widget.js';
+    script.dataset.library = '/owner/repo';
+    script.dataset.customTrigger = '#ask-docs';
+    script.dataset.defaultOpen = 'true';
+    script.onload = () => {
+      button.textContent = 'Ask Docs AI';
+    };
+    script.onerror = () => {
+      script.remove();
+      button.textContent = 'Retry loading docs';
+      button.addEventListener('click', loadChat, { once: true });
+    };
+    document.head.append(script);
+  }
+  button.addEventListener('click', loadChat, { once: true });
+</script>
+```
+
+### Load the TypeScript package on the first click
+
+Use the same button as above. Put this code in a client entry that your
+bundler can split. Keep the button mounted so Escape can return focus to it.
+
+```ts
+const button = document.querySelector<HTMLButtonElement>('#ask-docs')!;
+async function loadChat() {
+  button.textContent = 'Loading docs…';
+  try {
+    const { mountContext7Widget } = await import('@desource/context7-widget');
+    mountContext7Widget({ library: '/owner/repo', customTrigger: button, defaultOpen: true });
+    button.textContent = 'Ask Docs AI';
+  } catch {
+    button.textContent = 'Retry loading docs';
+    button.addEventListener('click', loadChat, { once: true });
+  }
+}
+button.addEventListener('click', loadChat, { once: true });
+```
+
+Keep the handler in your existing client entry. Register it after the
+button mounts and remove it on unmount if your framework manages the page.
 
 ## Styling
 

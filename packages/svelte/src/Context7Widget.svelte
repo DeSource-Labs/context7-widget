@@ -21,6 +21,7 @@
     isContext7WidgetTriggerElement,
     normalizeContext7WidgetTrigger,
     requestRenderFrame,
+    resizeContext7Input,
     resolveContext7CustomTrigger,
     resolveContext7MarkdownBaseUrl,
     resolveContext7WidgetConfig,
@@ -513,9 +514,7 @@
   }
 
   function resizeInput(): void {
-    if (!input) return;
-    input.style.height = 'auto';
-    input.style.height = `${Math.min(input.scrollHeight, 84)}px`;
+    if (input) resizeContext7Input(input);
   }
   function copyAnswer(item: MessageDisplayItem): void {
     void copyActions.copy(item.id, item.content);

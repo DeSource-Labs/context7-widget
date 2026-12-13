@@ -1,4 +1,4 @@
-import { Component, StrictMode, Suspense, lazy, useState, type ReactNode } from 'react';
+import { Component, StrictMode, Suspense, lazy, useState, useTransition, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const DeferredWidget = lazy(() => import('./DeferredWidget'));
@@ -23,25 +23,18 @@ class LoadBoundary extends Component<{ children: ReactNode }, { failed: boolean 
 
 function DocsHelp() {
   const [activated, setActivated] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const activate = () => startTransition(() => setActivated(true));
 
   return (
     <>
-      <button id="docs-help" type="button" onClick={() => setActivated(true)}>
+      <button id="docs-help" type="button" onClick={activated ? undefined : activate}>
         Ask docs
       </button>
-      {activated && (
-        <LoadBoundary>
-          <Suspense
-            fallback={
-              <p>
-                <output>Loading docs…</output>
-              </p>
-            }
-          >
-            <DeferredWidget />
-          </Suspense>
-        </LoadBoundary>
-      )}
+      {pending && <output>Loading docs…</output>}
+      <LoadBoundary>
+        <Suspense fallback={null}>{activated && <DeferredWidget />}</Suspense>
+      </LoadBoundary>
     </>
   );
 }

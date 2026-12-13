@@ -42,7 +42,6 @@ const LANGUAGE_ALIASES: Readonly<Record<string, string>> = {
   md: 'markdown',
   mjs: 'javascript',
   sh: 'shell',
-  shell: 'shell',
   ts: 'typescript',
   tsx: 'typescript',
   vue: 'markup',
@@ -433,8 +432,18 @@ const SINGLE_QUOTED = /'(?:\\[\s\S]|[^'\\])*(?:'|\\?$)/;
 const DOUBLE_QUOTED = /"(?:\\[\s\S]|[^"\\])*(?:"|\\?$)/;
 const TEMPLATE_QUOTED = /`(?:\\[\s\S]|[^`\\])*(?:`|\\?$)/;
 const CODE_NUMBER = /\b\d+(?:\.\d+)?\b/;
+const SCRIPT_KEYWORDS =
+  'async|await|break|case|catch|class|const|continue|default|delete|do|else|export|extends|false|finally|for|from|function|if|import|in|instanceof|interface|let|new|null|of|return|static|super|switch|this|throw|true|try|type|typeof|undefined|var|void|while|yield';
 // Cache each language once; pure initializers let other consumers drop the highlighter.
-const SCRIPT_TOKENS = /* @__PURE__ */ createScriptTokens();
+const SCRIPT_TOKENS = /* @__PURE__ */ combineTokenPatterns([
+  BLOCK_COMMENT,
+  /\/\/[^\n]*/,
+  TEMPLATE_QUOTED,
+  SINGLE_QUOTED,
+  DOUBLE_QUOTED,
+  /* @__PURE__ */ new RegExp(`\\b(?:${SCRIPT_KEYWORDS})\\b`),
+  CODE_NUMBER
+]);
 const JSON_TOKENS = /* @__PURE__ */ combineTokenPatterns(
   [DOUBLE_QUOTED, /\b(?:true|false|null)\b/, /-?\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b/],
   'gi'
@@ -450,24 +459,7 @@ const SHELL_TOKENS = /* @__PURE__ */ combineTokenPatterns(
   [/#.*/, SINGLE_QUOTED, DOUBLE_QUOTED, /\$[\w@#?$!*-]+/, CODE_NUMBER],
   'gm'
 );
-
-const MARKUP_TOKENS = /* @__PURE__ */ combineTokenPatterns([/<!--[\s\S]*?-->|<\/?[a-zA-Z][^>]*>/]);
-
-function createScriptTokens(): RegExp {
-  const keywords =
-    'async await break case catch class const continue default delete do else export extends false finally for from function if import in instanceof interface let new null of return static super switch this throw true try type typeof undefined var void while yield'.split(
-      ' '
-    );
-  return combineTokenPatterns([
-    BLOCK_COMMENT,
-    /\/\/[^\n]*/,
-    TEMPLATE_QUOTED,
-    SINGLE_QUOTED,
-    DOUBLE_QUOTED,
-    new RegExp(String.raw`\b(?:${keywords.join('|')})\b`),
-    CODE_NUMBER
-  ]);
-}
+const MARKUP_TOKENS = /<!--[\s\S]*?-->|<\/?[a-zA-Z][^>]*>/g;
 
 // Compile once per language while keeping shared token grammars in one place.
 function combineTokenPatterns(patterns: readonly RegExp[], flags = 'g'): RegExp {

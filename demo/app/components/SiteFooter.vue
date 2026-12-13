@@ -12,6 +12,7 @@
 
       <div class="site-footer__group" aria-label="Project links">
         <strong>Product</strong>
+        <a href="/#comparison">Compare widgets</a>
         <a href="/examples">Live examples</a>
         <a href="/examples#load-on-first-interaction">Load on first interaction</a>
         <a href="/customization">Customization guide</a>

@@ -297,6 +297,7 @@ import {
   mergeContext7WidgetOptions,
   normalizeContext7WidgetTrigger,
   requestRenderFrame,
+  resizeContext7Input,
   resolveContext7MarkdownBaseUrl,
   resolveContext7CustomTrigger,
   resolveContext7WidgetConfig,
@@ -733,10 +734,7 @@ const onMessagesScroll = () => {
 };
 
 const resizeInput = () => {
-  const element = input.value;
-  if (!element) return;
-  element.style.height = 'auto';
-  element.style.height = `${Math.min(element.scrollHeight, 84)}px`;
+  if (input.value) resizeContext7Input(input.value);
 };
 
 const copyAnswer = (item: MessageDisplayItem) => void copyActions.copy(item.id, item.content);

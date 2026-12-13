@@ -55,6 +55,7 @@ export {
   isContext7WidgetTriggerElement,
   querySelectorSafely,
   requestRenderFrame,
+  resizeContext7Input,
   resolveContext7CustomTrigger,
   resolveTarget,
   restoreTriggerAccessibility,

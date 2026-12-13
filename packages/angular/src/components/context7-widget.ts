@@ -26,11 +26,11 @@ import {
   callContext7ListenerSafely,
   cancelRenderFrame,
   captureTriggerAccessibility,
-  compactContext7WidgetOptions,
   createContext7CompletedMarkdownRenderer,
   createContext7CopyActionController,
   createContext7ConversationEngine,
   createContext7ConversationRenderBridge,
+  context7WidgetOptionKeys,
   context7LogoPath,
   deSourceLabsLogoUrl,
   formatContext7ToolResult,
@@ -40,6 +40,7 @@ import {
   normalizeContext7WidgetTrigger,
   renderMarkdown,
   requestRenderFrame,
+  resizeContext7Input,
   resolveContext7CustomTrigger,
   resolveContext7MarkdownBaseUrl,
   resolveContext7WidgetConfig,
@@ -453,31 +454,13 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
   protected readonly messagesElement = viewChild<ElementRef<HTMLElement>>('messagesElement');
   protected readonly triggerContent = contentChild(Context7WidgetTrigger);
   protected readonly resolvedConfig = computed(() => {
-    const defaultOptions = compactContext7WidgetOptions({
-      ...this.defaults,
-      customTrigger: undefined
-    } as Partial<Context7WidgetOptions>);
-    const provided = compactContext7WidgetOptions({
-      backdrop: this.backdrop(),
-      closeOnOutsideClick: this.closeOnOutsideClick(),
-      color: this.color(),
-      defaultOpen: this.defaultOpen(),
-      initialMessage: this.initialMessage(),
-      labels: this.labels(),
-      launcherLabel: this.launcherLabel(),
-      launcherVariant: this.launcherVariant(),
-      library: this.library(),
-      linkBaseUrl: this.linkBaseUrl(),
-      panelHeight: this.panelHeight(),
-      panelWidth: this.panelWidth(),
-      placeholder: this.placeholder(),
-      position: this.position(),
-      preset: this.preset(),
-      theme: this.theme(),
-      title: this.title(),
-      widgetId: this.widgetId()
-    });
-    return resolveContext7WidgetConfig(mergeContext7WidgetOptions(defaultOptions, provided));
+    // Angular resolves projected and ElementRef triggers separately from the shared options.
+    const provided = Object.fromEntries(
+      context7WidgetOptionKeys.map((key) => [key, key === 'customTrigger' ? undefined : this[key]()])
+    );
+    return resolveContext7WidgetConfig(
+      mergeContext7WidgetOptions({ ...this.defaults, customTrigger: undefined }, provided)
+    );
   });
   protected readonly resolvedLibrary = computed(() => this.resolvedConfig().library);
   protected readonly resolvedPosition = computed(() => this.resolvedConfig().position);
@@ -523,7 +506,6 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
   private initialized = false;
   private messageCounter = 0;
   private customTriggerObserver: MutationObserver | null = null;
-  private customTriggerSelectorInvalid = false;
   private customTriggerWarningKey = '';
   private externalTrigger: Element | null = null;
   private externalTriggerAccessibility: Context7TriggerA11yState | null = null;
@@ -694,7 +676,7 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
     if (question && !this.busy() && this.resolvedLibrary()) {
       this.open();
       this.draft.set('');
-      this.resizeInput();
+      this.inputElement()?.nativeElement.style.removeProperty('height');
     }
     const result = await this.engine.send(question);
     if (!this.busy()) this.focusInput();
@@ -734,7 +716,7 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
     const element = event.currentTarget;
     if (!(element instanceof HTMLTextAreaElement)) return;
     this.draft.set(element.value);
-    this.resizeInput();
+    resizeContext7Input(element);
   }
 
   protected onBackdropClick(): void {
@@ -910,27 +892,20 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
         { content: '', id: render.answerItemId!, kind: 'message', role: 'assistant', streaming: true }
       ]);
     }
+    const answerId = render.answerItemId;
     render.renderFrame ??= requestRenderFrame(() => {
       render.renderFrame = null;
-      const answerId = render.answerItemId;
-      this.displayItems.update((items) =>
-        items.map((item) =>
-          item.id === answerId && item.kind === 'message' ? { ...item, content: render.answer } : item
-        )
-      );
-      this.scrollToBottom();
+      this.updateAnswer(answerId, render.answer, true);
     });
   }
 
   private flushAnswerRender(render: AngularAnswerRender, answer: string): void {
-    cancelRenderFrame(render.renderFrame);
-    render.renderFrame = null;
-    const answerId = render.answerItemId;
-    if (!answerId) return;
+    if (render.answerItemId) this.updateAnswer(render.answerItemId, answer, false);
+  }
+
+  private updateAnswer(id: string, content: string, streaming: boolean): void {
     this.displayItems.update((items) =>
-      items.map((item) =>
-        item.id === answerId && item.kind === 'message' ? { ...item, content: answer, streaming: false } : item
-      )
+      items.map((item) => (item.id === id && item.kind === 'message' ? { ...item, content, streaming } : item))
     );
     this.scrollToBottom();
   }
@@ -967,9 +942,9 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
     this.scrollToBottom();
   }
 
-  private notifyState(messages = this.getMessages()): void {
+  private notifyState(messages?: readonly Context7Message[]): void {
     if (this.stateListeners.size === 0) return;
-    const state = { busy: this.busy(), messages, open: this.isOpen() } as const;
+    const state = { busy: this.busy(), messages: messages ?? this.getMessages(), open: this.isOpen() } as const;
     for (const listener of this.stateListeners) callContext7ListenerSafely(listener, state);
   }
 
@@ -994,24 +969,15 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
     this.scrollFrame = null;
   }
 
-  private resizeInput(): void {
-    const element = this.inputElement()?.nativeElement;
-    if (!element) return;
-    element.style.height = 'auto';
-    element.style.height = `${Math.min(element.scrollHeight, 84)}px`;
-  }
-
   private focusInput(): void {
     this.inputElement()?.nativeElement.focus({ preventScroll: true });
   }
 
   private bindExternalTrigger(): void {
     this.unbindExternalTrigger();
-    this.customTriggerSelectorInvalid = false;
     const trigger = normalizeExternalTrigger(this.resolvedCustomTrigger());
     if (!trigger) return;
     const resolution = resolveContext7CustomTrigger(trigger, false);
-    this.customTriggerSelectorInvalid = resolution.invalidSelector;
     if (resolution.element?.isConnected) {
       this.externalTrigger = resolution.element;
       this.externalTrigger.addEventListener('click', this.onExternalTriggerClick);
@@ -1024,7 +990,7 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
     } else {
       this.warnExternalTriggerBindingFailure(trigger, resolution.invalidSelector);
     }
-    this.observeExternalTrigger();
+    if (!resolution.invalidSelector) this.observeExternalTrigger();
   }
 
   private unbindExternalTrigger(): void {
@@ -1049,8 +1015,7 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
   }
 
   private observeExternalTrigger(): void {
-    const trigger = normalizeExternalTrigger(this.resolvedCustomTrigger());
-    if (!trigger || this.customTriggerSelectorInvalid || typeof MutationObserver !== 'function') return;
+    if (typeof MutationObserver !== 'function') return;
     this.customTriggerObserver = new MutationObserver(() => {
       if (this.externalTrigger?.isConnected) return;
       this.bindExternalTrigger();
@@ -1176,7 +1141,7 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
   private register(): void {
     const widgetId = this.resolvedConfig().widgetId;
     if (this.registeredWidgetId === widgetId) return;
-    if (this.registeredWidgetId && this.registeredWidgetId !== widgetId) {
+    if (this.registeredWidgetId) {
       unregisterAngularContext7Widget(this.registeredWidgetId, this);
     }
     registerAngularContext7Widget(widgetId, this);

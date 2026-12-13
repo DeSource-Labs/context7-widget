@@ -126,6 +126,14 @@ export function updateAnchorPosition(
   rootStyle.setProperty('--c7-anchor-translate-y', placement === 'top' ? '8px' : '-8px');
 }
 
+/** Fit a single-row, border-box textarea to its draft, up to the widget's height limit. */
+export function resizeContext7Input(input: HTMLTextAreaElement): void {
+  input.style.height = 'auto';
+  // Both scrollHeight and clientHeight exclude borders. Add only the overflow to the outer height.
+  const overflow = input.scrollHeight - input.clientHeight;
+  if (overflow > 0) input.style.height = `${Math.min(input.offsetHeight + overflow, 84)}px`;
+}
+
 export function requestRenderFrame(callback: (timestamp: number) => void): number {
   if (typeof requestAnimationFrame === 'function') return requestAnimationFrame(callback);
   return window.setTimeout(() => callback(performance.now()), 16);

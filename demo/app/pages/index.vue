@@ -3,7 +3,7 @@
     <SiteHero
       eyebrow="Free, open-source widget upgrade"
       title="Context7 chat, your design."
-      description="Your site has a design of its own. Give Context7 docs chat the same attention, with your fonts, colors, and help button, plus a better experience for readers."
+      description="Use your own help button, fonts and colors. Give readers multiline questions, copyable code and a way to stop or retry an answer."
       tone="mint"
       :marquee-items="heroMarqueeItems"
     >
@@ -16,14 +16,9 @@
           <SiteIcon name="palette" :size="18" aria-hidden="true" />
           Customize
         </a>
-        <a
-          class="button button--ghost"
-          href="https://github.com/DeSource-Labs/context7-widget"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <SiteIcon name="github-logo" :size="18" aria-hidden="true" />
-          GitHub
+        <a class="button button--ghost" href="#comparison">
+          <SiteIcon name="stack" :size="18" aria-hidden="true" />
+          Compare
         </a>
       </template>
 
@@ -32,29 +27,7 @@
       </template>
     </SiteHero>
 
-    <section id="how-it-works" class="audience-section">
-      <div class="section-heading">
-        <p class="eyebrow">Why we built it</p>
-        <h2>Your docs widget should look like it belongs.</h2>
-        <p>
-          Context7 provides its docs widget and hosted AI answers for free. The official widget has basic styling
-          options, which can leave the chat feeling out of place on a carefully designed page. We built this upgrade so
-          you can give the assistant the same care as the rest of your product.
-        </p>
-        <p>
-          Context7 made docs chat free for library owners. We built on that initiative with a free, open-source
-          interface you can make your own. Context7 continues to host the documentation search and AI answers.
-        </p>
-      </div>
-
-      <div class="audience-grid">
-        <article v-for="item in audiences" :key="item.title" class="audience-card">
-          <span>{{ item.kicker }}</span>
-          <h3>{{ item.title }}</h3>
-          <p>{{ item.copy }}</p>
-        </article>
-      </div>
-    </section>
+    <WidgetComparison />
 
     <section class="showcase-section">
       <div class="showcase-copy">
@@ -296,24 +269,6 @@ const paths = [
     'Angular package',
     'Add a standalone component with signals, app defaults, custom trigger content, and an injectable service.'
   )
-];
-
-const audiences = [
-  {
-    copy: 'Replace the official script URL with ours. Your library and allowed domains carry over. Then style the widget to match your site.',
-    kicker: 'Already using Context7',
-    title: 'Upgrade your existing widget.'
-  },
-  {
-    copy: 'Let visitors ask about capabilities, find a code example, and work through setup while they explore your site.',
-    kicker: 'New to Context7',
-    title: 'Help visitors try your product.'
-  },
-  {
-    copy: 'Match the fonts, spacing, buttons, and colors you have already chosen. Put chat in the corner, beside a trigger, or in a centered dialog.',
-    kicker: 'Product owner',
-    title: 'Keep your design in every detail.'
-  }
 ];
 
 const eventPulses = ['ready', 'open', 'cancel', 'question', 'first-token', 'tool-call', 'answer-complete', 'error'];

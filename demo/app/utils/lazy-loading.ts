@@ -44,11 +44,11 @@ const exampleDetails: Record<LazyLoadingFramework, Omit<LazyLoadingExample, 'id'
     label: 'React',
     approach: 'Load a wrapper with lazy and Suspense',
     description:
-      'Place the widget and stylesheet in a separate module. Render its lazy component after the help button is activated, with Suspense showing the loading state.',
+      'Keep Suspense mounted and load the widget and stylesheet together when the reader presses Help. The transition shows a loading message until chat is ready.',
     notes: [
       'defaultOpen opens chat after the first download. Later clicks use the widget’s external-trigger binding. Leave activated true after closing to preserve the conversation.',
       'Keep the widget and stylesheet imports inside the deferred module so they stay out of the initial page load.',
-      'Place an error boundary around Suspense to handle failed downloads. React caches rejected lazy imports; the runnable example offers a page reload for recovery.'
+      'Place an error boundary around Suspense to handle failed downloads. React caches rejected lazy imports, so the runnable example offers a page reload for recovery.'
     ],
     docsHref: 'https://github.com/DeSource-Labs/context7-widget/tree/main/packages/react#load-on-first-interaction',
     exampleHref: 'https://github.com/DeSource-Labs/context7-widget/blob/main/packages/react/demo/lazy/main.tsx'

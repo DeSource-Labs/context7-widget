@@ -9,6 +9,7 @@ blob-report/
 *.tsbuildinfo
 .playwright-cli/
 output/playwright/
+output/comparison/
 .DS_Store
 .env
 .env.*
@@ -17,3 +18,4 @@ npm-debug.log*
 .output
 .angular/
 .svelte-kit/
+packages/*/.comparison-*/

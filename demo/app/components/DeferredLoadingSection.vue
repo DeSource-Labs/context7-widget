@@ -90,6 +90,17 @@ const selectedIndex = ref(0);
 const selectedExample = computed(() => lazyLoadingExamples[selectedIndex.value]!);
 const frameworkTabs = useTemplateRef<HTMLButtonElement[]>('frameworkTabs');
 
+// Nuxt restores the query string after hydrating the prerendered page.
+const route = useRoute();
+watch(
+  () => route.query.framework,
+  (framework) => {
+    const index = lazyLoadingExamples.findIndex((item) => item.id === framework);
+    if (index >= 0) selectedIndex.value = index;
+  },
+  { immediate: true }
+);
+
 async function onTabKeydown(event: KeyboardEvent, index: number) {
   const last = lazyLoadingExamples.length - 1;
   let next: number;

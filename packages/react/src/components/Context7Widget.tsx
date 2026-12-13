@@ -18,6 +18,7 @@ import {
   normalizeContext7WidgetTrigger,
   renderMarkdown,
   requestRenderFrame,
+  resizeContext7Input,
   resolveContext7CustomTrigger,
   resolveContext7MarkdownBaseUrl,
   resolveContext7WidgetConfig,
@@ -830,9 +831,7 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
 
     function resizeInput(): void {
       const input = inputRef.current;
-      if (!input) return;
-      input.style.height = 'auto';
-      input.style.height = `${Math.min(input.scrollHeight, 84)}px`;
+      if (input) resizeContext7Input(input);
     }
 
     function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {

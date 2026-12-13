@@ -1,6 +1,6 @@
 import { mergeContext7WidgetOptions } from '@desource/context7-widget/kit';
 import { context7WidgetDefaultsKey } from '@desource/context7-widget-vue/runtime';
-import { defineNuxtPlugin, useRuntimeConfig } from '#app';
+import { defineNuxtPlugin, useRuntimeConfig } from '#imports';
 import type { ModulePublicRuntimeConfig } from '../module.js';
 
 export default defineNuxtPlugin({

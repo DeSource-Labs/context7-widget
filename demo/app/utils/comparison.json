@@ -1,0 +1,276 @@
+{
+  "date": "2026-12-13",
+  "rounds": 5,
+  "checks": [
+    "Send a multiline question",
+    "Keep code indentation",
+    "Follow a long reply to the end",
+    "Copy just the code",
+    "Copy the full Markdown reply",
+    "Retry a failed request",
+    "Close with Escape and restore focus",
+    "Stop and keep the partial reply"
+  ],
+  "rows": [
+    {
+      "host": "html",
+      "client": "baseline",
+      "label": "No chat",
+      "checks": [],
+      "answer": 0,
+      "change": null,
+      "scores": [100, 100, 100, 100],
+      "open": null
+    },
+    {
+      "host": "html",
+      "client": "official",
+      "label": "Official",
+      "checks": [false, false, false, false, false, false, false, false],
+      "answer": 82.99,
+      "change": null,
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 95, "issues": ["Insufficient contrast on “How do I fetch the second page?” and “Send”."] }
+    },
+    {
+      "host": "html",
+      "client": "script",
+      "label": "HTML script",
+      "checks": [true, true, true, true, true, true, true, true],
+      "answer": 52.2,
+      "change": "37.1% less",
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 100, "issues": [] }
+    },
+    {
+      "host": "html",
+      "client": "deferred",
+      "label": "Script on click",
+      "checks": [true, true, true, true, true, true, true, true],
+      "answer": 50.16,
+      "change": "39.6% less",
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 100, "issues": [] }
+    },
+    {
+      "host": "html",
+      "client": "typescript",
+      "label": "TypeScript",
+      "checks": [true, true, true, true, true, true, true, true],
+      "answer": 51.22,
+      "change": "38.3% less",
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 100, "issues": [] }
+    },
+    {
+      "host": "html",
+      "client": "typescript-deferred",
+      "label": "TypeScript on click",
+      "checks": [true, true, true, true, true, true, true, true],
+      "answer": 46.66,
+      "change": "43.8% less",
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 100, "issues": [] }
+    },
+    {
+      "host": "angular",
+      "client": "baseline",
+      "label": "No chat",
+      "checks": [],
+      "answer": 0,
+      "change": null,
+      "scores": [100, 100, 100, 100],
+      "open": null
+    },
+    {
+      "host": "angular",
+      "client": "official",
+      "label": "Official",
+      "checks": [false, false, false, false, false, false, false, false],
+      "answer": 83.45,
+      "change": null,
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 95, "issues": ["Insufficient contrast on “How do I fetch the second page?” and “Send”."] }
+    },
+    {
+      "host": "angular",
+      "client": "angular",
+      "label": "Angular",
+      "checks": [true, true, true, true, true, true, true, true],
+      "answer": 63.51,
+      "change": "23.9% less",
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 100, "issues": [] }
+    },
+    {
+      "host": "angular",
+      "client": "angular-deferred",
+      "label": "Angular on click",
+      "checks": [true, true, true, true, true, true, true, true],
+      "answer": 60.13,
+      "change": "27.9% less",
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 100, "issues": [] }
+    },
+    {
+      "host": "react",
+      "client": "baseline",
+      "label": "No chat",
+      "checks": [],
+      "answer": 0,
+      "change": null,
+      "scores": [100, 100, 100, 100],
+      "open": null
+    },
+    {
+      "host": "react",
+      "client": "official",
+      "label": "Official",
+      "checks": [false, false, false, false, false, false, false, false],
+      "answer": 82.54,
+      "change": null,
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 95, "issues": ["Insufficient contrast on “How do I fetch the second page?” and “Send”."] }
+    },
+    {
+      "host": "react",
+      "client": "react",
+      "label": "React",
+      "checks": [true, true, true, true, true, true, true, true],
+      "answer": 67.56,
+      "change": "18.1% less",
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 100, "issues": [] }
+    },
+    {
+      "host": "react",
+      "client": "react-deferred",
+      "label": "React on click",
+      "checks": [true, true, true, true, true, true, true, true],
+      "answer": 70.6,
+      "change": "14.5% less",
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 100, "issues": [] }
+    },
+    {
+      "host": "svelte",
+      "client": "baseline",
+      "label": "No chat",
+      "checks": [],
+      "answer": 0,
+      "change": null,
+      "scores": [100, 100, 100, 100],
+      "open": null
+    },
+    {
+      "host": "svelte",
+      "client": "official",
+      "label": "Official",
+      "checks": [false, false, false, false, false, false, false, false],
+      "answer": 80.72,
+      "change": null,
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 95, "issues": ["Insufficient contrast on “How do I fetch the second page?” and “Send”."] }
+    },
+    {
+      "host": "svelte",
+      "client": "svelte",
+      "label": "Svelte",
+      "checks": [true, true, true, true, true, true, true, true],
+      "answer": 57.41,
+      "change": "28.9% less",
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 100, "issues": [] }
+    },
+    {
+      "host": "svelte",
+      "client": "svelte-deferred",
+      "label": "Svelte on click",
+      "checks": [true, true, true, true, true, true, true, true],
+      "answer": 57.73,
+      "change": "28.5% less",
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 100, "issues": [] }
+    },
+    {
+      "host": "vue",
+      "client": "baseline",
+      "label": "No chat",
+      "checks": [],
+      "answer": 0,
+      "change": null,
+      "scores": [100, 100, 100, 100],
+      "open": null
+    },
+    {
+      "host": "vue",
+      "client": "official",
+      "label": "Official",
+      "checks": [false, false, false, false, false, false, false, false],
+      "answer": 81.23,
+      "change": null,
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 95, "issues": ["Insufficient contrast on “How do I fetch the second page?” and “Send”."] }
+    },
+    {
+      "host": "vue",
+      "client": "vue",
+      "label": "Vue",
+      "checks": [true, true, true, true, true, true, true, true],
+      "answer": 61.98,
+      "change": "23.7% less",
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 100, "issues": [] }
+    },
+    {
+      "host": "vue",
+      "client": "vue-deferred",
+      "label": "Vue on click",
+      "checks": [true, true, true, true, true, true, true, true],
+      "answer": 64.35,
+      "change": "20.8% less",
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 100, "issues": [] }
+    },
+    {
+      "host": "nuxt",
+      "client": "baseline",
+      "label": "No chat",
+      "checks": [],
+      "answer": 0,
+      "change": null,
+      "scores": [100, 100, 100, 100],
+      "open": null
+    },
+    {
+      "host": "nuxt",
+      "client": "official",
+      "label": "Official",
+      "checks": [false, false, false, false, false, false, false, false],
+      "answer": 78.74,
+      "change": null,
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 95, "issues": ["Insufficient contrast on “How do I fetch the second page?” and “Send”."] }
+    },
+    {
+      "host": "nuxt",
+      "client": "nuxt",
+      "label": "Nuxt",
+      "checks": [true, true, true, true, true, true, true, true],
+      "answer": 61.35,
+      "change": "22.1% less",
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 100, "issues": [] }
+    },
+    {
+      "host": "nuxt",
+      "client": "nuxt-deferred",
+      "label": "Nuxt on click",
+      "checks": [true, true, true, true, true, true, true, true],
+      "answer": 63.27,
+      "change": "19.6% less",
+      "scores": [100, 100, 100, 100],
+      "open": { "score": 100, "issues": [] }
+    }
+  ]
+}

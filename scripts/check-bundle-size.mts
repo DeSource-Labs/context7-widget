@@ -35,18 +35,18 @@ const reactPackageRoot = fileURLToPath(new URL('../packages/react', import.meta.
 const sveltePackageRoot = fileURLToPath(new URL('../packages/svelte', import.meta.url));
 
 const fileBudgets: readonly FileBudget[] = [
-  { file: 'packages/core/dist/widget.js', maxGzipBytes: 22_850 },
+  { file: 'packages/core/dist/widget.js', maxGzipBytes: 21_500 },
   { file: 'packages/vue/dist/index.js', maxGzipBytes: 8_500 },
   { file: 'packages/vue/dist/lazy.js', maxGzipBytes: 2_200 },
-  { file: 'packages/vue/dist/styles.css', maxGzipBytes: 5_500 },
-  { file: 'packages/react/dist/styles.css', maxGzipBytes: 5_500 },
+  { file: 'packages/vue/dist/styles.css', maxGzipBytes: 5_300 },
+  { file: 'packages/react/dist/styles.css', maxGzipBytes: 5_300 },
   { file: 'packages/svelte/dist/Context7Widget.svelte', maxGzipBytes: 9_000 },
-  { file: 'packages/svelte/dist/styles.css', maxGzipBytes: 5_500 },
+  { file: 'packages/svelte/dist/styles.css', maxGzipBytes: 5_300 },
   { file: 'packages/nuxt/dist/module.mjs', maxGzipBytes: 1_300 },
   { file: 'packages/nuxt/dist/runtime/lazy-component.d.ts', maxGzipBytes: 200 },
   { file: 'packages/nuxt/dist/runtime/lazy-unstyled-component.d.ts', maxGzipBytes: 200 },
   { file: 'packages/angular/dist/fesm2022/desource-context7-widget-angular.mjs', maxGzipBytes: 13_600 },
-  { file: 'packages/angular/dist/styles.css', maxGzipBytes: 5_500 }
+  { file: 'packages/angular/dist/styles.css', maxGzipBytes: 5_300 }
 ];
 
 const consumerBudgets: readonly ConsumerBudget[] = [
@@ -91,7 +91,7 @@ const consumerBudgets: readonly ConsumerBudget[] = [
   },
   {
     contents: "export { mountContext7Widget } from '@desource/context7-widget';",
-    maxGzipBytes: 23_900,
+    maxGzipBytes: 22_300,
     name: 'core custom-element runtime consumer',
     resolveDir: corePackageRoot
   },
@@ -101,7 +101,7 @@ const consumerBudgets: readonly ConsumerBudget[] = [
     },
     contents: "export { Context7Widget } from './packages/vue/dist/index.js';",
     external: ['vue'],
-    maxGzipBytes: 17_375,
+    maxGzipBytes: 17_200,
     name: 'Vue component with core /kit consumer',
     resolveDir: workspaceRoot
   },
@@ -111,7 +111,7 @@ const consumerBudgets: readonly ConsumerBudget[] = [
     },
     contents: "export { useContext7Widget } from './packages/vue/dist/index.js';",
     external: ['vue'],
-    maxGzipBytes: 18_350,
+    maxGzipBytes: 18_175,
     name: 'Vue composable with core /kit consumer',
     resolveDir: workspaceRoot
   },
@@ -122,7 +122,7 @@ const consumerBudgets: readonly ConsumerBudget[] = [
     contents: "export { Context7Widget } from '@desource/context7-widget-react/component';",
     external: ['react', 'react-dom', 'react-dom/client'],
     forbiddenMarkers: ['react-dom', 'createRoot', 'flushSync'],
-    maxGzipBytes: 16_850,
+    maxGzipBytes: 16_675,
     name: 'React /component with core /kit consumer',
     resolveDir: reactPackageRoot
   },
@@ -133,7 +133,7 @@ const consumerBudgets: readonly ConsumerBudget[] = [
     contents: "export { Context7Widget } from '@desource/context7-widget-react';",
     external: ['react', 'react-dom', 'react-dom/client'],
     forbiddenMarkers: ['react-dom', 'createRoot', 'flushSync'],
-    maxGzipBytes: 16_850,
+    maxGzipBytes: 16_675,
     name: 'React root component-only consumer',
     resolveDir: reactPackageRoot
   },
@@ -143,7 +143,7 @@ const consumerBudgets: readonly ConsumerBudget[] = [
     },
     contents: "export { useContext7Widget } from '@desource/context7-widget-react/hook';",
     external: ['react', 'react-dom', 'react-dom/client'],
-    maxGzipBytes: 18_000,
+    maxGzipBytes: 17_825,
     name: 'React /hook with core /kit consumer',
     resolveDir: reactPackageRoot
   },
@@ -153,7 +153,7 @@ const consumerBudgets: readonly ConsumerBudget[] = [
     },
     contents: "export { useContext7Widget } from '@desource/context7-widget-react';",
     external: ['react', 'react-dom', 'react-dom/client'],
-    maxGzipBytes: 18_000,
+    maxGzipBytes: 17_825,
     name: 'React root hook-only consumer',
     resolveDir: reactPackageRoot
   },
@@ -164,7 +164,7 @@ const consumerBudgets: readonly ConsumerBudget[] = [
     contents: "export { Context7Widget } from '@desource/context7-widget-angular';",
     external: ['@angular/*', 'tslib'],
     forbiddenMarkers: ['Context7WidgetElement', 'customElements.define'],
-    maxGzipBytes: 21_650,
+    maxGzipBytes: 21_475,
     name: 'Angular component with core /kit consumer',
     resolveDir: fileURLToPath(new URL('../packages/angular/dist', import.meta.url))
   }
@@ -173,17 +173,17 @@ const consumerBudgets: readonly ConsumerBudget[] = [
 const svelteConsumerBudgets: readonly SvelteConsumerBudget[] = [
   {
     entry: 'component',
-    maxGzipBytes: 19_325,
+    maxGzipBytes: 19_150,
     name: 'Svelte root component with core /kit consumer'
   },
   {
     entry: 'controller',
-    maxGzipBytes: 20_325,
+    maxGzipBytes: 20_150,
     name: 'Svelte root controller with core /kit consumer'
   },
   {
     entry: 'component',
-    maxGzipBytes: 13_050,
+    maxGzipBytes: 12_875,
     name: 'Svelte root component SSR consumer',
     ssr: true
   }
@@ -230,7 +230,7 @@ await Promise.all(
       const passed = !retainedMarker && gzipBytes <= budget.maxGzipBytes;
 
       console.log(
-        `${passed ? 'PASS' : 'FAIL'} ${budget.name}: ${formatKilobytes(gzipBytes)} gzip / ${formatKilobytes(budget.maxGzipBytes)} budget`
+        `${passed ? 'PASS' : 'FAIL'} ${budget.name}: ${formatKibibytes(gzipBytes)} gzip / ${formatKibibytes(budget.maxGzipBytes)} budget`
       );
       if (retainedMarker) {
         console.error(`${budget.name} unexpectedly retained "${retainedMarker}".`);
@@ -300,7 +300,7 @@ async function buildConsumer(budget: ConsumerBudget): Promise<Uint8Array> {
 function reportBudget(name: string, gzipBytes: number, maxGzipBytes: number): void {
   const passed = gzipBytes <= maxGzipBytes;
   console.log(
-    `${passed ? 'PASS' : 'FAIL'} ${name}: ${formatKilobytes(gzipBytes)} gzip / ${formatKilobytes(maxGzipBytes)} budget`
+    `${passed ? 'PASS' : 'FAIL'} ${name}: ${formatKibibytes(gzipBytes)} gzip / ${formatKibibytes(maxGzipBytes)} budget`
   );
   if (!passed) failed = true;
 }
@@ -371,6 +371,6 @@ function collectJavaScriptFiles(directory: string): string[] {
   });
 }
 
-function formatKilobytes(bytes: number): string {
-  return `${(bytes / 1024).toFixed(2)} kB`;
+function formatKibibytes(bytes: number): string {
+  return `${(bytes / 1024).toFixed(2)} KiB`;
 }
