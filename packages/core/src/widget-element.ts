@@ -931,14 +931,14 @@ function readConfig(
   const options: Partial<Record<keyof Context7WidgetConfig, unknown>> = { labels };
   for (const [key, name, dataName] of optionAttributes) {
     const value = reflectedAttributes.has(name) ? null : element.getAttribute(name);
-    if (key === 'backdrop' || key === 'closeOnOutsideClick' || key === 'defaultOpen') {
+    if (typeof context7WidgetDefaults[key] === 'boolean') {
       const flag = value ?? element.getAttribute(dataName);
       if (flag !== null) options[key] = flag !== 'false' && flag !== '0' && flag !== 'no';
     } else {
       options[key] = (value || element.getAttribute(dataName))?.trim();
     }
   }
-  options.initialMessage ||= element.getAttribute('data-welcome-message')?.trim();
+  options.initialMessage ||= element.dataset.welcomeMessage?.trim();
   options.widgetId ||= element.id;
   return resolveContext7WidgetConfig(options);
 }

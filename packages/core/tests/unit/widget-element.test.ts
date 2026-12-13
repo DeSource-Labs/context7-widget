@@ -287,6 +287,20 @@ describe('Context7WidgetElement', () => {
     expect(widget.getAttribute('preset')).toBe('default');
   });
 
+  it('falls back to the latest welcome message when the initial message is removed', () => {
+    defineContext7Widget();
+    const widget = document.createElement('context7-widget');
+    widget.dataset.library = '/owner/repo';
+    widget.dataset.welcomeMessage = 'Legacy welcome';
+    widget.dataset.initialMessage = 'Current welcome';
+    document.body.append(widget);
+
+    widget.dataset.welcomeMessage = 'Updated welcome';
+    expect(widget.shadowRoot?.textContent).toContain('Current welcome');
+    delete widget.dataset.initialMessage;
+    expect(widget.shadowRoot?.textContent).toContain('Updated welcome');
+  });
+
   it('preserves explicitly authored canonical attribute precedence over data aliases', () => {
     defineContext7Widget();
 

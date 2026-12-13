@@ -81,16 +81,22 @@ describe('script loader', () => {
     });
   });
 
-  it('prefers the current initial-message attribute over the legacy welcome alias', () => {
+  it.each(['Current welcome', ''])('prefers data-initial-message="%s" over the legacy welcome alias', (message) => {
     const script = document.createElement('script');
     script.setAttribute('data-library', '/vercel/next.js');
-    script.setAttribute('data-initial-message', 'Current welcome');
+    script.setAttribute('data-initial-message', message);
     script.setAttribute('data-welcome-message', 'Legacy welcome');
     document.body.append(script);
 
     const widget = mountContext7WidgetFromScript(script);
 
-    expect(widget?.getAttribute('initial-message')).toBe('Current welcome');
+    expect(widget?.getAttribute('initial-message')).toBe(message);
+  });
+
+  it('omits the initial message when neither message attribute is present', () => {
+    const script = document.createElement('script');
+    script.dataset.library = '/owner/repo';
+    expect(mountContext7WidgetFromScript(script)?.hasAttribute('initial-message')).toBe(false);
   });
 
   it.each([
