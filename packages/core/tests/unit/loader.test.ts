@@ -93,6 +93,35 @@ describe('script loader', () => {
     expect(widget?.getAttribute('initial-message')).toBe('Current welcome');
   });
 
+  it.each([
+    ['560', '670px', '560px', '670px'],
+    ['200', '1300', '320px', '1200px'],
+    ['1800px', '50', '1200px', '400px'],
+    ['invalid', '', null, null]
+  ])('honors upstream data-width=%s and data-height=%s', (width, height, expectedWidth, expectedHeight) => {
+    const script = document.createElement('script');
+    Object.assign(script.dataset, { library: '/owner/repo', width, height });
+    const widget = mountContext7WidgetFromScript(script);
+
+    expect(widget?.getAttribute('panel-width')).toBe(expectedWidth);
+    expect(widget?.getAttribute('panel-height')).toBe(expectedHeight);
+  });
+
+  it('prefers CSS panel sizes over upstream pixel dimensions', () => {
+    const script = document.createElement('script');
+    Object.assign(script.dataset, {
+      library: '/owner/repo',
+      height: '720',
+      panelHeight: '60vh',
+      panelWidth: '30rem',
+      width: '480'
+    });
+    const widget = mountContext7WidgetFromScript(script);
+
+    expect(widget?.getAttribute('panel-width')).toBe('30rem');
+    expect(widget?.getAttribute('panel-height')).toBe('60vh');
+  });
+
   it('does not mount twice from the same script', () => {
     const script = document.createElement('script');
     script.setAttribute('data-library', '/desource-labs/context7-widget');

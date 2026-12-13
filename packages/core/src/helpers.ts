@@ -1,3 +1,4 @@
+import { optionAttributes } from './attributes.js';
 import { defineContext7Widget, Context7WidgetElement } from './widget-element.js';
 import type {
   Context7WidgetApi,
@@ -10,42 +11,13 @@ import { assertBrowser, isContext7WidgetTriggerElement, resolveTarget } from './
 
 const DEFAULT_SCRIPT_SRC = 'https://context7.desourcelabs.com/widget.js';
 
-type Context7SerializableOptionKey = Exclude<keyof Context7WidgetOptions, 'labels'>;
-
-const OPTION_ATTRIBUTES: ReadonlyArray<
-  readonly [key: Context7SerializableOptionKey, elementAttribute: string, scriptAttribute: string]
-> = [
-  ['backdrop', 'backdrop', 'data-backdrop'],
-  ['closeOnOutsideClick', 'close-on-outside-click', 'data-close-on-outside-click'],
-  ['color', 'color', 'data-color'],
-  ['customTrigger', 'custom-trigger', 'data-custom-trigger'],
-  ['defaultOpen', 'default-open', 'data-default-open'],
-  ['initialMessage', 'initial-message', 'data-initial-message'],
-  ['launcherLabel', 'launcher-label', 'data-launcher-label'],
-  ['launcherVariant', 'launcher-variant', 'data-launcher-variant'],
-  ['library', 'library', 'data-library'],
-  ['linkBaseUrl', 'link-base-url', 'data-link-base-url'],
-  ['panelHeight', 'panel-height', 'data-panel-height'],
-  ['panelWidth', 'panel-width', 'data-panel-width'],
-  ['placeholder', 'placeholder', 'data-placeholder'],
-  ['position', 'position', 'data-position'],
-  ['preset', 'preset', 'data-preset'],
-  ['theme', 'theme', 'data-theme'],
-  ['title', 'dialog-title', 'data-title'],
-  ['widgetId', 'widget-id', 'data-widget-id']
-];
-
 export function toContext7WidgetAttributes(options: Context7WidgetOptions): Record<string, string> {
   const attributes: Record<string, string> = {};
 
-  for (const [key, attribute] of OPTION_ATTRIBUTES) {
+  for (const [key, attribute] of optionAttributes) {
     const value = options[key];
     if (value === undefined || value === '') continue;
     if (key === 'customTrigger' && isContext7WidgetTriggerElement(value)) continue;
-    if (typeof value === 'boolean') {
-      attributes[attribute] = String(value);
-      continue;
-    }
     attributes[attribute] = String(value);
   }
 
@@ -76,7 +48,7 @@ export function setContext7WidgetAttributes(
   clearMissing = false
 ): void {
   syncContext7WidgetLabels(widget, options.labels, clearMissing);
-  for (const [key, attribute] of OPTION_ATTRIBUTES) {
+  for (const [key, attribute] of optionAttributes) {
     const value = options[key];
     if (key === 'customTrigger') {
       syncContext7WidgetTrigger(widget, value, clearMissing);
@@ -87,10 +59,6 @@ export function setContext7WidgetAttributes(
       if (clearMissing) {
         widget.removeAttribute(attribute);
       }
-      continue;
-    }
-    if (typeof value === 'boolean') {
-      widget.setAttribute(attribute, String(value));
       continue;
     }
     if (value === '') {
@@ -140,14 +108,10 @@ export function buildContext7WidgetScriptTag(options: Context7WidgetScriptOption
     attributes.nonce = options.nonce;
   }
 
-  for (const [key, , attribute] of OPTION_ATTRIBUTES) {
+  for (const [key, , attribute] of optionAttributes) {
     const value = options[key];
     if (value === undefined || value === '') continue;
     if (key === 'customTrigger' && isContext7WidgetTriggerElement(value)) continue;
-    if (typeof value === 'boolean') {
-      attributes[attribute] = String(value);
-      continue;
-    }
     attributes[attribute] = String(value);
   }
 

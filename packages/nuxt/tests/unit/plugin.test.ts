@@ -7,7 +7,7 @@ const { context7WidgetDefaultsKey, runtimeConfig } = vi.hoisted(() => ({
   }
 }));
 
-vi.mock('#app', () => ({
+vi.mock('#imports', () => ({
   defineNuxtPlugin: (plugin: unknown) => plugin,
   useRuntimeConfig: () => runtimeConfig
 }));

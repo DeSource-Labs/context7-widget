@@ -13,47 +13,70 @@
 [![Ask DeepWiki](https://img.shields.io/badge/Ask%20DeepWiki-1c398e.svg?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0iI2NiY2JjYiIgYXJpYS1oaWRkZW49InRydWUiPjxwYXRoIGQ9Ik0xOC42IDIwLjFxMS0uNiAyLjItLjZoLjNhNCA0IDAgMCAxIDIgLjdoLjJ2LjFsMSAxaC4xdi4yaC4xbC4xLjF2LjFxLjcgMSAuNyAyLjN0LS42IDIuMnYuMWwtLjIuMkE0IDQgMCAwIDEgMjMgMjhoLS4ydi4xbC0xLjQuNGgtLjVxLTEuMyAwLTIuMy0uNWwtNC4xLTIuNC04LjMgNC44djkuNWw4LjMgNC44IDguMi00LjhWMzVxMC0xLjIuNi0yLjJ2LS4xbC4yLS4yYTQgNCAwIDAgMSAxLjctMS41bDEuMy0uNGguNnExLjMgMCAyLjMuNmw0LjIgMi4zIDguMi00Ljd2LTkuNmwtOC4yLTQuNy00LjIgMi4zcS0xIC42LTIuMi42aC0uM2E0IDQgMCAwIDEtMi0uNmwtLjItLjEtMS0xaC0uMXYtLjJoLS4xbC0uMS0uMnYtLjFxLS43LTEtLjctMi4yVjguMmwtOC4yLTQuNy04LjMgNC43djkuNWw4LjIgNC44eiIvPjwvc3ZnPg==)](https://deepwiki.com/DeSource-Labs/context7-widget)
 [![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/DeSource-Labs/context7-widget/blob/main/LICENSE)
 
-Context7 AI docs chat that belongs on your site.
-
-An open-source upgrade to the official Context7 widget. Match your fonts,
-colors, buttons, and layout, with a more comfortable chat experience for the
-people exploring your product. Use a script tag or a native framework package.
+Keep Context7’s hosted answers and put the chat inside your own design.
+Replace one script URL, import the TypeScript package, or use a native
+Angular, React, Svelte, Vue, or Nuxt integration.
 
 [Try the widget](https://context7.desourcelabs.com/examples) ·
-[Explore the styling](https://context7.desourcelabs.com/customization) ·
+[Compare integrations](https://context7.desourcelabs.com/#comparison) ·
 [Replace your existing script](#existing-context7-widget-user)
 
-## What This Solves
+## Why replace the official widget?
 
-You have put care into your website. The typography, spacing, buttons, and dark
-mode all belong together. Then you add a docs widget, and it looks like it came
-from another site.
+Ask how to fetch the next page of results. In the official widget, the
+four-line TypeScript example runs together. DeSource keeps the line breaks
+and indentation. Readers can copy just the code or the full Markdown reply.
 
-Context7 provides a free AI docs widget for library owners, including the hosted
-search and answers. It searches your library’s documentation to help visitors
-understand and use your product. The official widget offers basic color,
-placement, and text options. Matching a carefully designed product takes more
-control over the interface and how people use it.
+[![The same reply in the official Context7 script and DeSource’s dark Glass preset. The second panel preserves the TypeScript layout and adds copy buttons.](demo/public/comparison.png)](demo/public/comparison.png)
 
-We built Context7 Widget to close that gap. Keep Context7’s documentation answers
-and make the chat part of your design: your fonts, your colors, your help button,
-and a panel that fits the page. Add the details people notice while using it:
-copyable code, multiline questions, Stop and Retry controls, and scrolling that
-lets them finish reading.
+Both scripts received the same mock reply. The right panel uses a custom
+title, mint accent and the dark Glass preset. The measurements below use
+default styling on both sides.
 
-If you already use the Context7 widget, upgrade by replacing one script URL.
-Your library and allowed-domain settings carry over. Then choose a preset and
-adapt it to your site.
+<!-- comparison:start -->
 
-For teams new to Context7, docs chat gives visitors a way to ask whether your
-library fits their project, find an integration example, and get started while
-they are still on your site. Put it on your product pages and in onboarding so
-people can move from interest to trying the product.
+| On a plain HTML page                      | Official script | DeSource script |
+| ----------------------------------------- | --------------- | --------------- |
+| Send a multiline question                 | —               | ✓               |
+| Keep code indentation                     | —               | ✓               |
+| Follow a long reply to the end            | —               | ✓               |
+| Copy just the code                        | —               | ✓               |
+| Copy the full Markdown reply              | —               | ✓               |
+| Retry a failed request                    | —               | ✓               |
+| Close with Escape and restore focus       | —               | ✓               |
+| Stop and keep the partial reply           | —               | ✓               |
+| Script size, gzip                         | 7.04 KiB        | 20.81 KiB       |
+| Page startup CPU                          | 20.99 ms        | 25.8 ms         |
+| CPU for one streamed reply                | 43.11 ms        | 30.28 ms        |
+| Lighthouse · Performance                  | 100/100         | 100/100         |
+| Lighthouse · Accessibility                | 100/100         | 100/100         |
+| Lighthouse · Best practices               | 100/100         | 100/100         |
+| Lighthouse · SEO                          | 100/100         | 100/100         |
+| Lighthouse · Accessibility with chat open | 95/100          | 100/100         |
 
-This project builds on Context7’s free widget initiative. The interface is also
-free to use and adapt under [MIT](./LICENSE), including in commercial products.
-Built independently by DeSource Labs, with documentation search and AI answers
-provided by Context7.
+The official script is smaller. Either script can wait until the reader opens chat.
+To keep DeSource out of the initial download,
+[load it on the first click](docs/INTEGRATION.md#load-the-script-on-the-first-click).
+That example adds **0.31 KiB gzip** for the button and loader,
+then downloads the 20.81 KiB script when the visitor opens chat.
+
+CPU times are medians from 5 Chromium runs on 2026-12-12. Both clients
+received the same 200 text deltas. Both widgets opened from the keyboard and
+rendered the reply. A dash means the extra action failed or was unavailable.
+
+The first four Lighthouse scores cover mobile startup. Lighthouse cannot see
+inside the official script’s closed shadow root. A separate [accessibility
+test](COMPARISON.md#mobile-lighthouse) exposes it to the scanner and checks
+both panels after the same answer appears.
+
+<!-- comparison:end -->
+
+[See all measurements and reproduce the comparison](COMPARISON.md), including
+the TypeScript import, five production framework builds, Lighthouse findings
+and the page without a widget.
+
+Context7 provides documentation search and AI answers. DeSource Labs
+maintains this independent, [MIT-licensed](LICENSE) interface.
 
 ## Choose Your Integration
 
@@ -414,6 +437,11 @@ adds module fixtures covering SSR, generated types, and disabled integrations.
 The scheduled scanner downloads `https://context7.com/widget.js`, stores a raw
 snapshot, normalized copy, metadata, and SHA-256 hash under `upstream/`, then
 opens a GitHub issue when the official script changes.
+
+After a widget or snapshot change, run `pnpm comparison:update` on an idle
+machine. It rebuilds the fixtures and refreshes the screenshot, tables,
+[full report](COMPARISON.md#reproduce) and interactive demo. Use `pnpm benchmark`
+to inspect the results in `output/comparison/` without rewriting the docs.
 
 That scanner watches client-script drift. Runtime answers still depend on the
 Context7 hosted backend, so manual smoke testing remains part of release work.

@@ -1,0 +1,437 @@
+{
+  "date": "2026-12-12",
+  "rounds": 5,
+  "lighthouse": "13.8.0",
+  "common": [
+    "No CSP found in enforcement mode",
+    "No HSTS header found",
+    "No COOP header found",
+    "No frame control policy found",
+    "No `Content-Security-Policy` header with Trusted Types directive found"
+  ],
+  "checks": [
+    "Send a multiline question",
+    "Keep code indentation",
+    "Follow a long reply to the end",
+    "Copy just the code",
+    "Copy the full Markdown reply",
+    "Retry a failed request",
+    "Close with Escape and restore focus",
+    "Stop and keep the partial reply"
+  ],
+  "rows": [
+    {
+      "host": "html",
+      "client": "baseline",
+      "label": "No widget",
+      "checks": [],
+      "added": "0.00",
+      "startup": 10.89,
+      "answer": 0,
+      "scores": [100, 100, 100, 100],
+      "applicable": 8,
+      "open": null,
+      "lcp": 620,
+      "tbt": 0,
+      "cls": 0,
+      "findings": ["1 long task found", "Chrome evicted the page from the back/forward cache under memory pressure"]
+    },
+    {
+      "host": "html",
+      "client": "official",
+      "label": "Official",
+      "checks": [false, false, false, false, false, false, false, false],
+      "added": "7.08",
+      "startup": 20.99,
+      "answer": 43.11,
+      "scores": [100, 100, 100, 100],
+      "applicable": 8,
+      "open": {
+        "score": 95,
+        "issues": ["Insufficient contrast on “How do I fetch the second page?” and “Send”."],
+        "applicable": 20
+      },
+      "lcp": 611,
+      "tbt": 0,
+      "cls": 0,
+      "findings": [
+        "Chrome evicted the page from the back/forward cache under memory pressure",
+        "Use efficient cache lifetimes (Est savings of 6 KiB)"
+      ]
+    },
+    {
+      "host": "html",
+      "client": "script",
+      "label": "DeSource script",
+      "checks": [true, true, true, true, true, true, true, true],
+      "added": "20.84",
+      "startup": 25.8,
+      "answer": 30.28,
+      "scores": [100, 100, 100, 100],
+      "applicable": 16,
+      "open": { "score": 100, "issues": [], "applicable": 25 },
+      "lcp": 610,
+      "tbt": 0,
+      "cls": 0,
+      "findings": [
+        "Chrome evicted the page from the back/forward cache under memory pressure",
+        "Use efficient cache lifetimes (Est savings of 17 KiB)"
+      ]
+    },
+    {
+      "host": "html",
+      "client": "deferred",
+      "label": "First click",
+      "checks": [true, true, true, true, true, true, true, true],
+      "added": "0.31",
+      "startup": 12.35,
+      "answer": 28.69,
+      "scores": [100, 100, 100, 100],
+      "applicable": 10,
+      "open": { "score": 100, "issues": [], "applicable": 25 },
+      "lcp": 610,
+      "tbt": 0,
+      "cls": 0,
+      "findings": ["Chrome evicted the page from the back/forward cache under memory pressure"]
+    },
+    {
+      "host": "html",
+      "client": "typescript",
+      "label": "TypeScript",
+      "checks": [true, true, true, true, true, true, true, true],
+      "added": "21.62",
+      "startup": 21.51,
+      "answer": 29.23,
+      "scores": [100, 100, 100, 100],
+      "applicable": 16,
+      "open": { "score": 100, "issues": [], "applicable": 25 },
+      "lcp": 616,
+      "tbt": 0,
+      "cls": 0,
+      "findings": [
+        "Chrome evicted the page from the back/forward cache under memory pressure",
+        "Use efficient cache lifetimes (Est savings of 17 KiB)",
+        "Network dependency tree"
+      ]
+    },
+    {
+      "host": "angular",
+      "client": "baseline",
+      "label": "No widget",
+      "checks": [],
+      "added": "0.00",
+      "startup": 16.51,
+      "answer": 0,
+      "scores": [100, 100, 100, 100],
+      "applicable": 8,
+      "open": null,
+      "lcp": 603,
+      "tbt": 0,
+      "cls": 0,
+      "findings": [
+        "Chrome evicted the page from the back/forward cache under memory pressure",
+        "Use efficient cache lifetimes (Est savings of 25 KiB)",
+        "Network dependency tree"
+      ]
+    },
+    {
+      "host": "angular",
+      "client": "official",
+      "label": "Official",
+      "checks": [false, false, false, false, false, false, false, false],
+      "added": "7.07",
+      "startup": 26.22,
+      "answer": 42.48,
+      "scores": [100, 100, 100, 100],
+      "applicable": 8,
+      "open": {
+        "score": 95,
+        "issues": ["Insufficient contrast on “How do I fetch the second page?” and “Send”."],
+        "applicable": 20
+      },
+      "lcp": 604,
+      "tbt": 0,
+      "cls": 0,
+      "findings": [
+        "Chrome evicted the page from the back/forward cache under memory pressure",
+        "Use efficient cache lifetimes (Est savings of 30 KiB)",
+        "Network dependency tree"
+      ]
+    },
+    {
+      "host": "angular",
+      "client": "angular",
+      "label": "Angular",
+      "checks": [true, true, true, true, true, true, true, true],
+      "added": "38.99",
+      "startup": 30.44,
+      "answer": 35.41,
+      "scores": [100, 100, 100, 100],
+      "applicable": 16,
+      "open": { "score": 100, "issues": [], "applicable": 25 },
+      "lcp": 617,
+      "tbt": 5,
+      "cls": 0,
+      "findings": [
+        "1 long task found",
+        "Reduce unused JavaScript (Est savings of 23 KiB)",
+        "Chrome evicted the page from the back/forward cache under memory pressure",
+        "Use efficient cache lifetimes (Est savings of 56 KiB)",
+        "Network dependency tree"
+      ]
+    },
+    {
+      "host": "react",
+      "client": "baseline",
+      "label": "No widget",
+      "checks": [],
+      "added": "0.00",
+      "startup": 20.57,
+      "answer": 0,
+      "scores": [100, 100, 100, 100],
+      "applicable": 8,
+      "open": null,
+      "lcp": 611,
+      "tbt": 0,
+      "cls": 0,
+      "findings": [
+        "Reduce unused JavaScript (Est savings of 43 KiB)",
+        "Chrome evicted the page from the back/forward cache under memory pressure",
+        "Use efficient cache lifetimes (Est savings of 53 KiB)",
+        "Network dependency tree"
+      ]
+    },
+    {
+      "host": "react",
+      "client": "official",
+      "label": "Official",
+      "checks": [false, false, false, false, false, false, false, false],
+      "added": "7.07",
+      "startup": 29.11,
+      "answer": 40.78,
+      "scores": [100, 100, 100, 100],
+      "applicable": 8,
+      "open": {
+        "score": 95,
+        "issues": ["Insufficient contrast on “How do I fetch the second page?” and “Send”."],
+        "applicable": 20
+      },
+      "lcp": 1212,
+      "tbt": 0,
+      "cls": 0,
+      "findings": [
+        "Reduce unused JavaScript (Est savings of 43 KiB)",
+        "Chrome evicted the page from the back/forward cache under memory pressure",
+        "Use efficient cache lifetimes (Est savings of 59 KiB)",
+        "Network dependency tree"
+      ]
+    },
+    {
+      "host": "react",
+      "client": "react",
+      "label": "React",
+      "checks": [true, true, true, true, true, true, true, true],
+      "added": "20.42",
+      "startup": 35.37,
+      "answer": 38.25,
+      "scores": [100, 100, 100, 100],
+      "applicable": 16,
+      "open": { "score": 100, "issues": [], "applicable": 25 },
+      "lcp": 751,
+      "tbt": 0,
+      "cls": 0,
+      "findings": [
+        "Reduce unused JavaScript (Est savings of 42 KiB)",
+        "Chrome evicted the page from the back/forward cache under memory pressure",
+        "Use efficient cache lifetimes (Est savings of 70 KiB)",
+        "Network dependency tree",
+        "Render-blocking requests (Est savings of 140 ms)"
+      ]
+    },
+    {
+      "host": "svelte",
+      "client": "baseline",
+      "label": "No widget",
+      "checks": [],
+      "added": "0.00",
+      "startup": 13.77,
+      "answer": 0,
+      "scores": [100, 100, 100, 100],
+      "applicable": 8,
+      "open": null,
+      "lcp": 614,
+      "tbt": 0,
+      "cls": 0,
+      "findings": ["Use efficient cache lifetimes (Est savings of 8 KiB)", "Network dependency tree"]
+    },
+    {
+      "host": "svelte",
+      "client": "official",
+      "label": "Official",
+      "checks": [false, false, false, false, false, false, false, false],
+      "added": "7.07",
+      "startup": 23.48,
+      "answer": 39.28,
+      "scores": [100, 100, 100, 100],
+      "applicable": 8,
+      "open": {
+        "score": 95,
+        "issues": ["Insufficient contrast on “How do I fetch the second page?” and “Send”."],
+        "applicable": 20
+      },
+      "lcp": 915,
+      "tbt": 0,
+      "cls": 0,
+      "findings": [
+        "1 long task found",
+        "Chrome evicted the page from the back/forward cache under memory pressure",
+        "Use efficient cache lifetimes (Est savings of 14 KiB)",
+        "Network dependency tree"
+      ]
+    },
+    {
+      "host": "svelte",
+      "client": "svelte",
+      "label": "Svelte",
+      "checks": [true, true, true, true, true, true, true, true],
+      "added": "30.87",
+      "startup": 26.02,
+      "answer": 30.82,
+      "scores": [100, 100, 100, 100],
+      "applicable": 16,
+      "open": { "score": 100, "issues": [], "applicable": 25 },
+      "lcp": 751,
+      "tbt": 1,
+      "cls": 0,
+      "findings": [
+        "1 long task found",
+        "Use efficient cache lifetimes (Est savings of 33 KiB)",
+        "Network dependency tree",
+        "Render-blocking requests (Est savings of 150 ms)"
+      ]
+    },
+    {
+      "host": "vue",
+      "client": "baseline",
+      "label": "No widget",
+      "checks": [],
+      "added": "0.00",
+      "startup": 12.69,
+      "answer": 0,
+      "scores": [100, 100, 100, 100],
+      "applicable": 8,
+      "open": null,
+      "lcp": 610,
+      "tbt": 0,
+      "cls": 0,
+      "findings": ["Use efficient cache lifetimes (Est savings of 19 KiB)", "Network dependency tree"]
+    },
+    {
+      "host": "vue",
+      "client": "official",
+      "label": "Official",
+      "checks": [false, false, false, false, false, false, false, false],
+      "added": "7.07",
+      "startup": 20.52,
+      "answer": 73.06,
+      "scores": [100, 100, 100, 100],
+      "applicable": 8,
+      "open": {
+        "score": 95,
+        "issues": ["Insufficient contrast on “How do I fetch the second page?” and “Send”."],
+        "applicable": 20
+      },
+      "lcp": 910,
+      "tbt": 0,
+      "cls": 0,
+      "findings": ["Use efficient cache lifetimes (Est savings of 25 KiB)", "Network dependency tree"]
+    },
+    {
+      "host": "vue",
+      "client": "vue",
+      "label": "Vue",
+      "checks": [true, true, true, true, true, true, true, true],
+      "added": "22.26",
+      "startup": 24.56,
+      "answer": 59.9,
+      "scores": [100, 100, 100, 100],
+      "applicable": 16,
+      "open": { "score": 100, "issues": [], "applicable": 25 },
+      "lcp": 751,
+      "tbt": 0,
+      "cls": 0,
+      "findings": [
+        "1 long task found",
+        "Use efficient cache lifetimes (Est savings of 37 KiB)",
+        "Network dependency tree",
+        "Render-blocking requests (Est savings of 140 ms)"
+      ]
+    },
+    {
+      "host": "nuxt",
+      "client": "baseline",
+      "label": "No widget",
+      "checks": [],
+      "added": "0.00",
+      "startup": 15.99,
+      "answer": 0,
+      "scores": [100, 100, 100, 100],
+      "applicable": 8,
+      "open": null,
+      "lcp": 614,
+      "tbt": 0,
+      "cls": 0,
+      "findings": [
+        "Reduce unused JavaScript (Est savings of 25 KiB)",
+        "Chrome evicted the page from the back/forward cache under memory pressure",
+        "Use efficient cache lifetimes (Est savings of 37 KiB)"
+      ]
+    },
+    {
+      "host": "nuxt",
+      "client": "official",
+      "label": "Official",
+      "checks": [false, false, false, false, false, false, false, false],
+      "added": "7.07",
+      "startup": 24.25,
+      "answer": 39.91,
+      "scores": [100, 100, 100, 100],
+      "applicable": 8,
+      "open": {
+        "score": 95,
+        "issues": ["Insufficient contrast on “How do I fetch the second page?” and “Send”."],
+        "applicable": 20
+      },
+      "lcp": 640,
+      "tbt": 0,
+      "cls": 0,
+      "findings": [
+        "Reduce unused JavaScript (Est savings of 25 KiB)",
+        "Chrome evicted the page from the back/forward cache under memory pressure",
+        "Use efficient cache lifetimes (Est savings of 42 KiB)"
+      ]
+    },
+    {
+      "host": "nuxt",
+      "client": "nuxt",
+      "label": "Nuxt",
+      "checks": [true, true, true, true, true, true, true, true],
+      "added": "24.13",
+      "startup": 26.46,
+      "answer": 37.31,
+      "scores": [100, 100, 100, 100],
+      "applicable": 16,
+      "open": { "score": 100, "issues": [], "applicable": 25 },
+      "lcp": 761,
+      "tbt": 0,
+      "cls": 0,
+      "findings": [
+        "Reduce unused JavaScript (Est savings of 26 KiB)",
+        "Chrome evicted the page from the back/forward cache under memory pressure",
+        "Use efficient cache lifetimes (Est savings of 54 KiB)",
+        "Network dependency tree",
+        "Render-blocking requests (Est savings of 140 ms)"
+      ]
+    }
+  ]
+}

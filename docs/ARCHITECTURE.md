@@ -68,6 +68,7 @@ The loader supports the official attributes:
 - `data-position`
 - `data-placeholder`
 - `data-welcome-message`
+- `data-width` and `data-height` (pixels)
 
 It also adds:
 
@@ -182,6 +183,9 @@ across the shared Playwright browser matrix against real Shadow DOM.
 
 - The ESM package roots do not auto-register or auto-mount anything.
 - Only `@desource/context7-widget/widget.js` boots from its script element.
+- The hosted build shortens property names starting with an underscore and
+  a lowercase letter. Reserve that prefix for private members. Public APIs,
+  DOM properties and Context7 payload keys keep their original names.
 - Core ESM preserves source module boundaries so helper-only consumers do not
   retain the custom-element runtime.
 - `@desource/context7-widget/kit` owns the headless conversation engine:

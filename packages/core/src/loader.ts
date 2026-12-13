@@ -1,26 +1,10 @@
+import { optionAttributes } from './attributes.js';
 import { defineContext7Widget, type Context7WidgetElement } from './widget-element.js';
 
-const DATASET_ATTRIBUTE_MAP = [
-  ['backdrop', 'backdrop'],
-  ['closeOnOutsideClick', 'close-on-outside-click'],
-  ['color', 'color'],
-  ['customTrigger', 'custom-trigger'],
-  ['defaultOpen', 'default-open'],
-  ['initialMessage', 'initial-message'],
-  ['launcherLabel', 'launcher-label'],
-  ['launcherVariant', 'launcher-variant'],
-  ['library', 'library'],
-  ['linkBaseUrl', 'link-base-url'],
-  ['panelHeight', 'panel-height'],
-  ['panelWidth', 'panel-width'],
-  ['placeholder', 'placeholder'],
-  ['position', 'position'],
-  ['preset', 'preset'],
-  ['theme', 'theme'],
-  ['title', 'dialog-title'],
-  ['welcomeMessage', 'initial-message'],
-  ['widgetId', 'widget-id']
-] as const;
+function upstreamSize(value: string | undefined, minimum: number): string | null {
+  const pixels = Number.parseInt(value ?? '', 10);
+  return Number.isFinite(pixels) ? `${Math.min(1200, Math.max(minimum, pixels))}px` : null;
+}
 
 export function mountContext7WidgetFromScript(script: HTMLScriptElement | null): Context7WidgetElement | null {
   if (!script || script.dataset.c7Mounted === 'true') return null;
@@ -35,11 +19,14 @@ export function mountContext7WidgetFromScript(script: HTMLScriptElement | null):
 
   const widget = document.createElement('context7-widget');
 
-  for (const [datasetKey, widgetAttribute] of DATASET_ATTRIBUTE_MAP) {
-    const value = script.dataset[datasetKey];
-    if (value === undefined) continue;
-    if (datasetKey === 'welcomeMessage' && widget.hasAttribute('initial-message')) continue;
-    widget.setAttribute(widgetAttribute, value);
+  for (const [, name, dataName] of optionAttributes) {
+    let value = script.getAttribute(dataName);
+    if (value === null) {
+      if (name === 'initial-message') value = script.getAttribute('data-welcome-message');
+      if (name === 'panel-width') value = upstreamSize(script.dataset.width, 320);
+      if (name === 'panel-height') value = upstreamSize(script.dataset.height, 400);
+    }
+    if (value !== null) widget.setAttribute(name, value);
   }
 
   script.dataset.c7Mounted = 'true';

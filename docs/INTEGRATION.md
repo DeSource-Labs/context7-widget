@@ -442,6 +442,41 @@ factory also forwards imperative controls while the renderer is loading; Nuxt
 uses it to preserve the auto-imported component contract. The other frameworks
 use their existing loading APIs without an additional library proxy.
 
+### Load the script on the first click
+
+For a plain HTML page, let the visitor's first click load the script and open
+the panel. The widget binds to the same button for subsequent clicks. A failed
+download lets the visitor try again.
+
+```html
+<button type="button" id="ask-docs">Ask Docs AI</button>
+<script>
+  const button = document.getElementById('ask-docs');
+  function loadChat() {
+    button.textContent = 'Loading docs…';
+    const script = document.createElement('script');
+    script.src = 'https://context7.desourcelabs.com/widget.js';
+    script.dataset.library = '/owner/repo';
+    script.dataset.customTrigger = '#ask-docs';
+    script.dataset.defaultOpen = 'true';
+    script.onload = () => {
+      button.textContent = 'Ask Docs AI';
+    };
+    script.onerror = () => {
+      script.remove();
+      button.textContent = 'Retry loading docs';
+      button.addEventListener('click', loadChat, { once: true });
+    };
+    document.head.append(script);
+  }
+  button.addEventListener('click', loadChat, { once: true });
+</script>
+```
+
+For TypeScript, use a dynamic `import('@desource/context7-widget')` inside the
+click handler and call `mountContext7Widget` with `customTrigger` and
+`defaultOpen: true`. The browser loads the package on demand.
+
 ## Styling
 
 Use presets for a starting point, then override public CSS variables:

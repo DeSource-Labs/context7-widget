@@ -97,6 +97,17 @@ export function testContext7WidgetDemo(containerSelector: string, selectors: Con
       await expect(panel(widget)).toBeVisible();
     });
 
+    test('returns focus to the built-in launcher after Escape', async () => {
+      await container.locator(selectors.triggerMode).selectOption('built-in');
+      const launcher = widget.locator('[part~="launcher"]');
+      await launcher.focus();
+      await launcher.press('Enter');
+      const input = widget.getByRole('textbox', { name: 'Ask a documentation question' });
+      await expect(input).toBeFocused();
+      await input.press('Escape');
+      await expect(launcher).toBeFocused();
+    });
+
     test('sends questions, renders streamed answer text, and reports events', async () => {
       await container.locator(selectors.programmaticSend).click();
 
@@ -242,8 +253,10 @@ export function testContext7WidgetDemo(containerSelector: string, selectors: Con
       await expect(input).toHaveValue('/');
       await input.press('Shift+Enter');
       await expect(input).toHaveValue('/\n');
+      await input.press('a');
       await input.press('Enter');
       await expect(panel(widget)).toContainText('Mocked Context7 answer.');
+      expect(await widget.locator('.c7-message--user').innerText()).toBe('/\na');
       await expect(container.locator(selectors.eventLog)).toContainText('question:1');
 
       await input.press('Escape');
@@ -290,6 +303,19 @@ export function testContext7WidgetDemo(containerSelector: string, selectors: Con
 
       const input = widget.getByRole('textbox', { name: 'Ask a documentation question' });
       await expect(input).toHaveCSS('font-size', '16px');
+    });
+
+    test('fits a large corner panel on desktop and turns it into a full-width mobile sheet', async ({ page }) => {
+      await page.setViewportSize({ height: 680, width: 760 });
+      await container.locator(selectors.position).selectOption('bottom-left');
+      await container.locator(selectors.panelWidth).fill('1200px');
+      await container.locator(selectors.panelHeight).fill('1200px');
+      await container.locator('.context7-widget-trigger').click();
+      await expect(panel(widget)).toBeInViewport({ ratio: 1 });
+
+      await page.setViewportSize({ height: 844, width: 390 });
+      await expect(panel(widget)).toHaveCSS('width', '390px');
+      await expect(panel(widget)).toBeInViewport({ ratio: 1 });
     });
   });
 }

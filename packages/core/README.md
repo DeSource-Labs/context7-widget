@@ -171,6 +171,12 @@ For script tags, `library` becomes `data-library`, `dialog-title` becomes
 The custom element intentionally uses `dialog-title` rather than the native
 HTML `title` attribute, avoiding an accidental browser tooltip.
 
+The script also accepts Context7's `data-welcome-message`, `data-width` and
+`data-height`. Width and height use pixels, with a range of 320–1200 for width
+and 400–1200 for height, subject to the available viewport. Explicit
+`data-initial-message`, `data-panel-width` and `data-panel-height` take
+precedence. The panel options accept CSS lengths.
+
 Boolean attributes accept explicit values such as `backdrop="false"` and
 `close-on-outside-click="false"`; their mere presence does not force them to
 `true`.

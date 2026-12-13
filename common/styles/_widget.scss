@@ -1,3 +1,15 @@
+@mixin theme($scheme) {
+  &[theme='#{$scheme}'] {
+    @content;
+  }
+
+  @media (prefers-color-scheme: $scheme) {
+    &[theme='auto'] {
+      @content;
+    }
+  }
+}
+
 @mixin context7-widget {
   & {
     --c7-accent: #047857;
@@ -49,7 +61,7 @@
     }
   }
 
-  &[theme='dark'] {
+  @include theme(dark) {
     --c7-border-color: rgba(255, 255, 255, 0.14);
     --c7-control-background: #0b0b0c;
     --c7-control-border: rgba(255, 255, 255, 0.2);
@@ -65,27 +77,8 @@
     --c7-panel-color: #f8fafc;
   }
 
-  @media (prefers-color-scheme: dark) {
-    &[theme='auto'] {
-      --c7-border-color: rgba(255, 255, 255, 0.14);
-      --c7-control-background: #0b0b0c;
-      --c7-control-border: rgba(255, 255, 255, 0.2);
-      --c7-control-color: #f8fafc;
-      --c7-error-background: rgba(127, 29, 29, 0.32);
-      --c7-error-color: #fecaca;
-      --c7-footer-background: #0e0e10;
-      --c7-header-background: #0e0e10;
-      --c7-message-assistant-background: #171717;
-      --c7-message-assistant-color: #f5f5f5;
-      --c7-muted-color: #a1a1aa;
-      --c7-panel-background: #050505;
-      --c7-panel-color: #f8fafc;
-    }
-  }
-
   &[preset='minimal'] {
     --c7-accent: #2563eb;
-    --c7-accent-contrast: #ffffff;
     --c7-backdrop: rgba(255, 255, 255, 0.54);
     --c7-border-color: #d4d4d4;
     --c7-footer-background: #ffffff;
@@ -100,7 +93,6 @@
 
   &[preset='glass'] {
     --c7-accent: #0f766e;
-    --c7-accent-contrast: #ffffff;
     --c7-backdrop: rgba(4, 12, 18, 0.42);
     --c7-backdrop-filter: blur(12px);
     --c7-border-color: rgba(255, 255, 255, 0.2);
@@ -172,28 +164,8 @@
     --c7-panel-shadow: 8px 8px 0 #050505;
   }
 
-  &[theme='light'][preset='terminal'] {
-    --c7-accent: #047857;
-    --c7-accent-contrast: #ffffff;
-    --c7-backdrop: rgba(236, 253, 245, 0.62);
-    --c7-border-color: rgba(4, 120, 87, 0.34);
-    --c7-control-background: #ffffff;
-    --c7-control-border: rgba(4, 120, 87, 0.32);
-    --c7-control-color: #102018;
-    --c7-footer-background: #ecfdf5;
-    --c7-header-background: #ecfdf5;
-    --c7-launcher-background: #ecfdf5;
-    --c7-launcher-color: #047857;
-    --c7-message-assistant-background: #dff8e8;
-    --c7-message-assistant-color: #102018;
-    --c7-muted-color: #3b7f58;
-    --c7-panel-background: #f8fff9;
-    --c7-panel-color: #102018;
-    --c7-panel-shadow: 0 24px 70px rgba(4, 120, 87, 0.18);
-  }
-
-  @media (prefers-color-scheme: light) {
-    &[theme='auto'][preset='terminal'] {
+  @include theme(light) {
+    &[preset='terminal'] {
       --c7-accent: #047857;
       --c7-accent-contrast: #ffffff;
       --c7-backdrop: rgba(236, 253, 245, 0.62);
@@ -214,120 +186,37 @@
     }
   }
 
-  &[theme='dark'][preset='minimal'] {
-    --c7-accent: #60a5fa;
-    --c7-accent-contrast: #05070b;
-    --c7-backdrop: rgba(0, 0, 0, 0.5);
-    --c7-border-color: rgba(255, 255, 255, 0.16);
-    --c7-control-background: #09090b;
-    --c7-control-border: rgba(255, 255, 255, 0.18);
-    --c7-control-color: #f8fafc;
-    --c7-footer-background: #0f1115;
-    --c7-header-background: #0f1115;
-    --c7-message-assistant-background: #181b20;
-    --c7-message-assistant-color: #f8fafc;
-    --c7-muted-color: #a1a1aa;
-    --c7-panel-background: #08090c;
-    --c7-panel-color: #f8fafc;
-    --c7-panel-shadow: 0 18px 48px rgba(0, 0, 0, 0.34);
-  }
-
-  &[theme='dark'][preset='glass'] {
-    --c7-accent: #5eead4;
-    --c7-accent-contrast: #042f2e;
-    --c7-backdrop: rgba(0, 0, 0, 0.58);
-    --c7-backdrop-filter: blur(12px);
-    --c7-border-color: rgba(255, 255, 255, 0.18);
-    --c7-control-background: rgba(8, 10, 14, 0.9);
-    --c7-control-border: rgba(255, 255, 255, 0.2);
-    --c7-control-color: #f8fafc;
-    --c7-footer-background: rgba(11, 14, 18, 0.78);
-    --c7-header-background: rgba(11, 14, 18, 0.78);
-    --c7-message-assistant-background: rgba(255, 255, 255, 0.1);
-    --c7-message-assistant-color: #f8fafc;
-    --c7-muted-color: #cbd5e1;
-    --c7-panel-background: rgba(10, 13, 17, 0.84);
-    --c7-panel-color: #f8fafc;
-  }
-
-  &[theme='dark'][preset='neo'] {
-    --c7-accent: #facc15;
-    --c7-accent-contrast: #101513;
-    --c7-backdrop: rgba(0, 0, 0, 0.58);
-    --c7-border-color: #facc15;
-    --c7-control-background: #090806;
-    --c7-control-border: #facc15;
-    --c7-control-color: #fef9c3;
-    --c7-footer-background: #151207;
-    --c7-header-background: #151207;
-    --c7-launcher-shadow: 6px 6px 0 #facc15;
-    --c7-message-assistant-background: #2b220d;
-    --c7-message-assistant-color: #fef9c3;
-    --c7-muted-color: #fde68a;
-    --c7-panel-background: #090806;
-    --c7-panel-color: #fef9c3;
-    --c7-panel-shadow: 10px 10px 0 #facc15;
-  }
-
-  &[theme='dark'][preset='brutalist'] {
-    --c7-accent: #f5f5f5;
-    --c7-accent-contrast: #050505;
-    --c7-backdrop: rgba(0, 0, 0, 0.68);
-    --c7-border-color: #f5f5f5;
-    --c7-control-background: #050505;
-    --c7-control-border: #f5f5f5;
-    --c7-control-color: #f5f5f5;
-    --c7-footer-background: #050505;
-    --c7-header-background: #050505;
-    --c7-launcher-shadow: 5px 5px 0 #f5f5f5;
-    --c7-message-assistant-background: #181818;
-    --c7-message-assistant-color: #f5f5f5;
-    --c7-muted-color: #d4d4d4;
-    --c7-panel-background: #050505;
-    --c7-panel-color: #f5f5f5;
-    --c7-panel-shadow: 8px 8px 0 #f5f5f5;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    &[theme='auto'][preset='minimal'] {
+  @include theme(dark) {
+    &[preset='minimal'] {
       --c7-accent: #60a5fa;
       --c7-accent-contrast: #05070b;
       --c7-backdrop: rgba(0, 0, 0, 0.5);
       --c7-border-color: rgba(255, 255, 255, 0.16);
       --c7-control-background: #09090b;
       --c7-control-border: rgba(255, 255, 255, 0.18);
-      --c7-control-color: #f8fafc;
       --c7-footer-background: #0f1115;
       --c7-header-background: #0f1115;
       --c7-message-assistant-background: #181b20;
       --c7-message-assistant-color: #f8fafc;
-      --c7-muted-color: #a1a1aa;
       --c7-panel-background: #08090c;
-      --c7-panel-color: #f8fafc;
       --c7-panel-shadow: 0 18px 48px rgba(0, 0, 0, 0.34);
     }
 
-    &[theme='auto'][preset='glass'] {
+    &[preset='glass'] {
       --c7-accent: #5eead4;
       --c7-accent-contrast: #042f2e;
       --c7-backdrop: rgba(0, 0, 0, 0.58);
-      --c7-backdrop-filter: blur(12px);
       --c7-border-color: rgba(255, 255, 255, 0.18);
       --c7-control-background: rgba(8, 10, 14, 0.9);
-      --c7-control-border: rgba(255, 255, 255, 0.2);
-      --c7-control-color: #f8fafc;
       --c7-footer-background: rgba(11, 14, 18, 0.78);
       --c7-header-background: rgba(11, 14, 18, 0.78);
       --c7-message-assistant-background: rgba(255, 255, 255, 0.1);
       --c7-message-assistant-color: #f8fafc;
       --c7-muted-color: #cbd5e1;
       --c7-panel-background: rgba(10, 13, 17, 0.84);
-      --c7-panel-color: #f8fafc;
     }
 
-    &[theme='auto'][preset='neo'] {
-      --c7-accent: #facc15;
-      --c7-accent-contrast: #101513;
+    &[preset='neo'] {
       --c7-backdrop: rgba(0, 0, 0, 0.58);
       --c7-border-color: #facc15;
       --c7-control-background: #090806;
@@ -344,7 +233,7 @@
       --c7-panel-shadow: 10px 10px 0 #facc15;
     }
 
-    &[theme='auto'][preset='brutalist'] {
+    &[preset='brutalist'] {
       --c7-accent: #f5f5f5;
       --c7-accent-contrast: #050505;
       --c7-backdrop: rgba(0, 0, 0, 0.68);
@@ -358,7 +247,6 @@
       --c7-message-assistant-background: #181818;
       --c7-message-assistant-color: #f5f5f5;
       --c7-muted-color: #d4d4d4;
-      --c7-panel-background: #050505;
       --c7-panel-color: #f5f5f5;
       --c7-panel-shadow: 8px 8px 0 #f5f5f5;
     }
@@ -376,20 +264,25 @@
     font: inherit;
   }
 
+  .c7-panel,
+  .c7-backdrop {
+    opacity: 0;
+    pointer-events: none;
+    position: fixed;
+    visibility: hidden;
+  }
+
   .c7-backdrop {
     background: var(--c7-backdrop);
     backdrop-filter: var(--c7-backdrop-filter);
     inset: 0;
-    opacity: 0;
-    pointer-events: none;
-    position: fixed;
     transition:
       opacity 180ms ease,
       visibility 0s linear 180ms;
-    visibility: hidden;
     z-index: var(--c7-z-index);
   }
 
+  .c7-panel[open],
   &[open][backdrop-active] .c7-backdrop {
     opacity: 1;
     pointer-events: auto;
@@ -398,11 +291,12 @@
   }
 
   .c7-launcher {
+    --c7-offset: 20px;
     align-items: center;
     background: var(--c7-launcher-background);
     border: 0;
     border-radius: var(--c7-launcher-radius);
-    bottom: max(20px, env(safe-area-inset-bottom));
+    bottom: max(var(--c7-offset), env(safe-area-inset-bottom));
     box-shadow: var(--c7-launcher-shadow);
     color: var(--c7-launcher-color);
     cursor: pointer;
@@ -412,7 +306,7 @@
     justify-content: center;
     padding: 0;
     position: fixed;
-    right: max(20px, env(safe-area-inset-right));
+    right: max(var(--c7-offset), env(safe-area-inset-right));
     transition:
       box-shadow 160ms ease,
       opacity 160ms ease,
@@ -476,21 +370,14 @@
     width: 18px;
   }
 
-  &[position='bottom-left'] .c7-launcher {
-    left: max(20px, env(safe-area-inset-left));
+  &[position$='-left'] .c7-launcher {
+    left: max(var(--c7-offset), env(safe-area-inset-left));
     right: auto;
   }
 
-  &[position='top-right'] .c7-launcher {
+  &[position^='top-'] .c7-launcher {
     bottom: auto;
-    top: max(20px, env(safe-area-inset-top));
-  }
-
-  &[position='top-left'] .c7-launcher {
-    bottom: auto;
-    left: max(20px, env(safe-area-inset-left));
-    right: auto;
-    top: max(20px, env(safe-area-inset-top));
+    top: max(var(--c7-offset), env(safe-area-inset-top));
   }
 
   &[custom-trigger-active] .c7-launcher {
@@ -510,11 +397,11 @@
     height: var(--c7-panel-height);
     left: auto;
     margin: 0;
-    opacity: 0;
+    max-height: calc(100vh - var(--c7-launcher-size) - 54px);
+    max-height: calc(100dvh - var(--c7-launcher-size) - 54px);
+    max-width: calc(100vw - 40px);
     overflow: hidden;
     padding: 0;
-    pointer-events: none;
-    position: fixed;
     right: 20px;
     transform: translateY(12px) scale(0.98);
     transform-origin: bottom right;
@@ -522,36 +409,27 @@
       opacity 180ms ease,
       transform 180ms ease,
       visibility 0s linear 180ms;
-    visibility: hidden;
     width: var(--c7-panel-width);
     z-index: calc(var(--c7-z-index) + 2);
   }
 
   .c7-panel[open] {
-    opacity: 1;
-    pointer-events: auto;
     transform: translateY(0) scale(1);
-    transition-delay: 0s;
-    visibility: visible;
   }
 
-  &[position='bottom-left'] .c7-panel {
+  &[position$='-left'] .c7-panel {
     left: 20px;
     right: auto;
     transform-origin: bottom left;
   }
 
-  &[position='top-right'] .c7-panel {
+  &[position^='top-'] .c7-panel {
     bottom: auto;
     top: calc(20px + var(--c7-launcher-size) + 14px);
     transform-origin: top right;
   }
 
   &[position='top-left'] .c7-panel {
-    bottom: auto;
-    left: 20px;
-    right: auto;
-    top: calc(20px + var(--c7-launcher-size) + 14px);
     transform-origin: top left;
   }
 
@@ -662,19 +540,13 @@
     margin-bottom: 0;
   }
 
-  .c7-message h3,
-  .c7-message h4,
-  .c7-message h5,
-  .c7-message h6 {
+  .c7-message :is(h3, h4, h5, h6) {
     font-size: 1em;
     line-height: 1.35;
     margin: 10px 0 6px;
   }
 
-  .c7-message h3:first-child,
-  .c7-message h4:first-child,
-  .c7-message h5:first-child,
-  .c7-message h6:first-child {
+  .c7-message :is(h3, h4, h5, h6):first-child {
     margin-top: 0;
   }
 
@@ -879,6 +751,7 @@
     background: var(--c7-message-user-background);
     color: var(--c7-message-user-color);
     border-bottom-right-radius: 4px;
+    white-space: pre-wrap;
   }
 
   .c7-message--error {
@@ -1002,6 +875,7 @@
     border-radius: 10px;
     color: var(--c7-control-color);
     flex: 1;
+    // iOS zooms the viewport when focusing form controls below 16px.
     font-size: 16px;
     min-width: 0;
     min-height: 42px;
@@ -1147,69 +1021,38 @@
   }
 
   @media (max-width: 640px) {
-    .c7-panel {
-      border-bottom: 0;
-      border-left: 0;
+    &[position^='top-'] .c7-panel,
+    &[position^='bottom-'] .c7-panel {
+      border-width: 1px 0 0;
       border-radius: var(--c7-panel-radius) var(--c7-panel-radius) 0 0;
-      border-right: 0;
-      bottom: 0;
+      inset: auto 0 0;
       height: min(82vh, 720px);
       height: min(82dvh, 720px);
-      left: 0;
-      max-height: calc(100vh - 12px);
-      max-height: calc(100dvh - 12px);
-      right: 0;
-      top: auto;
+      max-height: none;
+      max-width: none;
       transform: translateY(100%);
       transform-origin: bottom center;
       width: 100vw;
-    }
 
-    .c7-panel[open] {
-      transform: translateY(0);
-    }
-
-    &[position='center'] .c7-panel,
-    &[position='anchor'] .c7-panel {
-      border: 1px solid var(--c7-border-color);
-      border-radius: var(--c7-panel-radius);
-      bottom: auto;
-      height: min(var(--c7-panel-height), calc(100vh - 28px));
-      height: min(var(--c7-panel-height), calc(100dvh - 28px));
-      max-height: calc(100vh - 28px);
-      max-height: calc(100dvh - 28px);
-      max-width: calc(100vw - 24px);
-      right: auto;
-      width: min(var(--c7-panel-width), calc(100vw - 24px));
+      &[open] {
+        transform: translateY(0);
+      }
     }
 
     &[position='center'] .c7-panel {
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -46%) scale(0.96);
-      transform-origin: center;
-    }
-
-    &[position='center'] .c7-panel[open] {
-      transform: translate(-50%, -50%) scale(1);
+      max-height: calc(100vh - 28px);
+      max-height: calc(100dvh - 28px);
+      max-width: calc(100vw - 24px);
     }
 
     &[position='anchor'] .c7-panel {
       left: var(--c7-anchor-left, 12px);
       max-height: var(--c7-anchor-max-height, calc(100dvh - 28px));
-      max-width: var(--c7-anchor-max-width, calc(100vw - 24px));
       top: var(--c7-anchor-top, 12px);
-      transform: translateY(var(--c7-anchor-translate-y, 8px)) scale(0.98);
-      transform-origin: var(--c7-anchor-origin, top right);
-    }
-
-    &[position='anchor'] .c7-panel[open] {
-      transform: translateY(0) scale(1);
     }
 
     .c7-launcher {
-      bottom: max(16px, env(safe-area-inset-bottom));
-      right: max(16px, env(safe-area-inset-right));
+      --c7-offset: 16px;
     }
 
     .c7-composer {
@@ -1219,26 +1062,12 @@
     }
 
     .c7-input {
-      // iOS zooms the viewport when focusing form controls below 16px.
-      font-size: 16px;
       padding-inline: 10px;
     }
 
     .c7-footer {
       min-height: calc(30px + env(safe-area-inset-bottom));
       padding-bottom: max(4px, env(safe-area-inset-bottom));
-    }
-
-    &[position='bottom-left'] .c7-launcher,
-    &[position='top-left'] .c7-launcher {
-      left: max(16px, env(safe-area-inset-left));
-      right: auto;
-    }
-
-    &[position='top-right'] .c7-launcher,
-    &[position='top-left'] .c7-launcher {
-      bottom: auto;
-      top: max(16px, env(safe-area-inset-top));
     }
   }
 }

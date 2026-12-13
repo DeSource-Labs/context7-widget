@@ -164,10 +164,10 @@ describe('Context7WidgetElement resilience', () => {
     const intro = widget.shadowRoot?.querySelector<HTMLElement>('.c7-message--assistant');
     if (!intro) throw new Error('Expected the initial assistant message.');
     const internal = widget as unknown as {
-      addAnswerActions: (message: HTMLElement, answer: string) => void;
+      _addAnswerActions: (message: HTMLElement, answer: string) => void;
     };
     const originalAction = intro.querySelector('[data-c7-copy-answer]');
-    internal.addAnswerActions(intro, 'Duplicate action');
+    internal._addAnswerActions(intro, 'Duplicate action');
     expect(intro.querySelectorAll('[data-c7-copy-answer]')).toHaveLength(1);
     expect(intro.querySelector('[data-c7-copy-answer]')).toBe(originalAction);
   });
