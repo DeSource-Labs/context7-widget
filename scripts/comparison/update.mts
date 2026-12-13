@@ -32,6 +32,7 @@ const checks: Record<string, string> = {
   stop: 'Stop and keep the partial reply'
 };
 const keys = Object.keys(checks);
+const expectedChecks = new Set(keys);
 const find = (client: string, host = 'html') => results.find((r) => r.host === host && r.client === client)!;
 const official = find('official');
 const script = find('script');
@@ -40,7 +41,7 @@ const label = (r: Row) => labels[r.client] ?? labels[r.client.replace(/-deferred
 const categories = ['Performance', 'Accessibility', 'Best practices', 'SEO'];
 const clients = results.filter((r) => r.client !== 'baseline');
 for (const row of clients) {
-  assert.deepEqual(Object.keys(row.checks).sort(), [...keys].sort());
+  assert.deepEqual(new Set(Object.keys(row.checks)), expectedChecks);
   assert.ok(row.open);
 }
 
@@ -49,16 +50,17 @@ const enhanced = clients.filter((r) => r.client !== 'official');
 const eager = enhanced.filter((r) => !r.client.endsWith('deferred'));
 const change = (r: Row) => {
   const percent = Math.round((1 - r.answer / find('official', r.host).answer) * 1000) / 10;
-  return percent === 0 ? 'the same' : Math.abs(percent) + '% ' + (percent > 0 ? 'less' : 'more');
+  if (percent === 0) return 'the same';
+  return Math.abs(percent) + '% ' + (percent > 0 ? 'less' : 'more');
 };
 const duration = (r: Row) => r.answer.toFixed(2) + ' ms';
 const openIssues = (row: Row) => Object.values(row.open!.issues);
 function table(headers: string[], rows: (number | string)[][]) {
-  return [headers, headers.map(() => '---'), ...rows]
-    .map(
-      (row) => '| ' + row.map((value) => String(value).replaceAll('|', '\\|').replaceAll('\n', ' ')).join(' | ') + ' |'
-    )
-    .join('\n');
+  const cell = (value: number | string) =>
+    String(value)
+      .replaceAll('|', String.raw`\|`)
+      .replaceAll('\n', ' ');
+  return [headers, headers.map(() => '---'), ...rows].map((row) => '| ' + row.map(cell).join(' | ') + ' |').join('\n');
 }
 
 async function replace(file: string, content: string) {

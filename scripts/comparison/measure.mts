@@ -60,20 +60,21 @@ export async function sample(page: Page, url: string, client: string) {
     const done = await page.evaluateHandle((chunks) => {
       const data = chunks.map((chunk) => new TextEncoder().encode(chunk));
       const state = { complete: false };
-      globalThis.fetch = async (input) => {
-        if (!String(input).endsWith('/api/v2/widget/chat')) throw new Error(`Unexpected request ${input}`);
-        return new Response(
-          new ReadableStream({
-            async start(controller) {
-              for (const bytes of data) {
-                controller.enqueue(bytes);
-                await new Promise((resolve) => setTimeout(resolve, 25));
-              }
-              controller.close();
-              state.complete = true;
+      globalThis.fetch = (input) => {
+        const url = input instanceof Request ? input.url : input.toString();
+        if (!url.endsWith('/api/v2/widget/chat')) return Promise.reject(new Error(`Unexpected request ${url}`));
+        const body = new ReadableStream({
+          async start(controller) {
+            // Space reads 25 ms apart so each client processes the same paced stream.
+            for (const bytes of data) {
+              controller.enqueue(bytes);
+              await new Promise((resolve) => setTimeout(resolve, 25));
             }
-          })
-        );
+            controller.close();
+            state.complete = true;
+          }
+        });
+        return Promise.resolve(new Response(body));
       };
       return state;
     }, batches);
@@ -107,49 +108,64 @@ function score(report: Result, category: string) {
   return Math.round(value * 100);
 }
 
+type Audit = Result['audits'][string];
+type Issues = Record<string, string>;
+
+function failureMessage({ id, details, title, displayValue, numericValue }: Audit) {
+  if (id === 'network-dependency-tree-insight') return 'Network dependency chain';
+  if (id === 'render-blocking-insight' && details?.type === 'table') {
+    const css = details.items.every(({ url }) => typeof url === 'string' && url.endsWith('.css'));
+    return (css ? 'Blocking CSS' : 'Render blocking') + ' · ' + displayValue;
+  }
+  if (id === 'unused-javascript' && details?.type === 'opportunity') {
+    return 'Unused JS · ' + ((details.overallSavingsBytes ?? 0) / 1024).toFixed(1) + ' KiB';
+  }
+  if (id === 'cache-insight') return 'Short cache lifetime · ' + ((numericValue ?? 0) / 1024).toFixed(1) + ' KiB';
+  if (id === 'color-contrast' && details?.type === 'table') {
+    const labels = details.items.flatMap(({ node }) =>
+      typeof node === 'object' && node && 'nodeLabel' in node && node.nodeLabel ? ['“' + node.nodeLabel + '”'] : []
+    );
+    if (labels.length) return 'Insufficient contrast on ' + labels.join(' and ') + '.';
+  }
+  return title + (displayValue ? ' (' + displayValue + ')' : '');
+}
+
+function recordFailure(issues: Issues, audit: Audit) {
+  const { id, details } = audit;
+  if (id !== 'bf-cache' || details?.type !== 'table') {
+    issues[id] = failureMessage(audit);
+    return;
+  }
+  for (const { reason } of details.items) {
+    if (typeof reason !== 'string') continue;
+    issues[id + ':' + reason] =
+      reason === 'CacheLimitPrunedOnCriticalMemoryPressure'
+        ? 'History cache eviction under memory pressure'
+        : 'Back/forward cache · ' + reason;
+  }
+}
+
+function recordNotices(issues: Issues, { id, displayValue, details }: Audit) {
+  if (details?.type !== 'table') return;
+  if (id === 'long-tasks' && displayValue) issues[id] = displayValue;
+  for (const { severity, description } of details.items) {
+    if (severity && typeof description === 'string' && description) issues[id + ':' + description] = description;
+  }
+}
+
 // Match by audit ID. Titles, bundle hashes and estimated savings can change between builds.
 function findings({ audits, categories, runWarnings }: Result) {
-  const issues: Record<string, string> = {};
+  const issues: Issues = {};
   for (const warning of runWarnings) issues['run:' + warning] = warning;
   for (const audit of Object.values(audits)) {
-    const { id, title, displayValue, details, warnings, score, scoreDisplayMode } = audit;
+    const { id, title, warnings, score, scoreDisplayMode } = audit;
     for (const warning of warnings ?? []) issues[id + ':' + warning] = id + ' · ' + warning;
     if (scoreDisplayMode === 'error') {
       issues['error:' + id] = title + ' (audit error)';
-      continue;
-    }
-    if (score !== null && score < 1) {
-      issues[id] = title + (displayValue ? ' (' + displayValue + ')' : '');
-      if (id === 'network-dependency-tree-insight') issues[id] = 'Network dependency chain';
-      if (id === 'render-blocking-insight' && details?.type === 'table') {
-        const css = details.items.every((item) => String(item.url).endsWith('.css'));
-        issues[id] = (css ? 'Blocking CSS' : 'Render blocking') + ' · ' + displayValue;
-      }
-      if (id === 'unused-javascript' && details?.type === 'opportunity') {
-        issues[id] = 'Unused JS · ' + ((details.overallSavingsBytes ?? 0) / 1024).toFixed(1) + ' KiB';
-      }
-      if (id === 'cache-insight')
-        issues[id] = 'Short cache lifetime · ' + ((audit.numericValue ?? 0) / 1024).toFixed(1) + ' KiB';
-      if (id === 'color-contrast' && details?.type === 'table') {
-        const labels = details.items.flatMap(({ node }) =>
-          typeof node === 'object' && node && 'nodeLabel' in node && node.nodeLabel ? ['“' + node.nodeLabel + '”'] : []
-        );
-        if (labels.length) issues[id] = 'Insufficient contrast on ' + labels.join(' and ') + '.';
-      }
-      if (id === 'bf-cache' && details?.type === 'table') {
-        delete issues[id];
-        for (const { reason } of details.items) {
-          issues[id + ':' + reason] =
-            reason === 'CacheLimitPrunedOnCriticalMemoryPressure'
-              ? 'History cache eviction under memory pressure'
-              : 'Back/forward cache · ' + reason;
-        }
-      }
-    } else if (details?.type === 'table') {
-      if (id === 'long-tasks' && displayValue) issues[id] = displayValue;
-      for (const item of details.items) {
-        if (item.severity && item.description) issues[id + ':' + item.description] = String(item.description);
-      }
+    } else if (score !== null && score < 1) {
+      recordFailure(issues, audit);
+    } else {
+      recordNotices(issues, audit);
     }
   }
   const applicable = categories.accessibility.auditRefs.filter(({ id }) => audits[id].score !== null).length;
@@ -162,9 +178,11 @@ async function auditChat(page: AuditPage, url: string, file: string, client: str
   await page.goto(url);
   await page.waitForNetworkIdle({ idleTime: 200 });
   await page.evaluate((answer) => {
-    globalThis.fetch = async (input) => {
-      if (!String(input).endsWith('/api/v2/widget/chat')) throw new Error(`Unexpected request ${input}`);
-      return new Response(`data: ${JSON.stringify({ type: 'text-delta', delta: answer })}\n\n`);
+    globalThis.fetch = (input) => {
+      const url = input instanceof Request ? input.url : input.toString();
+      if (!url.endsWith('/api/v2/widget/chat')) return Promise.reject(new Error(`Unexpected request ${url}`));
+      const body = `data: ${JSON.stringify({ type: 'text-delta', delta: answer })}\n\n`;
+      return Promise.resolve(new Response(body));
     };
   }, example);
   await page.keyboard.press('Tab');

@@ -5,11 +5,10 @@ import { library } from './fixtures.mts';
 import { official, hosted } from './sites.mts';
 
 // Capture the running scripts with the same welcome text, panel size, question and SSE reply.
-export async function preview(browser: Browser) {
+async function capturePanel(browser: Browser, script: Buffer) {
   const page = await browser.newPage({ viewport: { width: 900, height: 720 }, deviceScaleFactor: 2 });
-  const panels = [];
   page.setDefaultTimeout(5000);
-  for (const script of [official, hosted]) {
+  try {
     const enhanced = script === hosted;
     const attrs = enhanced ? 'data-preset="glass" data-theme="dark" data-title="Acme SDK"' : '';
     await page.route('**/*', (route) => {
@@ -50,19 +49,24 @@ export async function preview(browser: Browser) {
       ? '<strong>Enhanced</strong>DeSource Context7 Widget'
       : '<strong>Official</strong>Context7 script';
     const appearance = enhanced ? 'the <b>Glass</b> preset and <b>dark</b> theme' : 'the default styling';
-    panels.push(
-      `<div>${heading}<p>Shown with ${appearance}</p><img src="data:image/png;base64,${panel.toString('base64')}"></div>`
-    );
-    await page.unrouteAll();
+    return `<div>${heading}<p>Shown with ${appearance}</p><img src="data:image/png;base64,${panel.toString('base64')}"></div>`;
+  } finally {
+    await page.close();
   }
-  await page.setViewportSize({ width: 880, height: 646 });
-  await page.setContent(`<style>
+}
+
+export async function preview(browser: Browser) {
+  const panels = await Promise.all([official, hosted].map((script) => capturePanel(browser, script)));
+  const page = await browser.newPage({ viewport: { width: 880, height: 646 }, deviceScaleFactor: 2 });
+  try {
+    await page.setContent(`<style>
     body{display:flex;margin:0;background:#101513;color:#b8c4bc;font:15px system-ui}
     div{width:440px;padding-top:22px}strong{font-size:21px;line-height:28px;color:#f7f2e8;margin:0 12px 0 20px}
     p{margin:4px 20px 0;line-height:20px}b{font-weight:600;color:#f7f2e8}
     div+div strong{color:#7cffb2}img{display:block;width:100%}
   </style>${panels.join('')}`);
-  const screenshot = await page.screenshot();
-  await page.close();
-  return screenshot;
+    return await page.screenshot();
+  } finally {
+    await page.close();
+  }
 }

@@ -21,12 +21,19 @@ export type Row = Awaited<ReturnType<typeof audit>> & {
   answer: number;
   samples: Awaited<ReturnType<typeof sample>>[];
 };
+
+function median(values: number[]) {
+  values.sort((a, b) => a - b);
+  return Number(values[Math.floor(values.length / 2)].toFixed(2));
+}
+
 const results: Row[] = [];
 const chrome = await launch({ executablePath: chromium.executablePath(), defaultViewport: null });
 try {
   await mkdir(output, { recursive: true });
   const browser = await chromium.connectOverCDP(chrome.wsEndpoint());
   await writeFile(`${output}/comparison.png`, await preview(browser));
+  // Keep builds and browser work for other hosts off the CPU during each measurement.
   for (const host of ['html', 'angular', 'react', 'svelte', 'vue', 'nuxt'] as const) {
     console.log(`Building ${host}`);
     const clients = Object.entries(await sites(host)).map(([client, files]) => ({
@@ -55,6 +62,7 @@ try {
         assert.ok(address && typeof address !== 'string');
         return `http://127.0.0.1:${address.port}`;
       }
+      // Alternate client order and measure one page at a time in the shared browser.
       for (let round = 0; round < rounds; round++) {
         for (const entry of round % 2 ? [...clients].reverse() : clients) {
           entry.samples.push(await visit(entry, (page, url) => sample(page, url, entry.client)));
@@ -84,8 +92,6 @@ try {
             ? {}
             : await visit(entry, (page, url) => checkBehavior(page, url, client === 'official'));
         const report = await audit(chrome, origin(entry) + '/', `${output}/${host}-${client}`, client);
-        const median = (values: number[]) =>
-          Number(values.sort((a, b) => a - b)[Math.floor(values.length / 2)].toFixed(2));
         const startup = median(samples.map((s) => s.startup));
         const answer = median(samples.map((s) => s.answer));
         const row = { host, client, gzip, onOpen, startup, answer, checks, ...report };

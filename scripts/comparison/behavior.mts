@@ -41,7 +41,7 @@ export async function checkBehavior(page: Page, url: string, native: boolean): P
   await input.press('Enter');
   const snippet = page.locator('pre code').filter({ hasText: 'sdk.list' });
   await snippet.waitFor();
-  // Give framework renders and sticky scroll a chance to run before any further click.
+  // Wait for four successive frames so rendering and sticky scrolling finish before the next click.
   const follows = await page.locator('.c7-messages').evaluate(async (el) => {
     for (let i = 0; i < 4; i++) await new Promise(globalThis.requestAnimationFrame);
     const overflow = el.scrollHeight - el.clientHeight;
@@ -53,7 +53,13 @@ export async function checkBehavior(page: Page, url: string, native: boolean): P
   // Verify the exact clipboard payload without touching the user's clipboard.
   const clipboard = await page.evaluateHandle(() => {
     const writes: string[] = [];
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text: string) => writes.push(text) } });
+    const clipboard = {
+      writeText(text: string) {
+        writes.push(text);
+        return Promise.resolve();
+      }
+    };
+    Object.defineProperty(navigator, 'clipboard', { value: clipboard });
     return writes;
   });
   async function copies(name: string, expected: string) {
@@ -87,13 +93,15 @@ export async function checkBehavior(page: Page, url: string, native: boolean): P
     const state = { aborted: false };
     const fetch = globalThis.fetch;
     globalThis.fetch = (input, init) => {
-      if (!String(input).endsWith('/api/v2/widget/chat')) return fetch(input, init);
+      const url = input instanceof Request ? input.url : input.toString();
+      if (!url.endsWith('/api/v2/widget/chat')) return fetch(input, init);
+      const signal = init?.signal ?? (input instanceof Request ? input.signal : undefined);
       const body = new ReadableStream({
         start(controller) {
           controller.enqueue(new TextEncoder().encode('data: {"type":"text-delta","delta":"Partial reply"}\n\n'));
-          init?.signal?.addEventListener('abort', () => {
+          signal?.addEventListener('abort', () => {
             state.aborted = true;
-            controller.error(init.signal?.reason);
+            controller.error(signal.reason);
           });
         }
       });

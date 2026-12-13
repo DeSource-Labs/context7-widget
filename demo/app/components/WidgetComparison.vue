@@ -70,8 +70,11 @@
               </tr>
             </tbody>
           </table>
-          <p class="comparison__result" role="status">
-            The enhanced widget used <strong>{{ current.change }} CPU time</strong> to display the same streamed reply.
+          <p class="comparison__result">
+            <output>
+              The enhanced widget used <strong>{{ current.change }} CPU time</strong> to display the same streamed
+              reply.
+            </output>
           </p>
           <p v-if="deferred">
             The official script loads at startup in this test. The enhanced widget loads when the reader presses

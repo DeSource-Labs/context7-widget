@@ -24,14 +24,38 @@ async function files(framework: Framework, mode: Mode): Promise<Files> {
   const directory = await mkdtemp(join(tmpdir(), 'context7-comparison-'));
   try {
     await buildFixture(framework, mode, directory);
-    const result: Files = {};
-    for (const file of await readdir(directory, { recursive: true })) {
-      if (types[extname(file)]) result[file.split(sep).join('/')] = await readFile(join(directory, file));
-    }
-    return result;
+    const paths = (await readdir(directory, { recursive: true })).filter((file) => types[extname(file)]);
+    const entries = await Promise.all(
+      paths.map(async (file) => [file.split(sep).join('/'), await readFile(join(directory, file))] as const)
+    );
+    return Object.fromEntries(entries);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+}
+
+async function buildTypeScript(contents: string, button?: string): Promise<Files> {
+  const result = await build({
+    stdin: { contents, sourcefile: 'main.ts', loader: 'ts', resolveDir: resolve('packages/core') },
+    entryNames: 'main',
+    outdir: 'dist',
+    splitting: true,
+    format: 'esm',
+    bundle: true,
+    minify: true,
+    target: 'es2020',
+    write: false
+  });
+  const entry = result.outputFiles.find((file) => basename(file.path) === 'main.js')!;
+  // Inline only the first-click handler, just as in the script-tag recipe.
+  const install =
+    button === undefined
+      ? '<script type="module" src="/main.js"></script>'
+      : `${button}<script type="module">${entry.text}</script>`;
+  return {
+    'index.html': html(host + install),
+    ...Object.fromEntries(result.outputFiles.map((file) => [basename(file.path), file.contents]))
+  };
 }
 
 export async function sites(framework: Framework | 'html') {
@@ -55,31 +79,13 @@ export async function sites(framework: Framework | 'html') {
     const snippet = recipe('script').replace('https://context7.desourcelabs.com/widget.js', '/widget.js');
     clients.script = embed(hosted);
     clients.deferred = { 'index.html': html(host + snippet), 'widget.js': hosted };
-    for (const deferred of [false, true]) {
-      const contents = deferred
-        ? recipe('TypeScript package')
-        : `import { mountContext7Widget } from '@desource/context7-widget'; mountContext7Widget({library:'${library}'});`;
-      const result = await build({
-        stdin: { contents, sourcefile: 'main.ts', loader: 'ts', resolveDir: resolve('packages/core') },
-        entryNames: 'main',
-        outdir: 'dist',
-        splitting: true,
-        format: 'esm',
-        bundle: true,
-        minify: true,
-        target: 'es2020',
-        write: false
-      });
-      const entry = result.outputFiles.find((file) => basename(file.path) === 'main.js')!;
-      // Inline only the first-click handler, just as in the script-tag recipe.
-      const install = deferred
-        ? `${snippet.split('<script>')[0]}<script type="module">${entry.text}</script>`
-        : '<script type="module" src="/main.js"></script>';
-      clients[deferred ? 'typescript-deferred' : 'typescript'] = {
-        'index.html': html(host + install),
-        ...Object.fromEntries(result.outputFiles.map((file) => [basename(file.path), file.contents]))
-      };
-    }
+    const eager = `import { mountContext7Widget } from '@desource/context7-widget'; mountContext7Widget({library:'${library}'});`;
+    const [typescript, deferred] = await Promise.all([
+      buildTypeScript(eager),
+      buildTypeScript(recipe('TypeScript package'), snippet.split('<script>')[0])
+    ]);
+    clients.typescript = typescript;
+    clients['typescript-deferred'] = deferred;
   } else {
     clients[framework] = await files(framework, 'eager');
     clients[framework + '-deferred'] = await files(framework, 'deferred');
