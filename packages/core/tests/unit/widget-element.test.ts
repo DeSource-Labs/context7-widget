@@ -77,6 +77,27 @@ describe('Context7WidgetElement', () => {
     expect(widget.hasAttribute('open')).toBe(false);
   });
 
+  it('measures the conversation only after the question and typing indicator are both present', async () => {
+    defineContext7Widget();
+    const widget = document.createElement('context7-widget');
+    widget.setAttribute('library', '/vercel/next.js');
+    const messages = widget.shadowRoot?.querySelector<HTMLElement>('[data-c7-messages]');
+    if (!messages) throw new Error('Expected the widget message viewport.');
+    const measure = vi.fn(() => 500);
+    Object.defineProperty(messages, 'scrollHeight', { get: measure });
+    document.body.append(widget);
+    expect(measure).not.toHaveBeenCalled();
+
+    vi.stubGlobal('fetch', async () => new Response(createSseStream(['data: {"type":"text-delta","delta":"Done"}\n'])));
+    const pending = widget.send('How do layouts work?');
+    expect(measure).toHaveBeenCalledTimes(1);
+    expect(messages.querySelector('.c7-typing')).not.toBeNull();
+    await pending;
+    expect(messages.scrollTop).toBe(500);
+    widget.reset();
+    expect(messages.scrollTop).toBe(0);
+  });
+
   it('keeps streaming pinned only while the reader remains near the latest message', async () => {
     defineContext7Widget();
     const encoder = new TextEncoder();

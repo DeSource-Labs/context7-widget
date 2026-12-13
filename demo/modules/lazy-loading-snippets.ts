@@ -5,7 +5,7 @@ import { addTemplate, defineNuxtModule, updateTemplates } from 'nuxt/kit';
 
 const defaultHeading = '## Load on first interaction';
 
-const sources = {
+export const loadingSources = {
   vue: { heading: '## Deferred Loading', filenames: ['DocsHelp.vue'] },
   nuxt: {
     heading: '### Defer loading until an external trigger is activated',
@@ -86,7 +86,7 @@ export function extractLoadingSnippets(markdown: string, heading: string, filena
 
 export default defineNuxtModule({
   setup(_options, nuxt) {
-    const readmes = Object.entries(sources).map(([framework, source]) => ({
+    const readmes = Object.entries(loadingSources).map(([framework, source]) => ({
       framework,
       ...source,
       path: fileURLToPath(new URL(`../../packages/${framework}/README.md`, import.meta.url))

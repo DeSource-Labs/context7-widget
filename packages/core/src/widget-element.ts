@@ -1,5 +1,5 @@
 import { optionAttributes } from './attributes.js';
-import { resolveContext7WidgetConfig } from './config.js';
+import { context7WidgetDefaults, resolveContext7WidgetConfig } from './config.js';
 import { context7CopyIconsHtml, createContext7CopyActionController, syncContext7CopyButton } from './copy-action.js';
 import {
   cancelRenderFrame,
@@ -78,7 +78,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
   ];
 
   private _activeAnchorElement: Element | null = null;
-  private _config: Context7WidgetConfig = readConfig(this);
+  private _config: Context7WidgetConfig = context7WidgetDefaults;
   private _conversationInitialized = false;
   private readonly _copyActions = createContext7CopyActionController<HTMLButtonElement>({
     onChange: (button, copied) => this._syncCopyButton(button, copied)
@@ -168,7 +168,6 @@ export class Context7WidgetElement extends BaseHTMLElement {
     this._root = this.attachShadow({ mode: 'open' });
     this._renderShell();
     this._elements = collectWidgetElements(this._root);
-    this._updateStaticText();
     this._bindEvents();
     this._engine.subscribe(
       (state) => {
@@ -321,6 +320,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
     );
     const introElement = this._appendMessage('assistant', this._renderMarkdown(intro));
     this._addAnswerActions(introElement, intro);
+    if (this._conversationInitialized) this._elements.messages.scrollTop = 0;
     this._conversationInitialized = true;
   }
 
@@ -439,7 +439,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
 
   private _refreshConfig(): void {
     this._config = readConfig(this, this._reflectedConfigAttributes, this._labelsInput);
-    this._updateStaticText();
+    if (this.isConnected) this._updateStaticText();
   }
 
   private _applyConfig(): void {
@@ -504,14 +504,15 @@ export class Context7WidgetElement extends BaseHTMLElement {
   }
 
   private _renderAnswer(event: Context7ConversationEvent<'c7:answer'>, render: WidgetAnswerRender): void {
-    const detail = event.detail;
-    render.typing.remove();
-    render.answer = detail.answer;
-    render.answerElement ??= this._appendMessage('assistant', '');
+    if (!render.answerElement) {
+      render.typing.remove();
+      render.answerElement = this._appendMessage('assistant', '');
+    }
+    const message = render.answerElement;
+    render.answer = event.detail.answer;
     render.renderFrame ??= requestRenderFrame(() => {
       render.renderFrame = null;
-      if (!render.answerElement) return;
-      render.answerElement.textContent = render.answer;
+      message.textContent = render.answer;
       this._scrollToBottom();
     });
   }
@@ -544,7 +545,6 @@ export class Context7WidgetElement extends BaseHTMLElement {
     message.setAttribute('part', `message ${role}-message`);
     message.innerHTML = html;
     this._elements.messages.append(message);
-    this._scrollToBottom();
     return message;
   }
 
@@ -925,7 +925,7 @@ function resolveWidget(widgetId?: string): Context7WidgetElement | undefined {
 
 function readConfig(
   element: HTMLElement,
-  reflectedAttributes: ReadonlySet<string> = new Set(),
+  reflectedAttributes: ReadonlySet<string>,
   labels?: Partial<Context7WidgetLabels>
 ): Context7WidgetConfig {
   const options: Partial<Record<keyof Context7WidgetConfig, unknown>> = { labels };

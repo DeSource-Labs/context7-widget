@@ -30,6 +30,10 @@
               <option v-for="item in options" :key="item.client" :value="item.client">{{ item.label }}</option>
             </select>
           </label>
+          <label class="comparison__toggle">
+            <input v-model="deferred" type="checkbox" />
+            Load DeSource on first click
+          </label>
           <table aria-live="polite">
             <thead>
               <tr>
@@ -56,6 +60,10 @@
                 <td v-for="row in pair" :key="row.client">{{ row.added }} KiB</td>
               </tr>
               <tr>
+                <th scope="row">Downloaded on first open</th>
+                <td v-for="row in pair" :key="row.client">{{ row.onOpen }} KiB</td>
+              </tr>
+              <tr>
                 <th scope="row">Page startup CPU</th>
                 <td v-for="row in pair" :key="row.client">{{ row.startup }} ms</td>
               </tr>
@@ -73,6 +81,29 @@
               </tr>
             </tbody>
           </table>
+          <p aria-live="polite">
+            <strong>New startup findings for {{ current.label }}</strong> ·
+            {{ current.introduced.join('. ') || 'None' }}
+          </p>
+          <p v-if="current.host === 'angular'">
+            Lighthouse estimates unused JavaScript for the whole file.
+            {{
+              deferred
+                ? 'The flagged chunk contains Angular and RxJS. Chat loads separately.'
+                : 'The flagged file combines Angular and the widget.'
+            }}
+          </p>
+          <p v-if="current.host === 'html' && !deferred">
+            Both scripts get a cache warning because the test server caches assets for one hour.
+          </p>
+          <p v-if="deferred">
+            The official script still loads at startup. DeSource waits for the click to download chat, so the first open
+            depends on the connection. <a :href="guide">See the installation example</a>.
+          </p>
+          <p v-else>
+            Toggle first-click loading to compare the initial download and the first open.
+            <a :href="guide">See the installation example</a>.
+          </p>
           <details>
             <summary>Mobile Lighthouse scores and findings</summary>
             <table>
@@ -94,23 +125,33 @@
               </tbody>
             </table>
             <p>
-              Base is the same page without chat. Lighthouse skips controls inside the official widget’s closed shadow
-              root at startup. For the open chat test, we expose those controls to the scanner and show the same answer
-              in both widgets.
+              Base is the same page without chat. We compare audit IDs with that page, even when byte estimates change.
+            </p>
+            <p><strong>Already on this host</strong> · {{ baseline.inherited.join('. ') || 'None' }}</p>
+            <div v-for="row in pair" :key="row.client">
+              <p>
+                <strong>{{ row.label }} at startup</strong>
+              </p>
+              <ul>
+                <li>New findings · {{ row.introduced.join('. ') || 'None' }}</li>
+                <li v-if="row.inherited.length">Existing findings · {{ row.inherited.join('. ') }}</li>
+              </ul>
+            </div>
+            <p>
+              Lighthouse skips controls inside the official widget’s closed shadow root at startup. For the open chat
+              test, we expose those controls to the scanner and show the same answer in both widgets.
             </p>
             <p v-for="row in pair" :key="row.client">
               <strong>{{ row.label }} with chat open</strong> ·
               {{ row.open?.issues.join(' ') || 'No automated checks failed.' }}
             </p>
-            <div v-for="row in [baseline, ...pair]" :key="row.client">
-              <p>
-                <strong>{{ row.label }} at startup</strong>
-              </p>
-              <ul v-if="row.findings.length">
-                <li v-for="issue in row.findings" :key="issue">{{ issue }}</li>
-              </ul>
-              <p v-else>No additional findings.</p>
-            </div>
+            <p><strong>Timing observations</strong></p>
+            <p>Long tasks, potential input delay and memory pressure can vary between runs.</p>
+            <ul>
+              <li v-for="row in [baseline, ...pair]" :key="row.client">
+                {{ row.label }} · {{ row.observations.join('. ') || 'None' }}
+              </li>
+            </ul>
             <template v-if="data.common.length">
               <p><strong>Shared by all test pages, including those without chat</strong></p>
               <ul>
@@ -118,21 +159,6 @@
               </ul>
             </template>
           </details>
-          <p v-if="selected === 'deferred'">
-            The initial size covers the button and loader. The
-            <a
-              href="https://github.com/DeSource-Labs/context7-widget/blob/main/docs/INTEGRATION.md#load-the-script-on-the-first-click"
-              >first click</a
-            >
-            downloads the script.
-          </p>
-          <p v-else-if="current.host === 'html'">
-            The official script ships fewer bytes. Select First click to see the cost of deferring chat.
-          </p>
-          <p v-else>
-            Both versions run in the same {{ current.label }} app. With SSR, you can
-            <a href="/examples#load-on-first-interaction">defer chat and its CSS</a> until the first click.
-          </p>
         </div>
       </div>
 
@@ -163,9 +189,20 @@ const metrics = [
   'Accessibility checks at startup',
   'Checks with chat open'
 ];
-const options = data.rows.filter((row) => !['baseline', 'official'].includes(row.client));
+const options = data.rows.filter(
+  (row) => !['baseline', 'official'].includes(row.client) && !row.client.endsWith('deferred')
+);
 const selected = ref('script');
-const current = computed(() => options.find((row) => row.client === selected.value)!);
+const deferred = ref(false);
+const current = computed(() => {
+  const lazy = selected.value === 'script' ? 'deferred' : selected.value + '-deferred';
+  return data.rows.find((row) => row.client === (deferred.value ? lazy : selected.value))!;
+});
+const guide = computed(() => {
+  if (current.value.host !== 'html') return `/examples?framework=${current.value.host}#load-on-first-interaction`;
+  const entry = selected.value === 'script' ? 'script' : 'typescript-package';
+  return `https://github.com/DeSource-Labs/context7-widget/blob/main/docs/INTEGRATION.md#load-the-${entry}-on-the-first-click`;
+});
 const baseline = computed(() => data.rows.find((row) => row.client === 'baseline' && row.host === current.value.host)!);
 const pair = computed(() => [
   data.rows.find((row) => row.client === 'official' && row.host === current.value.host)!,

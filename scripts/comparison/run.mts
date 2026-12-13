@@ -16,6 +16,7 @@ export type Row = Awaited<ReturnType<typeof audit>> & {
   client: string;
   checks: Record<string, boolean>;
   gzip: number;
+  onOpen: number;
   startup: number;
   answer: number;
   samples: Awaited<ReturnType<typeof sample>>[];
@@ -30,6 +31,7 @@ try {
     console.log(`Building ${host}`);
     const clients = Object.entries(await sites(host)).map(([client, files]) => ({
       client,
+      files,
       server: serve(files).listen(0, '127.0.0.1'),
       samples: [] as Row['samples']
     }));
@@ -59,7 +61,24 @@ try {
         }
       }
       for (const entry of clients) {
-        const { client, samples } = entry;
+        const { client, samples, files } = entry;
+        const bytes = (assets: Row['samples'][number]['assets']) => assets.reduce((sum, a) => sum + a.bytes, 0);
+        const gzip = bytes(samples[0].assets);
+        const onOpen = bytes(samples[0].onOpen);
+        for (const sample of samples) {
+          assert.equal(bytes(sample.assets), gzip, 'Inconsistent startup size');
+          assert.equal(bytes(sample.onOpen), onOpen, 'Inconsistent first-open size');
+          if (client.endsWith('deferred')) {
+            const contains = (assets: typeof sample.assets, marker: string) =>
+              assets.some(({ path }) => Buffer.from(files[path.slice(1) || 'index.html']).includes(marker));
+            for (const marker of ['api/v2/widget/chat', '.c7-composer']) {
+              assert.ok(
+                !contains(sample.assets, marker) && contains(sample.onOpen, marker),
+                `${client} failed to defer ${marker}`
+              );
+            }
+          }
+        }
         const checks =
           client === 'baseline'
             ? {}
@@ -67,14 +86,9 @@ try {
         const report = await audit(chrome, origin(entry) + '/', `${output}/${host}-${client}`, client);
         const median = (values: number[]) =>
           Number(values.sort((a, b) => a - b)[Math.floor(values.length / 2)].toFixed(2));
-        const gzip = median(samples.map(({ assets }) => assets.reduce((sum, asset) => sum + asset.bytes, 0)));
         const startup = median(samples.map((s) => s.startup));
         const answer = median(samples.map((s) => s.answer));
-        const row = { host, client, gzip, startup, answer, checks, ...report };
-        assert.ok(
-          samples.every((s) => s.assets.reduce((sum, a) => sum + a.bytes, 0) === gzip),
-          'Inconsistent page bytes'
-        );
+        const row = { host, client, gzip, onOpen, startup, answer, checks, ...report };
         console.log(row);
         results.push({ ...row, samples });
       }

@@ -32,28 +32,30 @@ export async function sample(page: Page, url: string, client: string) {
   await page.waitForTimeout(250);
   const startup = await cpuMs();
   assert.equal(await page.locator('main h1').textContent(), 'Documentation');
-  const assets = await page.evaluate(() =>
-    [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')].map((entry) => ({
-      path: new URL(entry.name).pathname,
-      bytes: (entry as PerformanceResourceTiming).encodedBodySize
-    }))
-  );
+  const readAssets = () =>
+    page.evaluate(() =>
+      [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')].map((entry) => ({
+        path: new URL(entry.name).pathname,
+        bytes: (entry as PerformanceResourceTiming).encodedBodySize
+      }))
+    );
+  const assets = await readAssets();
+  let onOpen: typeof assets = [];
   let answer = 0;
   if (client !== 'baseline') {
     // Both fixtures expose the launcher first in the tab order, including in closed Shadow DOM.
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
     await page.waitForTimeout(250);
-    if (client === 'deferred') {
-      assert.deepEqual(
-        assets.map((asset) => asset.path),
-        ['/']
-      );
-      assert.equal(
-        await page.evaluate(() => performance.getEntriesByName(globalThis.location.origin + '/widget.js').length),
-        1
-      );
+    if (client.endsWith('deferred')) {
+      await page.locator('.c7-input:focus').waitFor();
     }
+    onOpen = (await readAssets()).slice(assets.length);
+    if (client === 'deferred')
+      assert.deepEqual(
+        onOpen.map((asset) => asset.path),
+        ['/widget.js']
+      );
     await page.keyboard.insertText('How do I paginate?');
     const done = await page.evaluateHandle((chunks) => {
       const data = chunks.map((chunk) => new TextEncoder().encode(chunk));
@@ -88,8 +90,8 @@ export async function sample(page: Page, url: string, client: string) {
     );
   }
   assert.deepEqual(errors, []);
-  assert.ok(assets.length && assets.every((asset) => asset.bytes > 0), 'Missing encoded response size');
-  return { assets, startup, answer };
+  assert.ok(assets.length && [...assets, ...onOpen].every((asset) => asset.bytes > 0), 'Missing encoded response size');
+  return { assets, onOpen, startup, answer };
 }
 
 async function save(report: RunnerResult | undefined, file: string) {
@@ -105,20 +107,48 @@ function score(report: Result, category: string) {
   return Math.round(value * 100);
 }
 
+// Match by audit ID. Titles, bundle hashes and estimated savings can change between builds.
 function findings({ audits, categories, runWarnings }: Result) {
-  const issues = [...runWarnings];
+  const issues: Record<string, string> = {};
+  for (const warning of runWarnings) issues['run:' + warning] = warning;
   for (const audit of Object.values(audits)) {
     const { id, title, displayValue, details, warnings, score, scoreDisplayMode } = audit;
-    if (warnings) issues.push(...warnings.map((warning) => id + ' · ' + warning));
-    if (scoreDisplayMode === 'error' || (score !== null && score < 1)) {
-      const reason =
-        id === 'bf-cache' && details?.type === 'table' ? details.items.map((item) => item.reason).join(', ') : '';
-      issues.push(title + (reason || displayValue ? ' (' + (reason || displayValue) + ')' : ''));
+    for (const warning of warnings ?? []) issues[id + ':' + warning] = id + ' · ' + warning;
+    if (scoreDisplayMode === 'error') {
+      issues['error:' + id] = title + ' (audit error)';
+      continue;
+    }
+    if (score !== null && score < 1) {
+      issues[id] = title + (displayValue ? ' (' + displayValue + ')' : '');
+      if (id === 'network-dependency-tree-insight') issues[id] = 'Network dependency chain';
+      if (id === 'render-blocking-insight' && details?.type === 'table') {
+        const css = details.items.every((item) => String(item.url).endsWith('.css'));
+        issues[id] = (css ? 'Blocking CSS' : 'Render blocking') + ' · ' + displayValue;
+      }
+      if (id === 'unused-javascript' && details?.type === 'opportunity') {
+        issues[id] = 'Unused JS · ' + ((details.overallSavingsBytes ?? 0) / 1024).toFixed(1) + ' KiB';
+      }
+      if (id === 'cache-insight')
+        issues[id] = 'Short cache lifetime · ' + ((audit.numericValue ?? 0) / 1024).toFixed(1) + ' KiB';
+      if (id === 'color-contrast' && details?.type === 'table') {
+        const labels = details.items.flatMap(({ node }) =>
+          typeof node === 'object' && node && 'nodeLabel' in node && node.nodeLabel ? ['“' + node.nodeLabel + '”'] : []
+        );
+        if (labels.length) issues[id] = 'Insufficient contrast on ' + labels.join(' and ') + '.';
+      }
+      if (id === 'bf-cache' && details?.type === 'table') {
+        delete issues[id];
+        for (const { reason } of details.items) {
+          issues[id + ':' + reason] =
+            reason === 'CacheLimitPrunedOnCriticalMemoryPressure'
+              ? 'History cache eviction under memory pressure'
+              : 'Back/forward cache · ' + reason;
+        }
+      }
     } else if (details?.type === 'table') {
-      // Lighthouse marks long tasks and missing host security headers as informative even with a perfect score.
-      if (id === 'long-tasks' && displayValue) issues.push(displayValue);
+      if (id === 'long-tasks' && displayValue) issues[id] = displayValue;
       for (const item of details.items) {
-        if (item.severity && item.description) issues.push(String(item.description));
+        if (item.severity && item.description) issues[id + ':' + item.description] = String(item.description);
       }
     }
   }
@@ -130,6 +160,7 @@ async function auditChat(page: AuditPage, url: string, file: string, client: str
   if (client === 'official') await page.evaluateOnNewDocument(exposeShadowRoot);
   await page.setViewport({ width: 412, height: 823, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true });
   await page.goto(url);
+  await page.waitForNetworkIdle({ idleTime: 200 });
   await page.evaluate((answer) => {
     globalThis.fetch = async (input) => {
       if (!String(input).endsWith('/api/v2/widget/chat')) throw new Error(`Unexpected request ${input}`);

@@ -96,35 +96,30 @@ export default function DeferredWidget() {
 
 ```tsx
 // DocsHelp.tsx
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useState, useTransition } from 'react';
 
 const DeferredWidget = lazy(() => import('./DeferredWidget'));
 
 export function DocsHelp() {
   const [activated, setActivated] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const activate = () => startTransition(() => setActivated(true));
 
   return (
     <>
-      <button id="docs-help" type="button" onClick={() => setActivated(true)}>
+      <button id="docs-help" type="button" onClick={activated ? undefined : activate}>
         Ask docs
       </button>
-      {activated && (
-        <Suspense
-          fallback={
-            <p>
-              <output>Loading docs…</output>
-            </p>
-          }
-        >
-          <DeferredWidget />
-        </Suspense>
-      )}
+      {pending && <output>Loading docs…</output>}
+      <Suspense fallback={null}>{activated && <DeferredWidget />}</Suspense>
     </>
   );
 }
 ```
 
-`defaultOpen` opens the widget after the first download; later clicks use its
+Keep `Suspense` mounted. The transition lets React show the loading status
+outside the panel and open chat as soon as the module is ready.
+`defaultOpen` opens the widget after the first download. Later clicks use its
 external-trigger binding. Leave `activated` true when the dialog closes to keep
 conversation state. Do not also import the widget or its stylesheet from an
 eager application module. First use pays the download cost; subsequent opens

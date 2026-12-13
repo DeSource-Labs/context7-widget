@@ -423,10 +423,15 @@ export default {
 
 ## Deferred Loading
 
-Keep your help button in the initial page and load the widget and its stylesheet
-on first activation. Keep the component mounted after closing so conversation
-history and drafts survive reopening. The first opening waits for the download;
-later openings reuse the mounted widget.
+If most visitors leave chat closed, put your help button on the initial page
+and load the widget and its stylesheet when someone presses it. Keep the
+component mounted after closing so conversation history and drafts survive.
+The first open waits for the download. Later opens reuse the mounted widget.
+
+This keeps the widget stylesheet off the initial rendering path. Code
+splitting can still add framework code at startup, especially in small
+Angular and Svelte apps. [Compare both downloads](../COMPARISON.md#what-loads-and-what-runs)
+before choosing between the built-in launcher and a deferred install.
 
 | Integration                                                                             | Loading boundary                                                                          |
 | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -473,9 +478,31 @@ download lets the visitor try again.
 </script>
 ```
 
-For TypeScript, use a dynamic `import('@desource/context7-widget')` inside the
-click handler and call `mountContext7Widget` with `customTrigger` and
-`defaultOpen: true`. The browser loads the package on demand.
+### Load the TypeScript package on the first click
+
+Use the same button as above. Put this code in a client entry that your
+bundler can split. Keep the button mounted so Escape can return focus to it.
+
+```ts
+const button = document.querySelector<HTMLButtonElement>('#ask-docs')!;
+async function loadChat() {
+  button.textContent = 'Loading docs…';
+  try {
+    const { mountContext7Widget } = await import('@desource/context7-widget');
+    mountContext7Widget({ library: '/owner/repo', customTrigger: button, defaultOpen: true });
+    button.textContent = 'Ask Docs AI';
+  } catch {
+    button.textContent = 'Retry loading docs';
+    button.addEventListener('click', loadChat, { once: true });
+  }
+}
+button.addEventListener('click', loadChat, { once: true });
+```
+
+The comparison inlines the small compiled entry in a `<script type="module">`
+after the button and serves the generated chunk alongside the page. In an
+app, keep the handler in your existing client entry. Register it after the
+button mounts and remove it on unmount if your framework manages the page.
 
 ## Styling
 

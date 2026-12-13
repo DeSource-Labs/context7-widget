@@ -18,7 +18,7 @@ const labels: Record<string, string> = {
   baseline: 'No widget',
   official: 'Official',
   script: 'DeSource script',
-  deferred: 'First click',
+  deferred: 'Script on click',
   typescript: 'TypeScript',
   angular: 'Angular',
   react: 'React',
@@ -45,38 +45,44 @@ const scriptSize = (row: Row) => kib(row.samples[0].assets.find((a) => a.path ==
 const added = (row: Row) => kib(row.gzip - find('baseline', row.host).gzip);
 const mark = (pass: boolean) => (pass ? '✓' : '—');
 const lighthouse = script.lighthouseVersion;
-const common = results[0].issues.filter((issue) => results.every((row) => row.issues.includes(issue)));
-const findings = (r: Row) =>
-  r.issues
-    .filter((issue) => !common.includes(issue))
-    .map((issue) =>
-      issue.includes('CacheLimitPrunedOnCriticalMemoryPressure')
-        ? 'Chrome evicted the page from the back/forward cache under memory pressure'
-        : issue
-    );
+const label = (r: Row) => labels[r.client] ?? labels[r.client.replace(/-deferred$/, '')] + ' on click';
+const host = (r: Row) => [labels[r.host], r.client === r.host ? 'Component' : label(r)];
+const categories = ['Performance', 'Accessibility', 'Best practices', 'SEO'];
 const clients = results.filter((r) => r.client !== 'baseline');
 for (const row of clients) {
   assert.deepEqual(Object.keys(row.checks).sort(), [...keys].sort());
   assert.ok(row.open);
-  if (!row.open.issues.length) continue;
-  const file = `output/comparison/${row.host}-${row.client}-open.json`;
-  const { audits } = JSON.parse(await readFile(file, 'utf8')) as import('lighthouse').Result;
-  const contrast = audits['color-contrast'];
-  if (contrast.score === 0 && contrast.details?.type === 'table') {
-    const elements = contrast.details.items
-      .map(({ node }) => (typeof node === 'object' && node && 'nodeLabel' in node ? node.nodeLabel : ''))
-      .filter(Boolean);
-    if (elements.length) {
-      const issue = `Insufficient contrast on ${elements.map((label) => '“' + label + '”').join(' and ')}.`;
-      row.open.issues = row.open.issues.map((item) => (item === contrast.title ? issue : item));
+}
+
+const common = Object.keys(results[0].issues).filter((key) =>
+  results.every((r) => r.issues[key] === results[0].issues[key])
+);
+function classify(row: Row) {
+  const baseline = find('baseline', row.host);
+  const introduced: string[] = [];
+  const inherited: string[] = [];
+  const observations: string[] = [];
+  for (const [id, message] of Object.entries(row.issues)) {
+    if (common.includes(id)) continue;
+    if (['long-tasks', 'max-potential-fid', 'bf-cache:CacheLimitPrunedOnCriticalMemoryPressure'].includes(id)) {
+      observations.push(message);
+    } else if (Object.hasOwn(baseline.issues, id)) {
+      inherited.push(message);
+    } else {
+      introduced.push(message);
     }
   }
+  return { introduced, inherited, observations };
 }
-const categories = ['Performance', 'Accessibility', 'Best practices', 'SEO'];
-const host = (r: Row) => [labels[r.host], r.client === r.host ? 'Component' : labels[r.client]];
 
+const lines = (values: string[]) => values.join('<br>') || '—';
+const openIssues = (row: Row) => Object.values(row.open!.issues);
 function table(headers: string[], rows: (number | string)[][]) {
-  return [headers, headers.map(() => '---'), ...rows].map((row) => '| ' + row.join(' | ') + ' |').join('\n');
+  return [headers, headers.map(() => '---'), ...rows]
+    .map(
+      (row) => '| ' + row.map((value) => String(value).replaceAll('|', '\\|').replaceAll('\n', ' ')).join(' | ') + ' |'
+    )
+    .join('\n');
 }
 
 async function replace(file: string, content: string) {
@@ -100,6 +106,23 @@ const summary = table(
     ['Lighthouse · Accessibility with chat open', ...[official, script].map((r) => r.open!.score + '/100')]
   ]
 );
+const loading = table(
+  ['Install', 'Eager', 'Deferred', 'First open', 'New findings, eager', 'New findings, deferred'],
+  clients
+    .filter((r) => r.client !== 'official' && !r.client.endsWith('deferred'))
+    .map((row) => {
+      const lazy = find(row.client === 'script' ? 'deferred' : row.client + '-deferred', row.host);
+      return [
+        label(row),
+        added(row),
+        added(lazy),
+        kib(lazy.onOpen),
+        lines(classify(row).introduced),
+        lines(classify(lazy).introduced)
+      ];
+    })
+);
+
 await replace(
   'README.md',
   `${summary}
@@ -117,7 +140,21 @@ rendered the reply. A dash means the extra action failed or was unavailable.
 The first four Lighthouse scores cover mobile startup. Lighthouse cannot see
 inside the official script’s closed shadow root. A separate [accessibility
 test](COMPARISON.md#mobile-lighthouse) exposes it to the scanner and checks
-both panels after the same answer appears.`
+both panels after the same answer appears.
+
+### What does each integration add?
+
+Sizes are KiB gzip above the same page without chat. **Eager** and **Deferred**
+show the initial cost. **First open** is the extra download when someone
+opens the deferred widget. The last two columns show Lighthouse findings
+absent from that host without chat. Both scripts trigger a cache warning
+on plain HTML because the test server caches assets for one hour.
+
+${loading}
+
+Angular's deferred warning covers a shared Angular and RxJS file. The chat
+code downloads separately. See [which findings come from the widget](COMPARISON.md#which-findings-come-from-the-widget)
+and [what Lighthouse found on the hosts](COMPARISON.md#startup-findings).`
 );
 
 const report = [
@@ -125,18 +162,26 @@ const report = [
 The [upstream snapshot](upstream/context7-widget.latest.js) has SHA-256 \`${sha}\`.`,
   '## What loads and what runs',
   `Gzip sizes are in KiB. **Added** is the difference from the same host without chat.
-CPU times are medians of ${rounds} runs, in milliseconds. The first-click row excludes
-the ${scriptSize(script)} KiB script from startup and includes it when testing chat.`,
+**First open** counts assets requested after activating the launcher. **Total added**
+includes both phases. CPU times are medians of ${rounds} runs, in milliseconds.`,
   table(
-    ['Host', 'Integration', 'Page', 'Added', 'Startup CPU', 'Reply CPU'],
-    results.map((r) => [...host(r), kib(r.gzip), added(r), r.startup, r.answer || '—'])
+    ['Host', 'Integration', 'Page', 'Added', 'First open', 'Total added', 'Startup CPU', 'Reply CPU'],
+    results.map((r) => [
+      ...host(r),
+      kib(r.gzip),
+      added(r),
+      kib(r.onOpen),
+      kib(r.gzip + r.onOpen - find('baseline', r.host).gzip),
+      r.startup,
+      r.answer || '—'
+    ])
   ),
   '## Chat controls',
   'Every integration opened from the keyboard, sent a question and rendered a streamed answer. The table shows the additional actions tested.',
   table(
     ['Integration', 'Multiline', 'Indentation', 'Follow', 'Copy code', 'Copy reply', 'Retry', 'Escape', 'Stop'],
     clients.map((r) => [
-      r.client === 'official' ? labels[r.host] + ' + official' : labels[r.client],
+      r.client === 'official' ? labels[r.host] + ' + official' : label(r),
       ...keys.map((key) => mark(r.checks[key]))
     ])
   ),
@@ -154,22 +199,38 @@ the ${scriptSize(script)} KiB script from startup and includes it when testing c
     ])
   ),
   '### Open chat findings',
-  ...[...new Set(clients.flatMap((r) => r.open!.issues))].map((issue) => {
-    const affected = clients.filter((r) => r.open!.issues.includes(issue));
-    const names = [...new Set(affected.map((r) => labels[r.client]))];
-    return `- **${names.join(', ')}** · ${issue} (${affected.length} of ${clients.length} widget pages)`;
+  ...[...new Set(clients.flatMap(openIssues))].map((issue) => {
+    const affected = clients.filter((r) => openIssues(r).includes(issue));
+    const names = [...new Set(affected.map(label))];
+    const count = clients.filter((r) => names.includes(label(r))).length;
+    return `- **${names.join(', ')}** (${affected.length} of ${count} pages) · ${issue}`;
   }),
-  clients.every((r) => !r.open!.issues.length) ? 'No automated checks failed.' : '',
+  clients.every((r) => !openIssues(r).length) ? 'No automated checks failed.' : '',
   '### Startup findings',
-  'LCP and TBT are in milliseconds. Each row lists findings beyond those shared by every page.',
+  `We compare Lighthouse audit IDs with the same host without chat. **New** means the
+audit first appeared with this integration. **Already on host** uses the current
+row’s estimates, so a change in wasted bytes stays visible even if the audit
+already applied. Lighthouse estimates unused JavaScript for the whole bundle.
+A new warning can mean the combined app crossed a reporting threshold.`,
   table(
-    ['Host', 'Integration', 'LCP', 'TBT', 'CLS', 'Findings'],
-    results.map((r) => [...host(r), r.lcp, r.tbt, r.cls, findings(r).join('<br>') || '—'])
+    ['Host', 'Integration', 'New', 'Already on host'],
+    results.map((r) => {
+      const { introduced, inherited } = classify(r);
+      return [...host(r), lines(introduced), lines(inherited)];
+    })
+  ),
+  '### Timing observations',
+  `LCP and TBT are in milliseconds. Long tasks, potential input delay and browser
+cache evictions can vary between runs. We show these separately because a
+single navigation cannot establish that the widget caused them.`,
+  table(
+    ['Host', 'Integration', 'LCP', 'TBT', 'CLS', 'Observations'],
+    results.map((r) => [...host(r), r.lcp, r.tbt, r.cls, lines(classify(r).observations)])
   ),
   ...(common.length
     ? [
         'Lighthouse also reported these findings on every page, including the six pages without chat.',
-        common.map((issue) => '- ' + issue).join('\n')
+        common.map((key) => '- ' + results[0].issues[key]).join('\n')
       ]
     : [])
 ];
@@ -178,21 +239,29 @@ await replace('COMPARISON.md', report.filter(Boolean).join('\n\n'));
 const rows = results.map((r) => ({
   host: r.host,
   client: r.client,
-  label: labels[r.client],
+  label: label(r),
   checks: r.client === 'baseline' ? [] : keys.map((key) => r.checks[key]),
   added: added(r),
+  onOpen: kib(r.onOpen),
   startup: r.startup,
   answer: r.answer,
   scores: r.scores,
   applicable: r.applicable,
-  open: r.open,
+  open: r.open && { ...r.open, issues: openIssues(r) },
   lcp: r.lcp,
   tbt: r.tbt,
   cls: r.cls,
-  findings: findings(r)
+  ...classify(r)
 }));
 await writeFile(
   'demo/app/utils/comparison.json',
-  JSON.stringify({ date, rounds, lighthouse, common, checks: Object.values(checks), rows })
+  JSON.stringify({
+    date,
+    rounds,
+    lighthouse,
+    common: common.map((key) => results[0].issues[key].replaceAll('`', '')),
+    checks: Object.values(checks),
+    rows
+  })
 );
 await copyFile('output/comparison/comparison.png', 'demo/public/comparison.png');

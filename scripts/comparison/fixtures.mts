@@ -1,10 +1,12 @@
 import { execFile } from 'node:child_process';
-import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { build } from 'vite';
+import { extractLoadingSnippets, loadingSources } from '../../demo/modules/lazy-loading-snippets.ts';
 
 export type Framework = 'angular' | 'react' | 'svelte' | 'vue' | 'nuxt';
+export type Mode = 'baseline' | 'eager' | 'deferred';
 
 const description = 'Learn how to install the SDK and make your first request.';
 export const host = `<main><h1>Documentation</h1><p>${description}</p></main>`;
@@ -18,15 +20,16 @@ export function html(body: string): string {
 }
 
 // Build inside each workspace package to resolve its pinned framework and compiler.
-export async function buildFixture(framework: Framework, withWidget: boolean, outDir: string): Promise<void> {
+export async function buildFixture(framework: Framework, mode: Mode, outDir: string): Promise<void> {
   const pkg = resolve(import.meta.dirname, '../../packages', framework);
   const root = await mkdtemp(join(pkg, '.comparison-'));
   const write = (name: string, content: string) => writeFile(join(root, name), content);
   const name = `@desource/context7-widget-${framework}`;
-  const imports = withWidget ? `import { Context7Widget } from '${name}';` : '';
-  const styled = withWidget ? `${imports} import '${name}/styles.css';` : '';
-  const tag = framework === 'angular' ? 'context7-widget' : 'Context7Widget';
-  const template = host + (withWidget ? `<${tag} library="${library}" />` : '');
+  const deferred = mode === 'deferred';
+  const withWidget = mode !== 'baseline';
+  const component = deferred ? 'DocsHelp' : 'Context7Widget';
+  const tag = framework === 'angular' ? (deferred ? 'app-docs-help' : 'context7-widget') : component;
+  const template = host + (deferred ? `<${tag} />` : withWidget ? `<${tag} library="${library}" />` : '');
   const run = (bin: string, command: string) =>
     promisify(execFile)(process.execPath, [join(pkg, 'node_modules', bin), command], {
       cwd: root,
@@ -34,6 +37,19 @@ export async function buildFixture(framework: Framework, withWidget: boolean, ou
     });
 
   try {
+    // Compile the first-click examples from the docs site, including their deferred CSS.
+    if (deferred) {
+      const { heading, filenames } = loadingSources[framework];
+      const readme = await readFile(join(pkg, 'README.md'), 'utf8');
+      for (const { filename, code } of extractLoadingSnippets(readme, heading, filenames)) {
+        const source = code
+          .replace('/owner/repo', library)
+          .replace('Ask docs', 'Ask Docs AI')
+          .replace('@desource/context7-widget-angular/styles.css', '../dist/styles.css');
+        await write(filename === 'nuxt.config.ts' ? 'defaults.ts' : filename, source);
+      }
+    }
+
     if (framework === 'nuxt') {
       const head = {
         htmlAttrs: { lang: 'en' },
@@ -42,15 +58,18 @@ export async function buildFixture(framework: Framework, withWidget: boolean, ou
         link: [{ rel: 'icon', href: 'data:,' }]
       };
       await mkdir(join(root, 'app'));
-      await write('app/app.vue', `<template>${template}</template>`);
+      const script = deferred ? '<script setup>import DocsHelp from "../DocsHelp.vue";</script>' : '';
+      await write('app/app.vue', `${script}<template>${template}</template>`);
       await write(
         'nuxt.config.ts',
         `
         ${withWidget ? `import widget from '${name}';` : ''}
+        ${deferred ? "import defaults from './defaults';" : ''}
         export default defineNuxtConfig({
           buildId: 'comparison',
           compatibilityDate: '2026-01-01',
           app: { head: ${JSON.stringify(head)} },
+          ${deferred ? 'context7Widget: defaults.context7Widget,' : ''}
           modules: [${withWidget ? 'widget' : ''}]
         });`
       );
@@ -58,14 +77,23 @@ export async function buildFixture(framework: Framework, withWidget: boolean, ou
       return await cp(join(root, '.output/public'), outDir, { recursive: true });
     }
 
+    let imports = withWidget ? `import { Context7Widget } from '${name}';` : '';
+    if (deferred) {
+      imports =
+        framework === 'vue' || framework === 'svelte'
+          ? `import DocsHelp from './DocsHelp.${framework}';`
+          : `import { DocsHelp } from './${framework === 'angular' ? 'docs-help' : 'DocsHelp'}';`;
+    }
+
     if (framework === 'angular') {
       const options = {
         browser: 'main.ts',
         index: 'index.html',
         tsConfig: 'tsconfig.json',
-        styles: withWidget ? ['../dist/styles.css'] : [],
+        styles: mode === 'eager' ? ['../dist/styles.css'] : [],
         outputPath: 'dist',
         optimization: true,
+        statsJson: true,
         sourceMap: false
       };
       const app = {
@@ -82,14 +110,17 @@ export async function buildFixture(framework: Framework, withWidget: boolean, ou
         import { Component } from '@angular/core';
         import { bootstrapApplication } from '@angular/platform-browser';
         ${imports}
-        @Component({ selector: 'docs-app', imports: [${withWidget ? 'Context7Widget' : ''}], template: '${template}' })
+        @Component({ selector: 'docs-app', imports: [${withWidget ? component : ''}], template: '${template}' })
         class App {}
         bootstrapApplication(App);`
       );
       await run('@angular/cli/bin/ng.js', 'build');
+      // Match the file in Lighthouse's unused-JS audit to its Angular CLI inputs.
+      await cp(join(root, 'dist/browser-stats.json'), resolve(`output/comparison/angular-${mode}-stats.json`));
       return await cp(join(root, 'dist/browser'), outDir, { recursive: true });
     }
 
+    const styled = mode === 'eager' ? `${imports} import '${name}/styles.css';` : imports;
     const plugin = {
       react: "import plugin from '@vitejs/plugin-react';",
       vue: "import plugin from '@vitejs/plugin-vue';",
