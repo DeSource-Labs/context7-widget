@@ -6,6 +6,7 @@ import {
   captureTriggerAccessibility,
   isContext7WidgetTriggerElement,
   requestRenderFrame,
+  resizeContext7Input,
   resolveContext7CustomTrigger,
   restoreTriggerAccessibility,
   trapFocus,
@@ -340,7 +341,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
     if (question && !this.isBusy() && this._config.library) {
       this.open();
       this._elements.input.value = '';
-      this._resizeInput();
+      resizeContext7Input(this._elements.input);
     }
     const result = await this._engine.send(question);
     if (!this.isBusy()) this._elements.input.focus();
@@ -410,7 +411,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
       if (this.isBusy()) this.cancel();
       else void this.send();
     });
-    input.addEventListener('input', () => this._resizeInput());
+    input.addEventListener('input', () => resizeContext7Input(input));
     messages.addEventListener('click', this._onDelegatedCopyClick);
     messages.addEventListener('scroll', () => {
       this._autoScroll = messages.scrollHeight - messages.scrollTop - messages.clientHeight <= STICKY_SCROLL_THRESHOLD;
@@ -675,12 +676,6 @@ export class Context7WidgetElement extends BaseHTMLElement {
     sendButton.textContent = isBusy ? this._config.labels.stop : this._config.labels.send;
     sendButton.setAttribute('aria-label', isBusy ? this._config.labels.stopResponse : this._config.labels.sendQuestion);
     if (moveFocus) sendButton.focus({ preventScroll: true });
-  }
-
-  private _resizeInput(): void {
-    const { input } = this._elements;
-    input.style.height = 'auto';
-    input.style.height = `${Math.min(input.scrollHeight, 84)}px`;
   }
 
   private _syncModalState(): void {

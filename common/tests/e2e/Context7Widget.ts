@@ -297,6 +297,53 @@ export function testContext7WidgetDemo(containerSelector: string, selectors: Con
         .toBe(true);
     });
 
+    test('keeps the first line stable and only scrolls at the input height limit', async () => {
+      await container.locator('.context7-widget-trigger').click();
+      const input = widget.getByRole('textbox', { name: 'Ask a documentation question' });
+      const expectSize = (height: number, scrollable = false) =>
+        expect
+          .poll(() =>
+            input.evaluate((element: HTMLTextAreaElement) => ({
+              height: element.offsetHeight,
+              scrollable: element.scrollHeight > element.clientHeight
+            }))
+          )
+          .toEqual({ height, scrollable });
+
+      await expectSize(42);
+      await input.press('a');
+      await expectSize(42);
+      await input.fill('one\ntwo');
+      await expectSize(62);
+      await input.fill('one\ntwo\nthree');
+      await expectSize(82);
+      await input.fill('A long question that wraps across several lines. '.repeat(10));
+      await expectSize(84, true);
+      await input.clear();
+      await expectSize(42);
+
+      await input.fill('first line\nsecond line');
+      await expectSize(62);
+      await input.press('Enter');
+      await expect(input).toHaveValue('');
+      await expectSize(42);
+    });
+
+    test('respects custom line height and borders from the first keystroke', async () => {
+      await container.locator('.context7-widget-trigger').click();
+      const input = widget.getByRole('textbox', { name: 'Ask a documentation question' });
+      await input.evaluate((element) => {
+        element.style.lineHeight = '21px';
+        element.style.borderWidth = '2px';
+      });
+
+      await expect(input).toHaveJSProperty('offsetHeight', 45);
+      await input.press('a');
+      await expect(input).toHaveJSProperty('offsetHeight', 45);
+      await input.fill('one\ntwo');
+      await expect(input).toHaveJSProperty('offsetHeight', 66);
+    });
+
     test('keeps mobile inputs at a zoom-safe font size', async ({ page }) => {
       await page.setViewportSize({ height: 844, width: 390 });
       await container.locator('.context7-widget-trigger').click();

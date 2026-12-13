@@ -5,12 +5,38 @@ import {
   captureTriggerAccessibility,
   querySelectorSafely,
   requestRenderFrame,
+  resizeContext7Input,
   resolveTarget,
   restoreTriggerAccessibility,
   trapFocus,
   updateAnchorPosition
 } from '@src/kit';
 import { setDocumentClientSize, setElementRect, setElementSize, setViewportSize } from '@common/tests/unit/dom';
+
+describe('resizeContext7Input', () => {
+  it.each([
+    { offsetHeight: 43, clientHeight: 41, scrollHeight: 41, expected: 'auto' },
+    { offsetHeight: 42, clientHeight: 40, scrollHeight: 60, expected: '62px' },
+    { offsetHeight: 44, clientHeight: 40, scrollHeight: 60, expected: '64px' },
+    { offsetHeight: 42, clientHeight: 42, scrollHeight: 60, expected: '60px' },
+    { offsetHeight: 42, clientHeight: 40, scrollHeight: 83, expected: '84px' }
+  ])(
+    'sizes a $clientHeight px inner box with $scrollHeight px of content to $expected',
+    ({ offsetHeight, clientHeight, scrollHeight, expected }) => {
+      const input = document.createElement('textarea');
+      input.style.height = '84px';
+      Object.defineProperties(input, {
+        offsetHeight: { value: offsetHeight },
+        clientHeight: { value: clientHeight },
+        scrollHeight: { value: scrollHeight }
+      });
+
+      resizeContext7Input(input);
+
+      expect(input.style.height).toBe(expected);
+    }
+  );
+});
 
 describe('DOM accessibility helpers', () => {
   afterEach(() => {

@@ -40,6 +40,7 @@ import {
   normalizeContext7WidgetTrigger,
   renderMarkdown,
   requestRenderFrame,
+  resizeContext7Input,
   resolveContext7CustomTrigger,
   resolveContext7MarkdownBaseUrl,
   resolveContext7WidgetConfig,
@@ -694,7 +695,7 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
     if (question && !this.busy() && this.resolvedLibrary()) {
       this.open();
       this.draft.set('');
-      this.resizeInput();
+      this.inputElement()?.nativeElement.style.removeProperty('height');
     }
     const result = await this.engine.send(question);
     if (!this.busy()) this.focusInput();
@@ -734,7 +735,7 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
     const element = event.currentTarget;
     if (!(element instanceof HTMLTextAreaElement)) return;
     this.draft.set(element.value);
-    this.resizeInput();
+    resizeContext7Input(element);
   }
 
   protected onBackdropClick(): void {
@@ -992,13 +993,6 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
     this.scrollGeneration += 1;
     if (this.scrollFrame !== QUEUED_SCROLL_FRAME) cancelRenderFrame(this.scrollFrame);
     this.scrollFrame = null;
-  }
-
-  private resizeInput(): void {
-    const element = this.inputElement()?.nativeElement;
-    if (!element) return;
-    element.style.height = 'auto';
-    element.style.height = `${Math.min(element.scrollHeight, 84)}px`;
   }
 
   private focusInput(): void {
