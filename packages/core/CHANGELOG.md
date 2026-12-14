@@ -1,5 +1,35 @@
 # @desource/context7-widget
 
+## 0.6.0
+
+### Minor Changes
+
+- Core | Angular | Nuxt | React | Svelte | Vue Upgrades:
+  - Keeps corner panels within the available viewport on desktop and displays them as full-width bottom sheets on mobile.
+  - Fixes the question field changing height on the first keystroke. Multiline drafts grow to fit their content up to 84px before scrolling, with the single-line height restored after clearing or sending.
+  - Preserves line breaks and whitespace in submitted questions across all integrations.
+  - Consolidates input resizing in the shared `resizeContext7Input` helper, exported through the core `/kit` entry point.
+  - Reduces bundle sizes by simplifying shared syntax highlighting, consolidating stylesheet rules, and optimizing the inline logo.
+  - Excludes `devDependencies` and `scripts` from published npm package manifests.
+  - Updates framework and build dependencies, including Angular 22.3.3, Svelte 5.60.2, Vue 3.5.47, Vite 8.4.2, and Sass 1.109.0.
+
+- Core Upgrades:
+  - Adds support for the official Context7 script’s `data-width` and `data-height` attributes, preserving existing panel dimensions when replacing the script URL. Explicit `data-panel-width` and `data-panel-height` values take precedence.
+  - Fixes inline Markdown code rendering on pages without a UTF-8 charset.
+  - Restores focus to the custom element’s built-in launcher after Escape.
+  - Reduces layout calculations and unnecessary DOM updates when mounting the custom element and rendering streamed answers.
+  - Reduces the gzipped `widget.js` bundle from 22.23 KiB to 20.83 KiB by sharing attribute mappings between the script loader, custom element, and HTML helpers, simplifying event handling, and minifying private member names.
+  - Documents first-click loading for the hosted script and TypeScript package, including recovery from failed downloads.
+
+- Angular Upgrades:
+  - Reuses shared widget option keys, avoids redundant external trigger checks and message copies, and simplifies streamed answer updates.
+
+- Nuxt Upgrades:
+  - Uses Nuxt’s generated `#imports` in the widget defaults plugin so unused routing and data-fetching code can stay out of the initial bundle.
+
+- React Upgrades:
+  - Updates the deferred-loading documentation and example to keep `Suspense` mounted and use `useTransition` for loading feedback, allowing chat to open as soon as the deferred module is ready.
+
 ## 0.5.0
 
 ### Minor Changes
