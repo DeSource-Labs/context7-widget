@@ -217,8 +217,8 @@ export function DocsHelp() {
 
 Use `useContext7Widget({ autoMount: true })` for route actions, command
 palettes, or other flows that need imperative control without placing a
-component in the current tree. More runnable patterns are available in the
-[demo gallery](https://context7.desourcelabs.com/examples).
+component in the current tree. Try different settings in the
+[playground](https://context7.desourcelabs.com/playground?framework=react).
 
 ## Props, Events, And Localization
 
@@ -282,8 +282,8 @@ stable component parts. Managed trigger tokens use `--c7-trigger-background`,
 ```
 
 Pass `rootProps={{ className: 'docs-assistant' }}` to scope these overrides. See the
-[live customization guide](https://context7.desourcelabs.com/customization)
-for every public token and part.
+[CSS variables](https://context7.desourcelabs.com/docs/css) and
+[shadow parts](https://context7.desourcelabs.com/docs/parts) guides.
 
 ### Packaging
 

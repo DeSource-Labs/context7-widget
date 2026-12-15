@@ -141,8 +141,8 @@ const open = ref(false);
 ```
 
 Use `useContext7Widget({ autoMount: true })` for route actions, command
-palettes, or other imperative flows. More runnable patterns are available in
-the [demo gallery](https://context7.desourcelabs.com/examples).
+palettes, or other imperative flows. Try different settings in
+the [playground](https://context7.desourcelabs.com/playground?framework=vue).
 
 ## Plugin
 
@@ -279,8 +279,8 @@ mount the core custom element. Customize it with the shared CSS variables:
 ```
 
 See the
-[live customization guide](https://context7.desourcelabs.com/customization)
-for every public token and part.
+[CSS variables](https://context7.desourcelabs.com/docs/css) and
+[shadow parts](https://context7.desourcelabs.com/docs/parts) guides.
 
 ## Props And Events
 

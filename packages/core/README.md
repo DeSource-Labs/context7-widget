@@ -136,8 +136,8 @@ await widget.send('Show the installation steps.');
 
 Use `position: 'center'` with `backdrop: true` for a modal help flow. Use a
 corner position without `customTrigger` for the built-in floating launcher.
-Runnable framework-neutral examples are available in the
-[demo gallery](https://context7.desourcelabs.com/examples).
+Try different settings in the
+[playground](https://context7.desourcelabs.com/playground?framework=typescript).
 
 ## Options
 

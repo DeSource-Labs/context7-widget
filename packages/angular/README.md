@@ -303,8 +303,8 @@ wrap the core custom element. Override shared CSS variables or public parts:
 }
 ```
 
-See the [live customization guide](https://context7.desourcelabs.com/customization)
-for every public token and part.
+See the [CSS variables](https://context7.desourcelabs.com/docs/css) and
+[shadow parts](https://context7.desourcelabs.com/docs/parts) guides.
 
 ## Inputs and outputs
 

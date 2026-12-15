@@ -1,0 +1,235 @@
+.chat {
+  --bgc: #121a19;
+  --fgc: #f6f9f8;
+  --sec: #c8d2cf;
+  --muted: #a4aeac;
+  --edge: #e0f7ee22;
+  --code: #090e0e;
+  --field: #0b100f8c;
+  --cutout: var(--bgc);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--fgc);
+  background: var(--bgc);
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, #ccd9d622);
+  box-shadow:
+    0 34px 84px #0007,
+    0 7px 23px #0002;
+  border-radius: 18px;
+  overflow: hidden;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.54;
+  letter-spacing: -0.008em;
+}
+.chat.skin-glass {
+  background: linear-gradient(125deg, #1a2926db, #121a19ee 38%, #0e1918f2 73%, #14231fc9);
+  backdrop-filter: blur(20px);
+  box-shadow:
+    inset 0 1px 0 #c2ffe725,
+    0 28px 72px #0006,
+    0 0 0 5px #e3fff205;
+}
+.chat.light {
+  --bgc: #fff;
+  --fgc: #13231c;
+  --sec: #1a3228;
+  --muted: #65736f;
+  --edge: #14211c27;
+  --field: #f2f5f4;
+  --code: #101514;
+  background: #fcfffe;
+  box-shadow: 0 24px 50px #0003;
+}
+.chat.skin-terminal {
+  font-family: var(--mono);
+  font-size: 13px;
+  --bgc: #060c0c;
+  border-radius: 3px;
+}
+.chat.skin-terminal .question {
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  align-self: flex-start;
+  margin-left: 0;
+  padding: 0;
+}
+.skin-terminal .question:before {
+  content: '> ';
+}
+.chat.skin-minimal {
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 15px 55px #0002;
+}
+.chat.skin-minimal .question {
+  background: var(--edge);
+  color: inherit;
+}
+.chat.skin-neo {
+  border-radius: 27px;
+  border-width: 2px;
+  border-color: var(--ink);
+  box-shadow: 0 0 36px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.chat.skin-brutalist {
+  border: 2px solid var(--fgc);
+  box-shadow: 7px 7px var(--ink);
+  border-radius: 0;
+}
+.skin-brutalist * {
+  border-radius: 0 !important;
+}
+.chattop,
+.credits,
+.credits a,
+.composer {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.chattop {
+  border-bottom: 1px solid var(--edge);
+  padding: 15px 15px 15px 22px;
+  gap: 5px;
+  min-height: 63px;
+}
+.chattop > svg {
+  color: var(--ink);
+  margin-right: 6px;
+}
+.light .chattop > svg {
+  color: var(--fgc);
+}
+.chattop strong {
+  margin-right: auto;
+  font-size: 17px;
+  font-weight: 620;
+  letter-spacing: -0.028em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chattop button {
+  color: var(--muted);
+}
+.feed {
+  padding: 23px 22px 0;
+  max-height: 315px;
+  min-height: 302px;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) transparent;
+  overflow-x: hidden;
+}
+.question,
+.sampleq {
+  color: var(--text-on);
+  background: var(--ink);
+  padding: 10px 15px;
+  border-radius: 14px 14px 4px 14px;
+  font-weight: 510;
+  width: fit-content;
+  max-width: 94%;
+  margin-left: auto;
+  font-size: 0.96em;
+  overflow-wrap: anywhere;
+}
+.reply {
+  color: var(--sec);
+  margin: 17px 0;
+}
+.composer {
+  margin: 12px 20px 0;
+  border: 1px solid #a9beb751;
+  border-radius: 11px;
+  padding: 7px 7px 7px 15px;
+  gap: 8px;
+  background: var(--field);
+  transition: border-color 0.18s;
+}
+.composer:focus-within {
+  border-color: var(--ink);
+}
+.composer input {
+  flex: 1;
+  outline: none;
+  font-size: 14.5px;
+}
+.composer input::placeholder {
+  color: var(--muted);
+}
+.composer button {
+  background: var(--ink);
+  color: var(--text-on);
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+}
+.composer button:hover {
+  filter: brightness(1.1);
+}
+.credits {
+  gap: 8px;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0;
+  padding: 13px 2px 16px;
+  font-family: DM, sans-serif;
+}
+.credits a {
+  gap: 4px;
+}
+.credits img {
+  height: 15px;
+}
+.reply .block {
+  margin: 14px 0 0;
+  border-radius: 9px;
+}
+.reply .blockbar {
+  min-height: 34px;
+  font: 11px var(--mono);
+  padding: 0 14px;
+}
+.reply .block pre {
+  padding: 12px 14px;
+}
+.reply .copy {
+  top: 2px;
+  right: 6px;
+}
+.reply .block code {
+  font-size: 12.7px;
+  line-height: 1.64;
+}
+.reply .block .line {
+  min-height: 1.6em;
+}
+.chat .reply {
+  text-wrap: pretty;
+}
+.chat .block {
+  text-wrap: initial;
+}
+.light.skin-terminal .question {
+  color: #14493c;
+}
+.chat.skin-terminal.light {
+  --bgc: #ecf1f0;
+}
+.chat.skin-terminal.light .chattop > svg {
+  --cutout: white;
+}
+.chat .reply .block {
+  overflow: hidden;
+}
+.chat.light .credits a:hover {
+  color: #105642;
+}

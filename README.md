@@ -17,8 +17,8 @@ Keep Context7’s hosted answers and put the chat inside your own design.
 Replace one script URL, import the TypeScript package, or use a native
 Angular, React, Svelte, Vue, or Nuxt integration.
 
-[Try the widget](https://context7.desourcelabs.com/examples) ·
-[Compare integrations](https://context7.desourcelabs.com/#comparison) ·
+[Try the widget](https://context7.desourcelabs.com/playground) ·
+[Compare integrations](COMPARISON.md) ·
 [Replace your existing script](#existing-context7-widget-user)
 
 ## Why replace the official widget?
@@ -328,8 +328,8 @@ Native Vue, React, Svelte, and Angular packages render light DOM. Apply the
 same variables to `.context7-widget`; their package guides document the
 framework-specific trigger selector and customization examples.
 
-See the [live customization guide](https://context7.desourcelabs.com/customization)
-and [integration examples](https://context7.desourcelabs.com/examples).
+See the [live customization guide](https://context7.desourcelabs.com/docs/presets)
+and [installation guides](https://context7.desourcelabs.com/docs).
 
 ## Public Options
 

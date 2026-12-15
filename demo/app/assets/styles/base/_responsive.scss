@@ -1,175 +1,881 @@
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 1ms !important;
+@media (min-width: 1560px) {
+  .intro h1 {
+    font-size: 99px;
   }
 }
-
-@media (max-width: 1180px) {
-  .preset-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (max-width: 1320px) {
+  .docs {
+    grid-template-columns: 218px minmax(0, 1fr) 170px;
+    gap: 3.7vw;
+  }
+  .docs aside {
+    padding-right: 15px;
+  }
+  .framework button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .framework img {
+    width: 15px;
+    height: 15px;
+  }
+  .tabs:not(.framework) {
+    gap: 16px;
+  }
+  .docgroup a {
+    font-size: 13.2px;
+  }
+  .compat a {
+    gap: 8px;
+  }
+  .compat .microlabel {
+    padding-right: 2vw;
   }
 }
-
-@media (max-width: 980px) {
-  .path-grid,
-  .example-grid,
-  .preset-strip,
-  .customization-playbook,
-  .parts-grid,
-  .use-case-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 1160px) {
+  :root {
+    --gutter: 5vw;
   }
-
-  .install-grid,
-  .token-grid {
-    column-count: 2;
+  .barinner {
+    gap: 25px;
   }
-
-  .lab,
-  .constructor-shell,
-  .customization-callout {
-    grid-template-columns: minmax(0, 1fr);
+  .herogrid {
+    gap: 1%;
+    grid-template-columns: 1.01fr 0.99fr;
   }
-
-  .constructor-controls,
-  .constructor-preview {
-    height: auto;
-    max-height: none;
+  .intro h1 {
+    font-size: 6.9vw;
   }
-
-  .constructor-controls__panel {
-    overflow: visible;
+  .intro p {
+    max-width: 440px;
   }
-}
-
-@media (max-width: 800px) {
-  .site-hero__layout {
-    align-items: center;
-    display: flex;
-    gap: 0;
-    justify-content: center;
-    padding: clamp(6rem, 12dvh, 7rem) 0 clamp(5.5rem, 10dvh, 6.5rem);
+  .intro .btn {
+    font-size: 14px;
+    padding-inline: 18px;
   }
-
-  .site-hero__content {
-    width: 100%;
-    z-index: 3;
+  .intro .primary {
+    gap: 15px;
   }
-
-  .site-hero__product {
-    filter: blur(1.5px) saturate(0.82);
-    left: 50%;
-    opacity: 0.3;
-    position: absolute;
-    top: 35%;
-    transform: translate(-50%, -50%);
-    width: min(380px, 78vw);
-    z-index: 1;
+  .floating {
+    width: 92%;
   }
-
-  .site-hero__dialog {
-    scale: 0.9;
-    width: 100%;
+  .compat img {
+    width: 21px;
+    height: 21px;
   }
-
-  .site-hero__product .hero-widget-dialog {
-    grid-template-rows: auto minmax(140px, 1fr) auto auto;
-    min-height: min(350px, 42dvh);
-  }
-
-  .site-footer__top {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .site-footer__brand {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 800px) and (max-height: 640px) {
-  .site-hero__layout {
-    align-items: flex-start;
-    padding: 5.5rem 0 1.25rem;
-  }
-
-  .site-hero__marquee {
+  .compat .microlabel {
     display: none;
   }
+  .docs {
+    grid-template-columns: 222px minmax(0, 1fr);
+    gap: 4.5vw;
+  }
+  .outline {
+    display: none;
+  }
+  .docgroup a {
+    font-size: 14px;
+  }
+  .words p {
+    font-size: 16px;
+  }
+  .article {
+    padding-top: 40px;
+  }
+  .labheading h1 {
+    font-size: 34px;
+  }
+  .signal {
+    width: 105%;
+  }
+  .installation {
+    grid-template-columns: 0.75fr 1fr;
+    gap: 5%;
+  }
+  .instbox .tabs {
+    gap: 14px;
+  }
+  .comparison {
+    gap: 6%;
+  }
+  .workbench {
+    grid-template-columns: minmax(0, 1fr) 326px;
+  }
+  .config {
+    padding: 22px;
+  }
+  .thumb {
+    height: 64px;
+  }
+  .compat a {
+    font-size: 15px;
+  }
 }
-
-@media (max-width: 640px) {
-  .path-grid,
-  .example-grid,
-  .preset-strip,
-  .customization-playbook,
-  .parts-grid,
-  .use-case-grid,
-  .showcase-section {
+@media (max-width: 990px) {
+  .intro h1 {
+    font-size: 6.75vw;
+  }
+  .navtools {
+    gap: 14px;
+  }
+  .word {
+    font-size: 18px;
+    gap: 8px;
+  }
+  .word img {
+    width: 30px;
+    height: 30px;
+  }
+  .barinner nav {
+    gap: 22px;
+  }
+  .intro p {
+    max-width: 355px;
+    font-size: 16.5px;
+  }
+  .intro .btn {
+    font-size: 14px;
+    min-height: 46px;
+    gap: 8px;
+    padding-inline: 14px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .chat {
+    font-size: 14px;
+  }
+  .chat .feed {
+    padding-inline: 16px;
+  }
+  .chattop {
+    padding-inline: 16px;
+  }
+  .composer {
+    margin-inline: 14px;
+  }
+  .reply .block code {
+    font-size: 12px;
+  }
+  .credits {
+    font-size: 10px;
+    gap: 5px;
+  }
+  .compat a {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .compat img {
+    width: 19px;
+  }
+  .words h2,
+  .comparison .words h2 {
+    font-size: 36px;
+  }
+  .installation {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .installation .words p {
+    max-width: 56ch;
+  }
+  .article {
+    padding-top: 36px;
+  }
+  .docs {
+    gap: 32px;
+    grid-template-columns: 202px minmax(0, 1fr);
+  }
+  .docgroup a {
+    font-size: 13px;
+  }
+  .docgroup a svg {
+    width: 15px;
+  }
+  .framework {
+    justify-content: start;
+    gap: 0 16px;
+  }
+  .framework img {
+    display: none;
+  }
+  .sample {
+    padding: 17px;
+    font-size: 14px;
+  }
+  .canvas {
+    padding-inline: 14px;
+  }
+  .canvas > i {
+    display: none;
+  }
+  .workbench {
+    grid-template-columns: minmax(0, 1fr) 295px;
+  }
+  .swatches button,
+  .custom {
+    height: 24px;
+    width: 24px;
+  }
+  .themes button {
+    gap: 5px;
+  }
+  .config {
+    padding-inline: 17px;
+  }
+}
+@media (max-width: 830px) {
+  :root {
+    --bar: 65px;
+  }
+  .navtools .gh,
+  .navtools i,
+  nav {
+    display: none;
+  }
+  .navtools {
+    gap: 10px;
+  }
+  .burger,
+  .mobgh {
+    display: inline-flex;
+  }
+  nav.open {
+    display: flex;
+    position: absolute;
+    inset: 100% 0 auto;
+    background: #0d1112;
+    padding: 8px var(--gutter) 15px;
+    height: auto;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 28px 48px #0005;
+  }
+  nav a {
+    height: 46px;
+    gap: 8px;
+    font-size: 16px;
+  }
+  nav a[aria-current] {
+    color: var(--mint);
+  }
+  nav a[aria-current]:after {
+    display: none;
+  }
+  .herogrid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 55px;
+    padding: calc(var(--bar) + 67px) 0 64px;
   }
-
-  .install-grid,
-  .recipe-grid,
-  .token-grid {
-    column-count: 1;
+  .intro {
+    text-align: center;
+    padding: 0;
   }
-
-  .parts-grid article,
-  .token-card,
-  .customization-playbook article {
+  .intro .kicker,
+  .actions {
+    justify-content: center;
+  }
+  .intro h1 {
+    font-size: min(11.5vw, 78px);
+    margin: 21px auto;
+  }
+  .intro p {
+    font-size: 17px;
+    max-width: 470px;
+    margin: auto;
+    text-wrap: balance;
+  }
+  .actions {
+    margin-top: 27px;
+    gap: 12px;
+  }
+  .floating {
+    width: min(96%, 430px);
+    transform: rotateX(3deg) rotateY(-7deg) rotateZ(1.2deg);
+  }
+  .shade {
+    background:
+      linear-gradient(#060a09c9, #07110ea6 43%, #08130e38 70%, #070e0cde),
+      radial-gradient(ellipse at 50% 73%, #34ab8766, transparent 68%);
+  }
+  .herogrid .stage {
+    min-height: 430px;
+  }
+  .compat .frame {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px 26px;
+    padding-block: 22px;
+    height: auto;
+  }
+  .compat a {
+    font-size: 14px;
+  }
+  .feature,
+  .installation {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+    max-width: 575px;
+    padding-block: 68px;
+  }
+  .words h2,
+  .comparison .words h2 {
+    font-size: clamp(34px, 6.4vw, 48px);
+  }
+  .words p {
+    max-width: 55ch;
+  }
+  .signal {
+    width: 100%;
+    margin: 0;
+  }
+  .comparison .words {
+    grid-row: 1;
+  }
+  .base .frame {
+    gap: 20px;
+  }
+  .base span {
+    display: none;
+  }
+  .base a:first-child {
+    margin-right: auto;
+  }
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
     min-height: auto;
   }
-
-  .site-footer__top {
+  .lab {
+    padding-top: calc(var(--bar) + 23px);
+    max-width: 650px;
+  }
+  .labheading {
+    margin-bottom: 22px;
+  }
+  .labheading h1 {
+    font-size: 30px;
+  }
+  .labtools,
+  .settings .tabs button {
+    height: 52px;
+  }
+  .canvas {
+    min-height: 548px;
+    padding-block: 38px 47px;
+  }
+  .settings {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+  .config {
+    padding: 22px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
     align-items: start;
+    gap: 20px;
   }
-
-  .example-toolbar {
-    align-items: stretch;
-    flex-direction: column;
+  .config fieldset + fieldset {
+    margin: 0;
   }
-
-  .constructor-controls__panel,
-  .constructor-fields-grid,
-  .constructor-trigger-modes,
-  .constructor-size-grid,
-  .constructor-toggles {
-    grid-template-columns: 1fr;
+  .config fieldset:first-child {
+    grid-row: span 2;
   }
-
-  .constructor-device {
-    min-height: 540px;
+  .presetbuttons {
+    gap: 13px 7px;
   }
-
-  .live-example-page.constructor-device {
-    min-height: 100dvh;
+  .legend {
+    bottom: 15px;
   }
-
-  .constructor-device__open span {
+  .contentfields {
+    display: block;
+  }
+  .docs {
+    display: block;
+    max-width: 680px;
+  }
+  .docs aside {
+    padding: 0;
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    overflow: visible;
+  }
+  .docmobile {
+    display: flex;
+    height: 51px;
+    font-size: 14px;
+    gap: 9px;
+  }
+  .docmobile svg:last-child {
+    margin-left: 5px;
+  }
+  .docmenu {
     display: none;
+    padding: 6px 4px 16px;
+  }
+  .navOpen .docmenu {
+    display: block;
+  }
+  .docgroup a {
+    font-size: 15px;
+    min-height: 42px;
+  }
+  .docgroup {
+    margin-top: 20px;
+  }
+  .article {
+    padding-top: 29px;
+  }
+  .article .lead {
+    font-size: 17px;
+  }
+  .framework {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .callout {
+    padding: 14px;
+  }
+  .find input,
+  .composer input,
+  .hex input,
+  .contentfields input {
+    font-size: 16px;
   }
 }
-
-@media (max-width: 480px) {
-  .site-footer__bottom {
-    flex-direction: column;
-    padding-top: 1rem;
+@media (max-width: 620px) {
+  .config {
+    display: block;
   }
-
-  .site-hero__actions {
-    align-items: stretch;
-    flex-direction: column;
+  .config fieldset + fieldset {
+    margin-top: 22px;
   }
-
-  .constructor-highlight-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 1rem;
-    position: static;
-    width: auto;
+  .swatches {
+    justify-content: flex-start;
+    gap: 16px;
+  }
+  .labheading h1 {
+    font-size: 27px;
+  }
+  .labheading .btn {
+    font-size: 13px;
+    gap: 6px;
+    min-height: 37px;
+    padding-inline: 11px;
+  }
+  .labheading .reset {
+    font-size: 0;
+    gap: 0;
+  }
+  .labheading > div {
+    gap: 0;
+  }
+  .labtools {
+    padding-inline: 13px;
+  }
+  .labtools > span {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .labtools .switcher button {
+    padding-inline: 10px;
+  }
+  .canvas {
+    padding-inline: 13px;
+  }
+  .docs aside {
+    padding: 0;
+  }
+  .article h1 {
+    font-size: 38px;
+  }
+  .article .lead {
+    font-size: 16px;
+  }
+  .article p {
+    font-size: 15px;
+  }
+  .article .callout p {
+    font-size: 14px;
+  }
+  .step h2 {
+    font-size: 21px;
+  }
+  .step h2 span {
+    width: 24px;
+    height: 24px;
+  }
+  .framework,
+  .tabs:not(.framework) {
+    gap: 0 19px;
+    justify-content: start;
+    flex-wrap: nowrap;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+  .tabs button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .codeview .tabs,
+  .instbox .tabs {
+    gap: 12px;
+  }
+  .codeview .tabs button,
+  .instbox .tabs button {
+    font-size: 13px;
+  }
+  .tabs button[aria-pressed='true']:after {
+    bottom: 0;
+  }
+  .article .block code,
+  .codeview .block code,
+  .instbox .block code {
+    font-size: 12px;
+  }
+  .block .line b {
+    margin-right: 14px;
+    min-width: 16px;
+  }
+  .shell pre {
+    padding-left: 13px;
+  }
+  .block.shell .line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .shell code {
+    min-width: 0;
+  }
+  .shell .copy {
+    right: 5px;
+  }
+  .base .frame {
+    font-size: 13px;
+    gap: 13px;
+  }
+  .base a:first-child {
+    font-size: 14px;
+  }
+  .base a {
+    gap: 6px;
+  }
+  .base img {
+    width: 21px;
+  }
+  .codeview {
+    padding: 18px;
+  }
+  .signal {
+    width: 110%;
+    margin: 0 -5%;
+  }
+  .signal text {
+    font-size: 15px;
+  }
+  .testbench {
+    padding: 24px 13px 20px;
+    gap: 17px;
+  }
+  .testbench small {
+    font-size: 11.5px;
+  }
+  .sample {
+    min-height: 266px;
+  }
+  .sample .block code {
+    font-size: 12px;
+  }
+  .words h2 {
+    font-size: clamp(31px, 8.75vw, 42px);
+    margin-block: 18px;
+  }
+  .words .switcher {
+    margin: 19px 0 17px;
+  }
+  .comparison .words h2 {
+    font-size: clamp(28px, 8.1vw, 40px);
+  }
+  .feature,
+  .installation {
+    padding-block: 55px;
+  }
+  .docnext {
+    margin-top: 30px;
+  }
+  .chat .feed {
+    min-height: 0;
+    max-height: 332px;
+  }
+  .modalhead h2 {
+    font-size: 23px;
+  }
+}
+@media (max-width: 485px) {
+  .topbar .barinner {
+    gap: 12px;
+  }
+  .word {
+    font-size: 17px;
+    gap: 8px;
+  }
+  .word img {
+    width: 27px;
+    height: 27px;
+  }
+  .ask {
+    font-size: 13px;
+    padding: 8px 11px;
+    gap: 7px;
+  }
+  .navtools {
+    gap: 7px;
+  }
+  .intro h1 {
+    font-size: 13.25vw;
+  }
+  .intro p {
+    font-size: 16px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .intro .kicker {
+    font-size: 10px;
+  }
+  .actions {
+    gap: 9px;
+    margin-top: 24px;
+  }
+  .actions .btn {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  .herogrid {
+    padding-block: calc(var(--bar) + 48px) 52px;
+    gap: 40px;
+  }
+  .floating {
+    width: 98%;
+  }
+  .chat .chattop {
+    min-height: 53px;
+    padding-block: 11px;
+  }
+  .chattop strong {
+    font-size: 16px;
+  }
+  .chattop > svg {
+    width: 21px;
+    height: 21px;
+  }
+  .chat .feed {
+    padding: 17px 14px 0;
+  }
+  .chat .reply {
+    margin: 14px 0;
+  }
+  .chat .composer {
+    margin: 6px 13px 0;
+    padding: 6px 6px 6px 12px;
+  }
+  .reply .block pre {
+    padding: 10px;
+  }
+  .credits {
+    padding-block: 12px;
+  }
+  .question {
+    font-size: 13.5px;
+    padding-inline: 12px;
+  }
+  .canvas {
+    min-height: 505px;
+  }
+  .model,
+  .phone .model {
+    width: min(100%, 356px);
+  }
+  .phone .model {
+    width: min(96%, 304px);
+  }
+  .phone .chat .feed {
+    min-height: 310px;
+  }
+  .labheading .reset {
+    padding-inline: 9px;
+  }
+  .compat .frame {
+    gap: 0 18px;
+  }
+  .compat a {
+    font-size: 12.5px;
+  }
+  .contentfields label {
+    margin-bottom: 15px;
+  }
+  .swatches {
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .config {
+    padding: 18px;
+  }
+  .chat .reply .block code {
+    font-size: 11.6px;
+  }
+  .chattop .iconbtn {
+    min-width: 30px;
+  }
+  .credits {
+    font-size: 10px;
+  }
+}
+@media (max-width: 374px) {
+  .word {
+    font-size: 15px;
+  }
+  .word img {
+    width: 24px;
+    height: 24px;
+  }
+  .ask {
+    padding: 7px 8px;
+  }
+  .intro .kicker {
+    font-size: 9px;
+  }
+  .actions .btn {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .actions .btn svg {
+    display: none;
+  }
+  .base button {
+    font-size: 0;
+    gap: 0;
+  }
+  .chat .credits a {
+    font-size: 9px;
+  }
+  .credits {
+    gap: 3px;
+  }
+  .chat .credits img,
+  .chat .credits svg {
+    width: 12px;
+    height: 12px;
+  }
+  .settings .config {
+    padding: 13px;
+  }
+  .swatches button,
+  .custom {
+    width: 22px;
+    height: 22px;
+  }
+  .reply .block .line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .reply .block code {
+    min-width: 0;
+  }
+  .themes button {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .labheading h1 {
+    font-size: 23px;
+  }
+  .switcher button {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (min-width: 831px) {
+  .intro p {
+    max-width: 510px;
+  }
+  .herogrid .stage {
+    min-height: 474px;
+  }
+}
+@media (max-width: 460px) {
+  .article .shell code {
+    font-size: 11px;
+  }
+  .article .shell pre {
+    padding-inline: 10px 38px;
+  }
+  .chat {
+    font-size: 14px;
+  }
+  .intro p {
+    text-wrap: balance;
+  }
+  .phone .model {
+    border-radius: 15px;
+  }
+  .article .step .block pre {
+    scrollbar-width: none;
+  }
+  .samplea .block pre {
+    padding-inline: 10px;
+  }
+  .signal text {
+    font-size: 16px;
+  }
+}
+@media (max-width: 365px) {
+  .block:not(.numbered) pre .line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .block:not(.numbered) pre code {
+    min-width: 0;
+  }
+}
+@media (max-width: 620px) {
+  .composer {
+    min-height: 48px;
+  }
+  .article .framework {
+    gap: 12px;
+  }
+  .article .framework button {
+    font-size: 13px;
+  }
+  .article .framework img {
+    display: none;
+  }
+  .contentfields .textlink {
+    margin-top: 12px;
+  }
+  .labheading .reset svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (max-width: 830px) and (min-width: 621px) {
+  .config .swatches {
+    gap: 5px;
+  }
+  .config .swatches button,
+  .custom {
+    width: 22px;
+    height: 22px;
   }
 }

@@ -1,0 +1,282 @@
+<script setup lang="ts">
+import type { Context7Theme, Context7WidgetPreset } from '@desource/context7-widget';
+import { buildLiveExampleUrl, LIVE_EXAMPLE_DEFAULTS, type LiveExampleOptions } from '~/utils/live-example';
+import { snippetFor } from '~/utils/snippets';
+
+useSeoMeta({
+  title: 'Playground · DeSource Context7 Widget',
+  description: 'Preview chat on desktop and mobile, adjust its appearance and copy the setup code for your framework.'
+});
+
+const { stack, stacks } = useIntegrations();
+const dialog = useTemplateRef<HTMLDialogElement>('codeDialog');
+const sections = ['Appearance', 'Content'] as const;
+const presets = [
+  'default',
+  'minimal',
+  'glass',
+  'neo',
+  'terminal',
+  'brutalist'
+] as const satisfies readonly Context7WidgetPreset[];
+const themes = ['light', 'dark', 'auto'] as const satisfies readonly Context7Theme[];
+const swatches = ['#7cffb2', '#54d9ed', '#719cff', '#bb96ff', '#fb83b5', '#ffac70'];
+const defaults: LiveExampleOptions = {
+  ...LIVE_EXAMPLE_DEFAULTS,
+  library: '/owner/repo',
+  title: 'Ask the docs',
+  theme: 'dark',
+  color: '#7cffb2',
+  initialMessage: '',
+  placeholder: '',
+  launcherLabel: '',
+  launcherVariant: 'icon',
+  panelHeight: '',
+  panelWidth: '',
+  position: 'bottom-right',
+  triggerMode: 'none',
+  widgetId: ''
+};
+
+const form = ref({ ...defaults });
+const panel = ref<(typeof sections)[number]>('Appearance');
+const phone = ref(false);
+const bright = ref(false);
+const resetKey = ref(0);
+
+const options = computed(() => ({
+  ...form.value,
+  title: form.value.title.trim() || defaults.title,
+  library: form.value.library.trim() || defaults.library,
+  launcherLabel:
+    form.value.launcherLabel.trim() || (form.value.triggerMode === 'none' ? '' : LIVE_EXAMPLE_DEFAULTS.launcherLabel)
+}));
+const snippet = computed(() => {
+  const { position, triggerMode, launcherVariant, defaultOpen, closeOnOutsideClick, backdrop } = options.value;
+  return snippetFor(stack.value, {
+    ...options.value,
+    position: position === 'bottom-right' ? undefined : position,
+    launcherVariant: triggerMode === 'none' && launcherVariant !== 'icon' ? launcherVariant : undefined,
+    defaultOpen: defaultOpen || undefined,
+    closeOnOutsideClick: closeOnOutsideClick ? undefined : false,
+    backdrop: backdrop || position === 'center' ? backdrop : undefined
+  });
+});
+
+const liveUrl = computed(() => {
+  const { library } = options.value;
+  return buildLiveExampleUrl({
+    ...options.value,
+    library: library === defaults.library ? LIVE_EXAMPLE_DEFAULTS.library : library
+  });
+});
+
+function reset() {
+  form.value = { ...defaults };
+  panel.value = 'Appearance';
+  bright.value = false;
+  phone.value = false;
+  resetKey.value++;
+}
+
+function setHex(event: Event) {
+  const input = event.target as HTMLInputElement;
+  if (/^#[0-9a-f]{6}$/i.test(input.value)) form.value.color = input.value.toLowerCase();
+  input.value = form.value.color.toUpperCase();
+}
+</script>
+
+<template>
+  <main id="main" class="lab workspace">
+    <section class="labheading">
+      <h1>Playground</h1>
+      <div>
+        <button aria-label="Reset" type="button" class="btn reset" @click="reset">
+          <SiteIcon name="reset" :size="16" /> Reset
+        </button>
+        <button class="btn primary" type="button" aria-haspopup="dialog" @click="dialog?.showModal()">
+          <SiteIcon name="code" /> Get code
+        </button>
+      </div>
+    </section>
+    <div class="workbench">
+      <section class="preview" aria-label="Widget preview">
+        <div class="labtools">
+          <span><i aria-hidden="true"></i>Preview</span>
+          <div class="switcher compact" role="group" aria-label="Preview width">
+            <button title="Desktop" type="button" aria-label="Desktop" :aria-pressed="!phone" @click="phone = false">
+              <SiteIcon name="desktop" :size="17" />
+            </button>
+            <button title="Mobile" type="button" aria-label="Mobile" :aria-pressed="phone" @click="phone = true">
+              <SiteIcon name="phone" :size="17" />
+            </button>
+          </div>
+          <div class="tools">
+            <a
+              class="iconbtn"
+              :href="liveUrl"
+              target="_blank"
+              rel="noopener"
+              aria-label="Open live preview in a new tab"
+              title="Open live preview in a new tab"
+              ><SiteIcon name="out" :size="17"
+            /></a>
+            <button
+              class="iconbtn"
+              type="button"
+              title="Change canvas brightness"
+              aria-label="Light canvas"
+              :aria-pressed="bright"
+              @click="bright = !bright"
+            >
+              <SiteIcon :name="bright ? 'moon' : 'sun'" />
+            </button>
+          </div>
+        </div>
+        <div class="canvas" :class="{ bright, phone }" :style="{ '--hue': form.color }">
+          <i v-for="i in 4" :key="i" aria-hidden="true"></i>
+          <div class="model">
+            <WidgetPreview
+              :key="resetKey"
+              :theme="form.theme"
+              :ink="form.color"
+              :name="form.title"
+              :kind="form.preset"
+              :placeholder="form.placeholder"
+              :initial-message="form.initialMessage"
+            />
+          </div>
+          <span class="legend">Sample conversation</span>
+        </div>
+      </section>
+      <section class="settings" aria-label="Widget settings">
+        <div class="tabs" role="group" aria-label="Settings section">
+          <button
+            v-for="section in sections"
+            :key="section"
+            type="button"
+            :aria-pressed="panel === section"
+            @click="panel = section"
+          >
+            {{ section }}
+          </button>
+        </div>
+        <div v-if="panel === 'Appearance'" class="config">
+          <fieldset>
+            <legend>Preset</legend>
+            <div class="presetbuttons">
+              <button
+                v-for="preset in presets"
+                :key="preset"
+                type="button"
+                :aria-pressed="form.preset === preset"
+                @click="form.preset = preset"
+              >
+                <span class="thumb" :class="preset" aria-hidden="true"
+                  ><i><u></u><u></u><u></u></i></span
+                >{{ preset }}
+              </button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Theme</legend>
+            <div class="switcher themes">
+              <button
+                v-for="theme in themes"
+                :key="theme"
+                type="button"
+                :aria-pressed="form.theme === theme"
+                @click="form.theme = theme"
+              >
+                <SiteIcon :name="theme === 'light' ? 'sun' : theme === 'dark' ? 'moon' : 'desktop'" :size="15" />{{
+                  theme
+                }}
+              </button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Accent color</legend>
+            <div class="swatches">
+              <button
+                v-for="color in swatches"
+                :key="color"
+                type="button"
+                :aria-label="'Accent ' + color"
+                :aria-pressed="color === form.color"
+                :style="{ background: color }"
+                @click="form.color = color"
+              >
+                <SiteIcon v-if="form.color === color" name="check" :size="15" />
+              </button>
+              <label class="custom" title="Custom color"
+                ><input v-model="form.color" type="color" aria-label="Custom accent" /><span aria-hidden="true"
+                  >+</span
+                ></label
+              >
+            </div>
+            <div class="hex">
+              <i :style="{ background: form.color }" aria-hidden="true"></i>
+              <input
+                :value="form.color.toUpperCase()"
+                aria-label="Accent hex"
+                maxlength="7"
+                spellcheck="false"
+                @change="setHex"
+                @keydown.enter.prevent="setHex"
+              />
+            </div>
+          </fieldset>
+        </div>
+        <PlaygroundContent v-else v-model="form" :live-url="liveUrl" />
+      </section>
+    </div>
+
+    <dialog ref="codeDialog" aria-labelledby="get-code" class="code" @click.self="dialog?.close()">
+      <div class="codeview">
+        <div class="modalhead">
+          <h2 id="get-code">Get the code</h2>
+          <button aria-label="Close" class="iconbtn" type="button" @click="dialog?.close()">
+            <SiteIcon name="close" />
+          </button>
+        </div>
+        <div class="tabs" role="group" aria-label="Integration">
+          <button v-for="s in stacks" :key="s" type="button" :aria-pressed="s === stack" @click="stack = s">
+            {{ s }}
+          </button>
+        </div>
+        <p>{{ snippet.caption }}</p>
+        <CodeBlock v-if="snippet.command" :source="snippet.command" shell />
+        <CodeBlock :source="snippet.code" :label="snippet.file" numbered />
+        <CodeBlock v-if="snippet.extra" :source="snippet.extra.code" :label="snippet.extra.file" />
+        <NuxtLink class="textlink" to="/docs" @click="dialog?.close()"
+          >Full installation guide <SiteIcon name="arrow" :size="16"
+        /></NuxtLink>
+      </div>
+    </dialog>
+  </main>
+</template>
+
+<style scoped>
+.tools {
+  display: flex;
+  gap: 6px;
+  color: var(--mute);
+}
+
+.tools a {
+  display: flex;
+  justify-content: center;
+}
+
+.model:has(> .btn) {
+  display: flex;
+  justify-content: center;
+  box-shadow: none;
+}
+
+.model > .btn {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+</style>

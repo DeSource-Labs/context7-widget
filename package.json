@@ -43,7 +43,7 @@
     "release:prepare": "node scripts/prepare-github-release.mts",
     "scan:upstream": "node scripts/scan-upstream.mts",
     "benchmark": "pnpm build && node scripts/comparison/run.mts",
-    "comparison:update": "pnpm benchmark && node scripts/comparison/update.mts && prettier --write README.md COMPARISON.md demo/app/utils/comparison.json",
+    "comparison:update": "pnpm benchmark && node scripts/comparison/update.mts && prettier --write README.md COMPARISON.md",
     "size:check": "node scripts/check-bundle-size.mts",
     "test:all": "pnpm test:unit && pnpm test:e2e",
     "test:e2e": "pnpm -r --filter \"./packages/**\" --if-present --stream --workspace-concurrency=1 run test:e2e",
