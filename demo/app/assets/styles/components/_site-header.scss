@@ -1,3 +1,6 @@
+html:has(.topbar) {
+  scrollbar-gutter: stable;
+}
 .topbar {
   height: var(--bar);
   position: fixed;
@@ -102,7 +105,4 @@ nav a[aria-current]::after {
 .burger,
 .mobgh {
   display: none;
-}
-body:has(.workspace) .barinner {
-  width: min(1304px, 100% - clamp(38px, 10vw, 152px));
 }

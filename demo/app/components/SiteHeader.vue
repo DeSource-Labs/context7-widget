@@ -58,6 +58,7 @@ const links = [
 ];
 const github = 'https://github.com/DeSource-Labs/context7-widget';
 const route = useRoute();
+const error = useError();
 const chatOpen = useDocsChat();
 const scrolled = ref(false);
 const menu = ref(false);
@@ -65,6 +66,7 @@ const toggle = useTemplateRef<HTMLButtonElement>('toggle');
 const navigation = useTemplateRef('navigation');
 
 function active(path: string) {
+  if (error.value) return false;
   return path === '/' ? route.path === '/' : route.path === path || route.path.startsWith(path + '/');
 }
 function toggleMenu() {

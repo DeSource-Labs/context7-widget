@@ -1,6 +1,3 @@
-html:has(dialog.code) {
-  scrollbar-gutter: stable;
-}
 :is(html, body):has(dialog.code[open]) {
   overflow: hidden;
   overscroll-behavior: none;

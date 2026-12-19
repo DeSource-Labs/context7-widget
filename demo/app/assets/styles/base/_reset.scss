@@ -92,13 +92,13 @@ h2 {
   background: #a3ffca;
   color: #05150f;
 }
-.frame,
-.barinner,
-.workspace {
+.frame {
   margin-inline: auto;
   width: min(1216px, 100% - var(--gutter) * 2);
 }
+.barinner,
 .workspace {
+  margin-inline: auto;
   width: min(1304px, 100% - clamp(38px, 10vw, 152px));
 }
 .skip {
