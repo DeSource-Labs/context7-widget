@@ -55,7 +55,7 @@
     <div class="seam"></div>
     <WidgetComparison />
     <div class="seam"></div>
-    <section class="frame installation">
+    <section id="installation" class="frame installation">
       <div class="words">
         <div class="kicker">Installation</div>
         <h2>Bring it to your site.</h2>
@@ -77,13 +77,69 @@
         </div>
       </div>
     </section>
+    <div class="seam"></div>
+    <section id="questions" class="frame feature questions" aria-labelledby="questions-title">
+      <div class="words">
+        <h2 id="questions-title">Common questions</h2>
+        <NuxtLink class="textlink" to="/docs">Read the docs <SiteIcon name="arrow" /></NuxtLink>
+      </div>
+      <div>
+        <details v-for="{ question, answer, link, label } in questions" :key="question">
+          <summary>{{ question }} <SiteIcon name="down" /></summary>
+          <p>{{ answer }}</p>
+          <NuxtLink class="textlink" :to="link">{{ label }} <SiteIcon name="arrow" /></NuxtLink>
+        </details>
+      </div>
+    </section>
   </main>
 </template>
 
 <script setup lang="ts">
+import { home } from '#shared/seo';
 import { frameworkLogo, snippetFor } from '~/utils/snippets';
+
+usePageSeo(home);
+
 const { stack, stacks } = useIntegrations();
 const editor = ref(false);
 const script = snippetFor('Script', { theme: '', preset: '', color: '' });
 const quick = computed(() => snippetFor(stack.value));
+
+const questions = [
+  {
+    question: 'How does DeSource differ from the official Context7 widget?',
+    answer:
+      'Context7 still searches your docs and generates the answers. DeSource Labs maintains an independent, MIT-licensed interface with six presets, custom triggers and copy buttons for code and Markdown.',
+    link: '/docs/upgrade',
+    label: 'Switch from the official script'
+  },
+  {
+    question: 'Can I use any library listed on Context7?',
+    answer:
+      'Website chat requires a library you’ve claimed. Enable chat in your library’s admin settings and add each domain where you plan to show the widget.',
+    link: '/docs/context7',
+    label: 'Set up your library'
+  },
+  {
+    question: 'Where do visitors’ questions go?',
+    answer:
+      'The browser sends your library ID and the current conversation directly to Context7. The widget keeps the conversation in memory. DeSource Labs doesn’t proxy chat requests.',
+    link: 'https://github.com/DeSource-Labs/context7-widget/blob/main/docs/INTEGRATION.md#data-flow-and-privacy',
+    label: 'Review the data flow'
+  },
+  {
+    question: 'Can I load chat only when someone clicks Help?',
+    answer:
+      'Yes. Keep your own help button on the page and load the widget on the first click. Leave it mounted when closed so readers can pick up the conversation.',
+    link: '/docs/lazy',
+    label: 'See lazy loading examples'
+  },
+  {
+    question: 'Do I need the widget to use Context7 in my editor?',
+    answer:
+      'No. Connect your coding assistant to Context7 and ask it to look up a library by name or ID. The widget is for visitors to your website.',
+    link: '/docs/assistant',
+    label: 'Try a prompt'
+  }
+];
 </script>

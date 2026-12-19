@@ -1,5 +1,5 @@
 <template>
-  <section class="frame feature comparison" aria-labelledby="comparison-title">
+  <section id="comparison" class="frame feature comparison" aria-labelledby="comparison-title">
     <div class="testbench">
       <div class="switcher compact" role="group" aria-label="Compare widgets">
         <button type="button" :aria-pressed="!enhanced" @click="enhanced = false">Official</button>

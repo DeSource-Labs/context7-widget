@@ -9,8 +9,8 @@
         <div class="kicker"><i class="stripes"></i>AI docs chat by DeSource Labs</div>
         <h1>Go straight to<br /><em>the source.</em></h1>
         <p>
-          Let visitors ask questions on your site. Context7 answers from your docs. DeSource lets you style the chat and
-          use your own help button.
+          The DeSource Context7 Widget adds AI chat to your site. Context7 answers from your docs. Use your own colors
+          and help button.
         </p>
         <div id="hero-actions" class="actions">
           <NuxtLink class="btn primary" to="/docs">Get started <SiteIcon name="arrow" :size="18" /></NuxtLink

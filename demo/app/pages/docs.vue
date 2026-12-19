@@ -124,10 +124,7 @@ const navOpen = ref(false);
 const search = ref('');
 const field = useTemplateRef<HTMLInputElement>('field');
 
-useSeoMeta({
-  title: () => page.value.title + ' · DeSource Context7 Widget',
-  description: () => page.value.lead
-});
+usePageSeo(page);
 
 const matches = computed(() => {
   const term = search.value.trim().toLowerCase();

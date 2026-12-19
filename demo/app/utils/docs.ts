@@ -1,3 +1,4 @@
+import { documentation, type SitePage } from '#shared/seo';
 import { snippetFor, type Stack } from './snippets';
 
 export interface GuideStep {
@@ -10,29 +11,22 @@ export interface GuideStep {
   reference?: 'variables' | 'parts' | 'recipes';
 }
 
-interface Guide {
-  path: string;
-  title: string;
+interface Guide extends SitePage {
   icon: string;
   group: 'Getting started' | 'Guides' | 'Customization';
-  lead: string;
   steps?: GuideStep[];
 }
 
 export const guides: Guide[] = [
   {
-    path: '/docs',
-    title: 'Installation',
+    ...documentation.installation,
     icon: 'box',
-    group: 'Getting started',
-    lead: 'Add the DeSource Context7 Widget to your site with a script tag or a package for your framework.'
+    group: 'Getting started'
   },
   {
-    path: '/docs/context7',
-    title: 'Connect your library',
+    ...documentation.context7,
     icon: 'book',
     group: 'Getting started',
-    lead: 'Let visitors ask questions about a library you own.',
     steps: [
       {
         title: 'Claim the library',
@@ -41,22 +35,24 @@ export const guides: Guide[] = [
       },
       {
         title: 'Enable chat',
-        body: 'Open your library settings, enable the chat widget and add your site to Allowed domains. Include any preview domains you plan to test.'
+        body: 'In your library’s Admin panel, open Chat and enable the widget. Add your production and preview domains to Allowed domains, then save.'
       },
       {
         title: 'Set the library ID',
         body: 'Copy the library ID from Context7. Replace /owner/repo in your installation code with that ID.',
         source: '/owner/repo',
         label: 'Library ID'
+      },
+      {
+        title: 'Why is my domain not authorized?',
+        body: 'Check the hostname of the page that opened chat. Allowing example.com does not cover docs.example.com. Add the exact hostname in Chat, save and check that the widget uses the same library ID.'
       }
     ]
   },
   {
-    path: '/docs/upgrade',
-    title: 'Replace the script',
+    ...documentation.upgrade,
     icon: 'reset',
     group: 'Getting started',
-    lead: 'Keep the library ID and the domains you already allow on Context7.',
     steps: [
       {
         title: 'Replace the script URL',
@@ -72,11 +68,9 @@ export const guides: Guide[] = [
     ]
   },
   {
-    path: '/docs/triggers',
-    title: 'Custom triggers',
+    ...documentation.triggers,
     icon: 'cursor',
     group: 'Guides',
-    lead: 'Open the widget from a button that already belongs to your site.',
     steps: [
       {
         title: 'Choose the button',
@@ -98,11 +92,9 @@ export const guides: Guide[] = [
     ]
   },
   {
-    path: '/docs/lazy',
-    title: 'Lazy loading',
+    ...documentation.lazy,
     icon: 'layers',
     group: 'Guides',
-    lead: 'Show the help button immediately. Download the chat panel and its styles when someone first opens it.',
     steps: [
       { title: 'Load on first interaction' },
       {
@@ -112,33 +104,29 @@ export const guides: Guide[] = [
     ]
   },
   {
-    path: '/docs/assistant',
-    title: 'Use with a coding assistant',
+    ...documentation.assistant,
     icon: 'terminal',
     group: 'Guides',
-    lead: 'Use the same library documentation in your coding assistant.',
     steps: [
       {
         title: 'Connect Context7',
-        body: 'Follow the setup guide for your coding assistant. You can use Context7 in your editor without installing the widget on a website.',
+        body: 'Choose your assistant in the Context7 setup guide and follow its instructions to connect the Context7 MCP server.',
         link: { href: 'https://context7.com/docs/overview', text: 'Context7 setup' }
       },
       {
         title: 'Try a prompt',
-        body: 'Describe the task, name the library and ask your assistant to check the documentation.',
-        source: `Use Context7 to check the DeSource Context7 Widget docs.
-Add its Nuxt module and wire it to my existing help button.
-Use the library ID /owner/repo and match my site’s colors.`,
+        body: 'Give your assistant the documentation source and your own library ID. Replace /owner/repo below with the library your visitors will ask about.',
+        source: `Use Context7 to read /desource-labs/context7-widget.
+Install the Nuxt module and use my existing #help button.
+Set the widget library to /owner/repo.`,
         label: 'Example prompt'
       }
     ]
   },
   {
-    path: '/docs/presets',
-    title: 'Themes and presets',
+    ...documentation.presets,
     icon: 'contrast',
     group: 'Customization',
-    lead: 'Choose a starting point for the panel, messages and controls.',
     steps: [
       {
         title: 'Pick a preset',
@@ -165,11 +153,9 @@ Use the library ID /owner/repo and match my site’s colors.`,
     ]
   },
   {
-    path: '/docs/css',
-    title: 'CSS variables',
+    ...documentation.css,
     icon: 'code',
     group: 'Customization',
-    lead: 'Match the panel to your site with CSS custom properties.',
     steps: [
       {
         title: 'Style the widget',
@@ -191,11 +177,9 @@ Use the library ID /owner/repo and match my site’s colors.`,
     ]
   },
   {
-    path: '/docs/parts',
-    title: 'Shadow parts',
+    ...documentation.parts,
     icon: 'panes',
     group: 'Customization',
-    lead: 'Style individual elements with public selectors that stay stable across updates.',
     steps: [
       {
         title: 'Custom element',

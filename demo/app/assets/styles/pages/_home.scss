@@ -212,3 +212,44 @@
   line-height: 1.55;
   color: var(--mute);
 }
+.questions {
+  align-items: start;
+  h2 {
+    margin: 10px 0 0;
+    text-wrap: balance;
+  }
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    font-size: clamp(17px, 1.4vw, 20px);
+    font-weight: 550;
+    line-height: 1.4;
+    text-wrap: balance;
+    margin-inline: -10px;
+    padding: 20px 10px;
+    outline-offset: -4px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover,
+  details[open] summary {
+    color: var(--mint);
+  }
+  details[open] svg.icon-down {
+    rotate: 180deg;
+  }
+  p {
+    color: var(--mute);
+    line-height: 1.6;
+  }
+  details .textlink {
+    margin-block: 14px 22px;
+  }
+}

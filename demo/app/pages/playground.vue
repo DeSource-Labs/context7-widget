@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import type { Context7Theme, Context7WidgetPreset } from '@desource/context7-widget';
+import { playground } from '#shared/seo';
 import { buildLiveExampleUrl, LIVE_EXAMPLE_DEFAULTS, type LiveExampleOptions } from '~/utils/live-example';
 import { snippetFor } from '~/utils/snippets';
 
-useSeoMeta({
-  title: 'Playground · DeSource Context7 Widget',
-  description: 'Preview chat on desktop and mobile, adjust its appearance and copy the setup code for your framework.'
-});
+usePageSeo(playground);
 
 const { stack } = useIntegrations();
 const dialog = useTemplateRef<HTMLDialogElement>('codeDialog');
