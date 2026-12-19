@@ -6,7 +6,7 @@
     <div class="shade"></div>
     <div class="frame herogrid">
       <div class="intro">
-        <div class="kicker"><i class="stripes"></i>AI docs chat by DeSource Labs</div>
+        <div class="kicker">AI docs chat by DeSource Labs</div>
         <h1>Go straight to<br /><em>the source.</em></h1>
         <p>
           The DeSource Context7 Widget adds AI chat to your site. Context7 answers from your docs. Use your own colors

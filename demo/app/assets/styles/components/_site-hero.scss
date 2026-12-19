@@ -53,14 +53,6 @@
   align-items: center;
   gap: 12px;
 }
-.stripes {
-  display: inline-block;
-  width: 30px;
-  height: 13px;
-  transform: skew(-26deg);
-  background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px);
-  margin-left: 3px;
-}
 .intro h1 {
   font-size: clamp(58px, 6.58vw, 100px);
   font-weight: 595;
