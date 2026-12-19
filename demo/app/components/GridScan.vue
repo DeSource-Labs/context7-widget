@@ -418,9 +418,13 @@ const setupAnimation = () => {
     return;
   }
 
+  const resolution = new THREE.Vector3(
+    container.clientWidth,
+    container.clientHeight,
+    Math.min(window.devicePixelRatio, 2)
+  );
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.setDrawingBufferSize(resolution.x, resolution.y, resolution.z);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.autoClear = false;
@@ -442,9 +446,7 @@ const setupAnimation = () => {
   let leaveTimer: number | null = null;
 
   const uniforms = {
-    iResolution: {
-      value: new THREE.Vector3(container.clientWidth, container.clientHeight, renderer.getPixelRatio())
-    },
+    iResolution: { value: resolution },
     iTime: { value: 0 },
     uSkew: { value: new THREE.Vector2(0, 0) },
     uTilt: { value: 0 },
@@ -568,9 +570,10 @@ const setupAnimation = () => {
   const resizeObserver = new ResizeObserver(() => {
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
-    renderer.setSize(width, height);
-    uniforms.iResolution.value.set(width, height, renderer.getPixelRatio());
-    composer?.setSize(width, height);
+    if (width === resolution.x && height === resolution.y) return;
+    resolution.set(width, height, resolution.z);
+    if (composer) composer.setSize(width, height, false);
+    else renderer.setSize(width, height, false);
   });
 
   container.addEventListener('mousemove', onMouseMove);

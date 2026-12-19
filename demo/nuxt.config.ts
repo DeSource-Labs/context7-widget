@@ -2,6 +2,8 @@ import { defineNuxtConfig } from 'nuxt/config';
 import { firefoxViewportBootstrap } from './app/lib/firefox-viewport';
 import { defaultSiteUrl, publicPages } from './shared/seo';
 
+const staticAssets = { headers: { 'cache-control': 'public, max-age=2592000' } }; // 30 days
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-07-15',
   modules: ['./modules/lazy-loading-snippets', '@desource/context7-widget-nuxt'],
@@ -9,6 +11,22 @@ export default defineNuxtConfig({
   css: ['~/assets/styles/main.scss'],
   devtools: { enabled: false },
   ssr: true,
+  features: { inlineStyles: true },
+  routeRules: {
+    '/img/**': staticAssets,
+    '/logo/**': staticAssets,
+    '/fonts/**': staticAssets
+  },
+  hooks: {
+    'build:manifest'(manifest) {
+      // Let the hero check the visitor's motion preference before fetching WebGL.
+      const grid = manifest['components/GridScan.vue'];
+      if (grid) grid.prefetch = false;
+    }
+  },
+  experimental: {
+    defaults: { nuxtLink: { prefetchOn: { interaction: true, visibility: false } } }
+  },
   runtimeConfig: {
     public: { siteUrl: defaultSiteUrl, siteIndexable: process.env.VERCEL_ENV !== 'preview' }
   },
@@ -36,6 +54,7 @@ export default defineNuxtConfig({
     }
   },
   nitro: {
+    compressPublicAssets: true,
     hooks: {
       'prerender:config'(config) {
         // A Vercel build can otherwise reuse HTML and crawler files from a previous Node build.

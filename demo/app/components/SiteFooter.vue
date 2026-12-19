@@ -2,7 +2,7 @@
   <footer class="base">
     <div class="frame">
       <a href="https://desourcelabs.com" target="_blank" rel="noopener noreferrer"
-        ><img src="/logo/android-chrome-192x192.png" width="25" height="25" alt="" />DeSource Labs</a
+        ><img src="/img/desource.webp" width="25" height="25" alt="" />DeSource Labs</a
       >
       <span>Open source · MIT</span>
       <a href="https://github.com/DeSource-Labs/context7-widget" target="_blank" rel="noopener noreferrer"

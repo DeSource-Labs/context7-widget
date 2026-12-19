@@ -31,6 +31,8 @@
   </section>
 </template>
 <script setup lang="ts">
+useHead({ link: [{ rel: 'preload', as: 'image', href: '/img/grid.webp', fetchpriority: 'high' }] });
+
 const hero = useTemplateRef('hero');
 const chatOpen = ref(true);
 
@@ -73,7 +75,7 @@ onMounted(() => {
   const syncMotion = () => {
     motionAllowed.value = !preference.matches;
   };
-  syncMotion();
+  onNuxtReady(syncMotion);
   preference.addEventListener('change', syncMotion);
   stopMotionListener = () => preference.removeEventListener('change', syncMotion);
 });

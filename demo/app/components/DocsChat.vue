@@ -24,7 +24,7 @@ function onError({ question }: Context7WidgetErrorEventDetail) {
     theme="dark"
     preset="glass"
     color="#7cffb2"
-    header-icon="/logo/android-chrome-192x192.png"
+    header-icon="/img/desource.webp"
     expandable
     initial-message="What would you like to know about the DeSource Context7 Widget?"
     :suggestions="['How do I install the widget?', 'Can I use my own button?', 'How do I customize the theme?']"

@@ -41,7 +41,7 @@ const settings = computed<Context7WidgetProps>(() => {
       preset: 'glass',
       color: '#7cffb2',
       expandable: true,
-      headerIcon: '/logo/android-chrome-192x192.png',
+      headerIcon: '/img/desource.webp',
       placeholder: 'Ask about the widget…'
     };
   }

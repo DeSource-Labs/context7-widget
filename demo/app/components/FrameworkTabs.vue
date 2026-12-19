@@ -34,7 +34,7 @@ function stepStack(event: KeyboardEvent, index: number) {
       @click="stack = item"
       @keydown="stepStack($event, index)"
     >
-      <img :src="frameworkLogo(item)" width="17" height="17" alt="" />
+      <img :src="frameworkLogo(item)" width="17" height="17" loading="lazy" alt="" />
       <span>{{ item }}</span>
     </button>
   </div>

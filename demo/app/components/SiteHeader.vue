@@ -2,7 +2,7 @@
   <header class="topbar" :class="{ filled: scrolled || route.path !== '/' || menu }" @keydown.esc="closeMenu">
     <div class="barinner">
       <NuxtLink class="word" to="/" aria-label="Context7 Widget home" @click="menu = false">
-        <img src="/logo/android-chrome-192x192.png" alt="" width="33" height="33" />
+        <img src="/img/desource.webp" alt="" width="33" height="33" />
         <strong>Context7 <span>Widget</span></strong>
       </NuxtLink>
       <nav id="navigation" ref="navigation" aria-label="Main navigation" :class="{ open: menu }">

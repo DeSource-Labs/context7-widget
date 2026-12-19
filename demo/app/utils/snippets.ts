@@ -6,7 +6,7 @@ export type Stack = (typeof integrationStacks)[number];
 const logoKeys: Partial<Record<Stack, string>> = { Script: 'js', TypeScript: 'ts' };
 
 export function frameworkLogo(stack: Stack): string {
-  return `/img/${logoKeys[stack] ?? stack.toLowerCase()}.png`;
+  return `/img/${logoKeys[stack] ?? stack.toLowerCase()}.webp`;
 }
 
 type SnippetSettings = Partial<Omit<LiveExampleOptions, 'preset' | 'theme' | 'headerIcon'>> & {
