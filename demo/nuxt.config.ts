@@ -1,4 +1,5 @@
 import { defineNuxtConfig } from 'nuxt/config';
+import { firefoxViewportBootstrap } from './app/lib/firefox-viewport';
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-07-15',
@@ -12,6 +13,7 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'en' },
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1',
+      script: [{ key: 'firefox-viewport', innerHTML: firefoxViewportBootstrap }],
       title: 'DeSource Context7 Widget · Go straight to the source',
       meta: [
         {

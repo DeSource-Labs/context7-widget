@@ -17,7 +17,10 @@ input {
   padding: 0;
 }
 html {
-  scroll-padding-top: calc(var(--bar) + 24px);
+  // Keep height breakpoints and layout on the same viewport as the browser bars move.
+  container: viewport / size;
+  height: var(--vh-100);
+  scroll-padding-block: var(--bar) 8px;
 }
 a {
   color: inherit;
@@ -51,9 +54,13 @@ button:hover,
 a:hover {
   color: var(--mint);
 }
-:focus-visible {
+:where(:focus-visible, :is(.find, .hex, .custom):has(input:focus-visible)) {
   outline: 2px solid var(--mint);
   outline-offset: 3px;
+  scroll-margin-block: 6px;
+}
+:where(a, button, summary):focus-visible {
+  border-radius: 5px;
 }
 svg,
 img {

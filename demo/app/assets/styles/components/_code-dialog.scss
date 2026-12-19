@@ -67,10 +67,6 @@ dialog.code::backdrop {
   position: relative;
   padding-inline: var(--inset);
 }
-.codeoptions .framework button {
-  outline-offset: -3px;
-  border-radius: 6px;
-}
 .codeoptions .install {
   margin-top: var(--edge);
   background: #0a1010;
@@ -89,7 +85,18 @@ dialog.code::backdrop {
   display: flex;
   flex-direction: column;
   padding: calc(var(--edge) + 2px) var(--inset);
-  outline-offset: -3px;
+  outline: none;
+}
+// Draw above the scrolling code and the glass edges of the visible grid row.
+dialog.code:has(.codeview:focus-visible)::after {
+  content: '';
+  position: absolute;
+  grid-area: 3 / 1;
+  inset: 2px;
+  z-index: 2;
+  pointer-events: none;
+  border: 2px solid var(--mint);
+  border-radius: 8px;
 }
 .codeview p {
   font-size: clamp(14px, 2vmin, 15px);
@@ -123,6 +130,7 @@ dialog.code::backdrop {
   min-height: clamp(52px, 8dvh, 62px);
   border-top: 1px solid var(--line);
   background: #86f8bc08;
+  border-radius: 0 0 16px 16px;
   outline-offset: -4px;
 }
 .codeguide:hover {
@@ -187,6 +195,9 @@ dialog.code::backdrop {
   }
   .codeview {
     overflow: visible;
+  }
+  dialog.code:has(.codeview:focus-visible)::after {
+    grid-row: 2;
   }
   .codeview .block pre {
     padding-block: 10px;

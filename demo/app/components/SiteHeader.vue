@@ -5,7 +5,7 @@
         <img src="/logo/android-chrome-192x192.png" alt="" width="33" height="33" />
         <strong>Context7 <span>Widget</span></strong>
       </NuxtLink>
-      <nav id="navigation" aria-label="Main navigation" :class="{ open: menu }">
+      <nav id="navigation" ref="navigation" aria-label="Main navigation" :class="{ open: menu }">
         <NuxtLink
           v-for="link in links"
           :key="link.path"
@@ -41,7 +41,7 @@
           aria-label="Toggle navigation"
           aria-controls="navigation"
           :aria-expanded="menu"
-          @click="menu = !menu"
+          @click="toggleMenu"
         >
           <SiteIcon :name="menu ? 'close' : 'menu'" :size="22" />
         </button>
@@ -62,9 +62,14 @@ const chatOpen = useDocsChat();
 const scrolled = ref(false);
 const menu = ref(false);
 const toggle = useTemplateRef<HTMLButtonElement>('toggle');
+const navigation = useTemplateRef('navigation');
 
 function active(path: string) {
   return path === '/' ? route.path === '/' : route.path === path || route.path.startsWith(path + '/');
+}
+function toggleMenu() {
+  menu.value = !menu.value;
+  if (menu.value) nextTick(() => navigation.value?.querySelector('a')?.focus());
 }
 function closeMenu() {
   if (!menu.value) return;

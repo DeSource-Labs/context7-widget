@@ -42,6 +42,7 @@ function stepStack(event: KeyboardEvent, index: number) {
 
 <style scoped>
 .framework {
+  --focus-inset: 2px;
   container-type: inline-size;
   flex-wrap: nowrap;
   justify-content: space-between;
@@ -68,6 +69,7 @@ function stepStack(event: KeyboardEvent, index: number) {
 @media (min-width: 831px) {
   @container (min-width: 500px) {
     .framework button {
+      --focus-inset: -6px;
       flex: none;
     }
     .framework span {

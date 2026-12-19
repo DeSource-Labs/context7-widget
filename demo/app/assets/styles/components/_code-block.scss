@@ -32,6 +32,7 @@
   border-radius: 2px;
 }
 .copy {
+  outline-offset: -1px;
   position: absolute;
   right: 9px;
   top: 6px;
@@ -43,6 +44,17 @@
 }
 .copy small {
   font-size: 11px;
+}
+.block pre,
+.context7-widget .c7-code-block pre,
+.context7-widget .c7-messages {
+  outline-offset: -3px;
+}
+.context7-widget .c7-code-block pre:focus-visible {
+  outline-color: currentColor;
+}
+.install .manager select {
+  outline-offset: 1px;
 }
 .block pre {
   padding: 17px 20px;

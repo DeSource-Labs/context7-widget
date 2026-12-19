@@ -15,7 +15,7 @@
   align-items: center;
 }
 .compat .frame {
-  height: clamp(100px, 13svh, 130px);
+  height: clamp(100px, var(--vh) * 13, 130px);
   justify-content: space-between;
   gap: 14px;
 }

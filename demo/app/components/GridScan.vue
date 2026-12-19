@@ -565,19 +565,19 @@ const setupAnimation = () => {
     );
   };
 
-  const onResize = (): void => {
+  const resizeObserver = new ResizeObserver(() => {
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
     renderer.setSize(width, height);
     uniforms.iResolution.value.set(width, height, renderer.getPixelRatio());
     composer?.setSize(width, height);
-  };
+  });
 
   container.addEventListener('mousemove', onMouseMove);
   container.addEventListener('mouseenter', onMouseEnter);
   container.addEventListener('mouseleave', onMouseLeave);
   container.addEventListener('click', onClick);
-  window.addEventListener('resize', onResize);
+  resizeObserver.observe(container);
 
   const unwatchProps = watch(
     [
@@ -675,7 +675,6 @@ const setupAnimation = () => {
     }
   };
 
-  onResize();
   rafId = requestAnimationFrame(tick);
 
   cleanupAnimation = () => {
@@ -692,7 +691,7 @@ const setupAnimation = () => {
     container.removeEventListener('mouseenter', onMouseEnter);
     container.removeEventListener('mouseleave', onMouseLeave);
     container.removeEventListener('click', onClick);
-    window.removeEventListener('resize', onResize);
+    resizeObserver.disconnect();
     unwatchProps();
 
     material.dispose();

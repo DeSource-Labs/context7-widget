@@ -93,7 +93,16 @@ useHead(() => ({
 
 <style scoped>
 .live-example-page {
-  min-height: 100dvh;
+  isolation: isolate;
+  min-height: var(--vh-100);
+  padding: clamp(1.5rem, 5vw, 6rem);
+}
+.live-example-page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  height: var(--vh-cover, 100lvh);
   background:
     radial-gradient(
       ellipse at center,
@@ -102,7 +111,6 @@ useHead(() => ({
     ),
     radial-gradient(circle, var(--grid-dot, #ffffff18) 1px, transparent 1px) center/18px 18px,
     var(--bg);
-  padding: clamp(1.5rem, 5vw, 6rem);
 }
 .embedded {
   padding: 18px;
@@ -131,7 +139,7 @@ useHead(() => ({
 .embedded .constructor-doc {
   padding-block: 6px;
 }
-@media (max-height: 400px) {
+@container viewport (max-height: 400px) {
   .embedded .constructor-doc {
     display: flex;
     align-items: center;

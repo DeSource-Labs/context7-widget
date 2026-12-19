@@ -174,7 +174,7 @@
   .mobgh {
     display: inline-flex;
   }
-  nav.open {
+  .barinner nav.open {
     overflow-y: auto;
     max-height: calc(100dvh - var(--bar));
     display: flex;
@@ -190,6 +190,7 @@
     box-shadow: 0 28px 48px #0005;
   }
   nav a {
+    flex: none;
     height: 46px;
     gap: 8px;
     font-size: 16px;
@@ -237,7 +238,7 @@
       radial-gradient(ellipse at 50% 73%, #34ab8766, transparent 68%);
   }
   .chat-closed .herogrid {
-    min-height: min(78svh, 560px);
+    min-height: min(var(--vh) * 78, 560px);
   }
   .chat-closed .shade {
     background: linear-gradient(#060a09c9, #050d0bba 72%, #070e0cde);
@@ -537,8 +538,8 @@
   }
 }
 
-@media (max-height: 520px) {
-  :root {
+@container viewport (max-height: 520px) {
+  body {
     --bar: 52px;
   }
   body:has(.lab) .topbar {
@@ -550,7 +551,7 @@
     gap: 26px;
   }
   .intro h1 {
-    font-size: clamp(34px, 12svh, 58px);
+    font-size: clamp(34px, var(--vh) * 12, 58px);
     margin-block: 12px;
   }
   .intro p {

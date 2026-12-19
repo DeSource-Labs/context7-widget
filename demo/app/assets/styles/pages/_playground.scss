@@ -1,3 +1,6 @@
+html:has(.lab) {
+  scroll-padding-bottom: 20px;
+}
 .lab {
   padding-top: calc(var(--bar) + 34px);
   padding-bottom: 36px;
@@ -19,6 +22,7 @@
   gap: 8px;
 }
 .labheading .btn {
+  outline-offset: 1px;
   font-size: 14px;
   min-height: 39px;
   gap: 9px;
@@ -33,7 +37,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(322px, 27vw, 374px);
   --toolbar: 60px;
-  height: clamp(440px, 100svh - var(--bar) - 125px, 900px);
+  height: clamp(440px, var(--vh-100) - var(--bar) - 125px, 900px);
   grid-template-rows: var(--toolbar) minmax(0, 1fr);
   background: #0f1214;
   border-radius: 14px;
@@ -146,6 +150,12 @@
 .model [aria-haspopup='dialog'] {
   max-width: 100%;
 }
+:is(.model, .live-example-page) [aria-haspopup='dialog']:focus-visible {
+  outline-color: var(--mint);
+}
+.canvas.bright [aria-haspopup='dialog']:focus-visible {
+  outline-color: #036545;
+}
 .model .c7-launcher-label {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -183,7 +193,6 @@
   gap: 25px;
 }
 .workbench > .tabs button {
-  outline-offset: -3px;
   height: calc(var(--toolbar) - 1px);
   font-size: 14px;
   font-weight: 560;
@@ -192,9 +201,14 @@
   height: 100%;
   padding: 24px clamp(16px, 1.8vw, 25px);
   overflow-y: auto;
+  scroll-padding-block: 24px;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: #59635e transparent;
+}
+// Browsers can scroll just the caret into view instead of the entire textarea.
+.contentfields:has(textarea:focus-visible) {
+  scroll-padding-block: 5.5rem;
 }
 .config fieldset {
   padding: 0;
@@ -225,7 +239,7 @@
 }
 .thumb {
   width: 100%;
-  height: clamp(56px, 7.8svh, 69px);
+  height: clamp(56px, var(--vh) * 7.8, 69px);
   background: #1a1d20;
   display: grid;
   place-items: center;
@@ -371,6 +385,7 @@
   stroke-width: 2.5;
 }
 .swatches button[aria-pressed='true'] {
+  outline-offset: 5px;
   box-shadow:
     0 0 0 2px #101516,
     0 0 0 3.5px #d9e5df;
@@ -391,9 +406,6 @@
   opacity: 0;
   cursor: pointer;
 }
-.custom:focus-within {
-  outline: 2px solid var(--mint);
-}
 .hex,
 .contentfields input {
   margin-top: 16px;
@@ -413,9 +425,6 @@
 .hex input {
   flex: 1;
   outline: none;
-}
-.hex:focus-within {
-  border-color: var(--mint);
 }
 .contentfields label {
   display: block;
@@ -464,7 +473,7 @@
   .workbench {
     --toolbar: 52px;
     grid-template-columns: minmax(0, 1fr);
-    height: clamp(425px, 100svh - var(--bar) - 94px, 820px);
+    height: clamp(425px, var(--vh-100) - var(--bar) - 94px, 820px);
   }
   .canvas {
     padding: 16px 12px 40px;
@@ -509,7 +518,7 @@
     padding-inline: 11px;
   }
   .labheading > div {
-    gap: 2px;
+    gap: 4px;
   }
   .labheading .reset {
     font-size: 0;
@@ -559,7 +568,7 @@
     font-size: 12px;
   }
 }
-@media (max-height: 720px) {
+@container viewport (max-height: 720px) {
   .lab {
     padding-top: calc(var(--bar) + 14px);
   }
@@ -585,41 +594,43 @@
     margin-bottom: 9px;
   }
 }
-@media (max-height: 520px) {
+@container viewport (max-height: 520px) {
   .workbench {
-    height: min(100svh, 415px);
+    height: min(var(--vh-100), 415px);
   }
   .labheading .btn {
     min-height: 36px;
   }
 }
 
-@media (min-width: 565px) and (max-width: 830px) and (max-height: 520px) {
-  .workbench {
-    position: relative;
-  }
-  .workbench > .tabs {
-    justify-content: start;
-    padding-left: 16px;
-    gap: 18px;
-  }
-  .labtools {
-    position: absolute;
-    inset: 0 0 auto auto;
-    padding: 0 12px;
-    gap: 12px;
-  }
-  .labtools > span {
-    display: none;
-  }
-  .labtools .switcher {
-    position: static;
-    transform: none;
-  }
-  .canvas {
-    padding-block: 10px 30px;
-  }
-  .legend {
-    bottom: 7px;
+@media (min-width: 565px) and (max-width: 830px) {
+  @container viewport (max-height: 520px) {
+    .workbench {
+      position: relative;
+    }
+    .workbench > .tabs {
+      justify-content: start;
+      padding-left: 16px;
+      gap: 18px;
+    }
+    .labtools {
+      position: absolute;
+      inset: 0 0 auto auto;
+      padding: 0 12px;
+      gap: 12px;
+    }
+    .labtools > span {
+      display: none;
+    }
+    .labtools .switcher {
+      position: static;
+      transform: none;
+    }
+    .canvas {
+      padding-block: 10px 30px;
+    }
+    .legend {
+      bottom: 7px;
+    }
   }
 }

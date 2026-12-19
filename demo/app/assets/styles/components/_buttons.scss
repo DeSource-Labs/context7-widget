@@ -68,6 +68,7 @@
   border-radius: 9px;
 }
 .switcher button {
+  outline-offset: 0;
   color: #aab4b3;
   font-size: 14px;
   font-weight: 510;
@@ -115,4 +116,19 @@
 }
 .tabs button:hover {
   color: var(--title);
+}
+
+// Frame the label without clipping the ring or covering the active underline.
+:is(nav a, .tabs button, .docmobile):focus-visible {
+  position: relative;
+  outline: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: max(3px, 50% - 18px) var(--focus-inset, -7px);
+    border: 2px solid var(--mint);
+    border-radius: 7px;
+    pointer-events: none;
+  }
 }

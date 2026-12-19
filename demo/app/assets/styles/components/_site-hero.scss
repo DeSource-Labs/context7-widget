@@ -24,12 +24,12 @@
     radial-gradient(ellipse at 73% 51%, #12887046 1%, transparent 51%);
 }
 .herogrid {
-  --hero-chat-height: clamp(236px, 100svh - var(--bar) - 36px, 475px);
+  --hero-chat-height: clamp(236px, var(--vh-100) - var(--bar) - 36px, 475px);
   display: grid;
   grid-template-columns: 1.08fr 0.92fr;
   align-items: center;
   gap: 4%;
-  min-height: clamp(688px, 87svh, 886px);
+  min-height: clamp(688px, var(--vh) * 87, 886px);
   padding-block: calc(var(--bar) + 72px) 76px;
   pointer-events: none;
 }
@@ -109,6 +109,10 @@
   min-height: var(--hero-chat-height);
   scroll-margin-bottom: 8px;
   perspective: 1300px;
+}
+// Reveal the entire chat when keyboard focus enters its header.
+.stage [part='header'] button:focus-visible {
+  scroll-margin-bottom: calc(var(--hero-chat-height) - 48px);
 }
 .floating {
   width: min(95%, 442px);

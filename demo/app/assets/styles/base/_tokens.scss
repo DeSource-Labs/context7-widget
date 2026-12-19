@@ -14,6 +14,9 @@
   --dim: #8d9b98;
   --mint: #86f8bc;
   --mono: 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  // Firefox iOS overrides these before first paint when browser toolbars resize svh.
+  --vh: 1svh;
+  --vh-100: 100svh;
   --bar: 74px;
   --gutter: clamp(24px, 6.8vw, 130px);
   font-family: DM, system-ui, sans-serif;

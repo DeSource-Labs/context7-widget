@@ -8,13 +8,22 @@
 .docmobile {
   display: none;
 }
+.docs aside,
+.outline {
+  scroll-padding-block: 6px;
+}
+.docgroup a,
+.contents button,
+.outmore > * {
+  outline-offset: 0;
+}
 .docs aside {
   padding: 37px 24px 36px 6px;
   margin-left: -6px;
   border-right: 1px solid var(--line);
   position: sticky;
   top: var(--bar);
-  height: calc(100svh - var(--bar));
+  height: calc(var(--vh-100) - var(--bar));
   overflow: auto;
   scrollbar-width: thin;
 }
@@ -37,9 +46,6 @@
 }
 .find input::placeholder {
   color: #97a09e;
-}
-.find:focus-within {
-  border-color: var(--mint);
 }
 .find kbd {
   display: grid;
@@ -175,6 +181,7 @@
   margin-top: 25px;
 }
 .step {
+  scroll-margin-top: 24px;
   margin-top: 34px;
 }
 .step h2 {
@@ -214,7 +221,7 @@
 .outline {
   position: sticky;
   top: calc(var(--bar) + 48px);
-  max-height: calc(100dvh - var(--bar) - 58px);
+  max-height: calc(var(--vh-100) - var(--bar) - 58px);
   overflow-y: auto;
   scrollbar-width: thin;
   padding: 6px;
