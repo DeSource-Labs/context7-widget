@@ -32,7 +32,8 @@ interface RenderedBlock {
   readonly nextIndex: number;
 }
 
-const LANGUAGE_ALIASES: Readonly<Record<string, string>> = {
+const LANGUAGE_ALIASES: Readonly<Record<string, string | null>> = {
+  __proto__: null,
   bash: 'shell',
   cjs: 'javascript',
   html: 'markup',
@@ -92,7 +93,9 @@ export function renderMarkdown(markdown: string, options: Context7MarkdownOption
     const fence = /^```\s*([^\s`]+)?/.exec(line);
     if (fence) {
       flushParagraph(state);
-      const block = renderCodeFence(state.lines, index, fence[1] ?? '', options);
+      const metadata = line.slice(fence[0].length).trim();
+      const filename = /^filename="([^"]{1,180})"/.exec(metadata)?.[1];
+      const block = renderCodeFence(state.lines, index, fence[1] ?? '', options, filename);
       state.output.push(block.html);
       index = block.nextIndex;
       continue;
@@ -174,7 +177,8 @@ function renderCodeFence(
   lines: readonly string[],
   startIndex: number,
   rawLanguage: string,
-  options: Context7MarkdownOptions
+  options: Context7MarkdownOptions,
+  filename?: string
 ): RenderedBlock {
   const code: string[] = [];
   let index = startIndex + 1;
@@ -187,13 +191,14 @@ function renderCodeFence(
   const language = normalizeLanguage(rawLanguage);
   const languageAttribute = language ? ` data-language="${escapeHtml(language)}"` : '';
   const languageClass = language ? ` class="language-${escapeHtml(language)}"` : '';
-  const languageLabel = language ? `<span class="c7-code-language">${escapeHtml(language)}</span>` : '';
+  const label = filename || (language === 'markup' ? rawLanguage : language);
+  const languageLabel = label ? `<span class="c7-code-language">${escapeHtml(label)}</span>` : '';
   const copyLabel = escapeHtml(options.copyCodeLabel?.trim() || 'Copy code');
-  const header = `<div class="c7-code-header">${languageLabel}<button aria-label="${copyLabel}" class="c7-code-copy" data-c7-copy-code title="${copyLabel}" type="button">${context7CopyIconsHtml}</button></div>`;
+  const header = `<div class="c7-code-header" part="code-header">${languageLabel}<button aria-label="${copyLabel}" class="c7-code-copy" part="code-copy" data-c7-copy-code title="${copyLabel}" type="button">${context7CopyIconsHtml}</button></div>`;
   const highlighted = highlightCode(code.join('\n'), language);
 
   return {
-    html: `<div class="c7-code-block"${languageAttribute}>${header}<pre part="code-block"><code${languageClass}>${highlighted}</code></pre></div>`,
+    html: `<div class="c7-code-block" part="code-card"${languageAttribute}>${header}<pre part="code-block"><code${languageClass}>${highlighted}</code></pre></div>`,
     nextIndex: index
   };
 }
@@ -459,51 +464,51 @@ const SHELL_TOKENS = /* @__PURE__ */ combineTokenPatterns(
   [/#.*/, SINGLE_QUOTED, DOUBLE_QUOTED, /\$[\w@#?$!*-]+/, CODE_NUMBER],
   'gm'
 );
-const MARKUP_TOKENS = /<!--[\s\S]*?-->|<\/?[a-zA-Z][^>]*>/g;
+const MARKUP_TOKENS = /* @__PURE__ */ combineTokenPatterns([
+  /<!--[\s\S]*?(?:-->|$)/,
+  /<\/?[a-zA-Z][\w:.-]*/,
+  /\b[\w:.-]{1,100}=/,
+  SINGLE_QUOTED,
+  DOUBLE_QUOTED
+]);
 
 // Compile once per language while keeping shared token grammars in one place.
 function combineTokenPatterns(patterns: readonly RegExp[], flags = 'g'): RegExp {
   return new RegExp(patterns.map((pattern) => pattern.source).join('|'), flags);
 }
 
-function highlightCode(code: string, language: string): string {
-  if (language === 'javascript' || language === 'typescript') {
-    return highlightTokens(code, SCRIPT_TOKENS, classifyScriptToken);
-  }
-  if (language === 'json') {
-    return highlightTokens(code, JSON_TOKENS, (token, index) =>
-      token.startsWith('"') && /^\s*:/.test(code.slice(index + token.length)) ? 'property' : classifyScriptToken(token)
-    );
-  }
-  if (language === 'markup') {
-    return highlightTokens(code, MARKUP_TOKENS, (token) => (token.startsWith('<!--') ? 'comment' : 'keyword'));
-  }
-  if (language === 'css') return highlightTokens(code, CSS_TOKENS, classifyScriptToken);
-  if (language === 'shell') return highlightTokens(code, SHELL_TOKENS, classifyScriptToken);
-  return escapeHtml(code);
-}
+const grammars: Readonly<Record<string, RegExp | null>> = {
+  __proto__: null,
+  css: CSS_TOKENS,
+  javascript: SCRIPT_TOKENS,
+  json: JSON_TOKENS,
+  markup: MARKUP_TOKENS,
+  shell: SHELL_TOKENS,
+  typescript: SCRIPT_TOKENS
+};
 
-function highlightTokens(
-  code: string,
-  pattern: RegExp,
-  classify: (token: string, index: number) => 'comment' | 'keyword' | 'number' | 'property' | 'string' | 'variable'
-): string {
+function highlightCode(code: string, language: string): string {
+  const pattern = grammars[language];
+  if (!pattern) return escapeHtml(code);
   let output = '';
   let lastIndex = 0;
   for (let match = pattern.exec(code); match; match = pattern.exec(code)) {
     const token = match[0];
     const index = match.index;
+    const property = pattern === JSON_TOKENS && token.startsWith('"') && /^\s*:/.test(code.slice(index + token.length));
     output += escapeHtml(code.slice(lastIndex, index));
-    output += `<span class="c7-token c7-token--${classify(token, index)}">${escapeHtml(token)}</span>`;
+    output += `<span class="c7-token c7-token--${property ? 'property' : classifyToken(token)}">${escapeHtml(token)}</span>`;
     lastIndex = index + token.length;
   }
   return output + escapeHtml(code.slice(lastIndex));
 }
 
-function classifyScriptToken(token: string): 'comment' | 'keyword' | 'number' | 'property' | 'string' | 'variable' {
-  if (token.startsWith('//') || token.startsWith('/*') || token.startsWith('#')) return 'comment';
+function classifyToken(token: string): string {
+  if (/^(?:\/\/|\/\*|#|<!--)/.test(token)) return 'comment';
+  if (token.startsWith('<')) return 'tag';
   if (token.startsWith('$')) return 'variable';
   if (/^['"`]/.test(token)) return 'string';
+  if (token.endsWith('=')) return 'attribute';
   if (/^-?\d/.test(token)) return 'number';
   return 'keyword';
 }

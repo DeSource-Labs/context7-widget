@@ -9,11 +9,11 @@
     callContext7ListenerSafely,
     cancelRenderFrame,
     captureTriggerAccessibility,
-    compactContext7WidgetOptions,
     createContext7CopyActionController,
     createContext7CompletedMarkdownRenderer,
     createContext7ConversationEngine,
     createContext7ConversationRenderBridge,
+    context7CopyIconHtml,
     context7LogoPath,
     deSourceLabsLogoUrl,
     formatContext7ToolResult,
@@ -25,8 +25,10 @@
     resolveContext7CustomTrigger,
     resolveContext7MarkdownBaseUrl,
     resolveContext7WidgetConfig,
+    restoreContext7Panel,
     restoreTriggerAccessibility,
     syncContext7CopyButton,
+    toggleContext7Expansion,
     trapFocus,
     updateAnchorPosition as positionAnchor,
     type Context7ConversationEvent,
@@ -36,15 +38,15 @@
     type Context7ToolCall,
     type Context7ToolResult,
     type Context7TriggerA11yState,
+    type Context7WidgetEventMap,
     type Context7WidgetEventName,
     type Context7WidgetLifecycleEventDetail,
     type Context7WidgetSendResult
   } from '@desource/context7-widget/kit';
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import { on } from 'svelte/events';
   import { registerSvelteContext7Widget, unregisterSvelteContext7Widget } from './internal/registry.js';
   import type {
-    Context7WidgetCallbacks,
     Context7WidgetHandle,
     Context7WidgetProps,
     Context7WidgetState,
@@ -55,40 +57,12 @@
   } from './types.js';
 
   let {
-    backdrop,
     children,
-    closeOnOutsideClick,
-    color,
     customTrigger,
-    defaultOpen,
-    initialMessage,
-    labels,
-    launcherLabel,
-    launcherVariant,
-    library,
-    linkBaseUrl,
-    onAnswer,
-    onAnswerComplete,
-    onCancel,
-    onClose,
-    onError,
-    onFirstToken,
-    onOpen,
-    onQuestion,
-    onReady,
-    onToolCall,
-    onToolResult,
     open: openState = $bindable(),
-    panelHeight,
-    panelWidth,
-    placeholder,
-    position,
-    preset,
     rootProps,
-    theme,
-    title,
     trigger,
-    widgetId
+    ...options
   }: Context7WidgetProps = $props();
 
   const rawInstanceId = $props.id();
@@ -98,7 +72,7 @@
   const STICKY_SCROLL_THRESHOLD = 48;
   const QUEUED_SCROLL_FRAME = -1;
   let root = $state<HTMLDivElement>();
-  let panel = $state<HTMLElement>();
+  let panel = $state<HTMLDialogElement>();
   let input = $state<HTMLTextAreaElement>();
   let sendButton = $state<HTMLButtonElement>();
   let launcher = $state<HTMLButtonElement>();
@@ -108,7 +82,6 @@
   let busy = $state(false);
   let draft = $state('');
   let displayItems = $state<DisplayItem[]>([]);
-  let copiedAnswerIds = $state<ReadonlySet<string>>(new Set());
   let showTyping = $state(false);
   let activeAnchor = $state<Element | null>(null);
   let hasBoundExternalTrigger = $state(false);
@@ -128,12 +101,8 @@
   let shouldStickToBottom = true;
   let scrollFrame: number | null = null;
   let scrollGeneration = 0;
-  let previousResetKey = '';
-  let previousTrigger: Element | string | true | undefined;
-  let previousPosition = '';
-  let previousCloseOnOutsideClick: boolean | undefined;
-  let previousWidgetId = '';
-  let previousDefaultOpen = false;
+  type ResolvedTrigger = Element | string | true | undefined;
+  let previousTrigger: ResolvedTrigger;
   // Imperative subscriptions never participate in template reactivity.
   // eslint-disable-next-line svelte/prefer-svelte-reactivity
   const stateListeners = new Set<Context7WidgetStateListener>();
@@ -144,53 +113,18 @@
     renderFrame: number | null;
   };
 
-  const callbacks = $derived<Context7WidgetCallbacks>({
-    onAnswer,
-    onAnswerComplete,
-    onCancel,
-    onClose,
-    onError,
-    onFirstToken,
-    onOpen,
-    onQuestion,
-    onReady,
-    onToolCall,
-    onToolResult
-  });
-  const resolvedConfig = $derived.by(() =>
-    resolveContext7WidgetConfig(
-      compactContext7WidgetOptions({
-        backdrop,
-        closeOnOutsideClick,
-        color,
-        defaultOpen,
-        initialMessage,
-        labels,
-        launcherLabel,
-        launcherVariant,
-        library,
-        linkBaseUrl,
-        panelHeight,
-        panelWidth,
-        placeholder,
-        position,
-        preset,
-        theme,
-        title,
-        widgetId
-      })
-    )
-  );
+  const resolvedConfig = $derived(resolveContext7WidgetConfig(options));
+  let previousConfig: typeof resolvedConfig;
+  const inline = $derived(resolvedConfig.position === 'inline');
   const resolvedCustomTrigger = $derived(resolveSvelteCustomTrigger(customTrigger));
   const rendersManagedTrigger = $derived(resolvedCustomTrigger === true);
   const hasCustomTrigger = $derived(rendersManagedTrigger || hasBoundExternalTrigger);
-  const customTriggerSelector = $derived(
-    resolvedCustomTrigger === true
-      ? `#${managedTriggerId}`
-      : typeof resolvedCustomTrigger === 'string'
-        ? normalizeContext7WidgetTrigger(resolvedCustomTrigger)
-        : undefined
-  );
+  const customTriggerSelector = $derived.by(() => {
+    if (resolvedCustomTrigger === true) return `#${managedTriggerId}`;
+    return typeof resolvedCustomTrigger === 'string'
+      ? normalizeContext7WidgetTrigger(resolvedCustomTrigger)
+      : undefined;
+  });
   const widgetStyle = $derived(
     [
       rootProps?.style ?? '',
@@ -210,6 +144,7 @@
     'default-open': String(resolvedConfig.defaultOpen),
     'launcher-variant': resolvedConfig.launcherVariant,
     library: resolvedConfig.library,
+    'message-style': resolvedConfig.messageStyle,
     open: isOpenState ? '' : undefined,
     'panel-height': resolvedConfig.panelHeight || undefined,
     'panel-width': resolvedConfig.panelWidth || undefined,
@@ -219,19 +154,11 @@
     'widget-id': resolvedConfig.widgetId
   });
 
-  type CopyActionKey = HTMLButtonElement | string;
-  const copyActions = createContext7CopyActionController<CopyActionKey>({
-    onChange(key, copied) {
-      if (typeof key === 'string') {
-        // Reassigning the $state value makes this immutable Set replacement reactive.
-        // eslint-disable-next-line svelte/prefer-svelte-reactivity
-        const next = new Set(copiedAnswerIds);
-        if (copied) next.add(key);
-        else next.delete(key);
-        copiedAnswerIds = next;
-      } else {
-        syncContext7CopyButton(key, copied, resolvedConfig.labels.copyCode, resolvedConfig.labels.copied);
-      }
+  const copyActions = createContext7CopyActionController<HTMLButtonElement>({
+    onChange(button, copied) {
+      const { copyAnswer, copyCode, copied: feedback } = resolvedConfig.labels;
+      const label = button.hasAttribute('data-c7-copy-answer') ? copyAnswer : copyCode;
+      syncContext7CopyButton(button, copied, label, feedback);
     }
   });
   const renderCompletedMarkdownCached = createContext7CompletedMarkdownRenderer();
@@ -243,9 +170,7 @@
     });
   }
 
-  function resolveSvelteCustomTrigger(
-    value: Context7WidgetProps['customTrigger']
-  ): Element | string | true | undefined {
+  function resolveSvelteCustomTrigger(value: Context7WidgetProps['customTrigger']): ResolvedTrigger {
     return value === true || typeof value === 'string' || isContext7WidgetTriggerElement(value) ? value : undefined;
   }
 
@@ -263,34 +188,38 @@
     return { library: resolvedConfig.library, widget: root!, widgetId: resolvedConfig.widgetId };
   }
 
-  function emitCallback(eventName: Context7WidgetEventName, eventDetail: unknown): void {
-    const callback = {
-      'c7:answer': callbacks.onAnswer,
-      'c7:answer-complete': callbacks.onAnswerComplete,
-      'c7:cancel': callbacks.onCancel,
-      'c7:close': callbacks.onClose,
-      'c7:error': callbacks.onError,
-      'c7:first-token': callbacks.onFirstToken,
-      'c7:open': callbacks.onOpen,
-      'c7:question': callbacks.onQuestion,
-      'c7:ready': callbacks.onReady,
-      'c7:tool-call': callbacks.onToolCall,
-      'c7:tool-result': callbacks.onToolResult
-    }[eventName] as ((value: never) => void) | undefined;
-    if (callback) callContext7ListenerSafely(callback, eventDetail as never);
+  const callbacks: { [Name in Context7WidgetEventName]: ((data: Context7WidgetEventMap[Name]) => void) | undefined } =
+    $derived({
+      'c7:answer': options.onAnswer,
+      'c7:answer-complete': options.onAnswerComplete,
+      'c7:cancel': options.onCancel,
+      'c7:close': options.onClose,
+      'c7:error': options.onError,
+      'c7:first-token': options.onFirstToken,
+      'c7:open': options.onOpen,
+      'c7:question': options.onQuestion,
+      'c7:ready': options.onReady,
+      'c7:tool-call': options.onToolCall,
+      'c7:tool-result': options.onToolResult
+    });
+  function emitCallback<Name extends Context7WidgetEventName>(
+    eventName: Name,
+    eventDetail: Context7WidgetEventMap[Name]
+  ): void {
+    const callback = callbacks[eventName];
+    if (callback) callContext7ListenerSafely(callback, eventDetail);
   }
 
   export function reset(): void {
     if (!mounted) return;
     engine.reset();
     renderBridge.clearActiveAnswer();
-    copyActions.reset(false);
-    copiedAnswerIds = new Set();
+    copyActions.reset();
     const intro = resolvedConfig.initialMessage.replace(
       /\{library\}/g,
       resolvedConfig.library || resolvedConfig.labels.libraryFallback
     );
-    displayItems = [{ content: intro, id: nextMessageId(), kind: 'message', role: 'assistant' }];
+    displayItems = intro ? [{ content: intro, id: 'intro', kind: 'message', role: 'assistant' }] : [];
     cancelScheduledScroll();
     shouldStickToBottom = true;
     scrollToBottom();
@@ -308,6 +237,7 @@
     isOpenState = value;
     openState = value;
     if (!value) {
+      restoreContext7Panel(panel);
       syncExternalTriggerExpandedState();
       unbindFloatingListeners();
       releaseModalState();
@@ -316,12 +246,13 @@
       if (lastFocus instanceof HTMLElement && lastFocus.isConnected) lastFocus.focus();
       return;
     }
-    lastFocus = document.activeElement;
+    lastFocus = inline ? null : document.activeElement;
     syncModalState();
     syncExternalTriggerExpandedState();
     bindFloatingListeners();
     emitCallback('c7:open', detail());
     notifyState();
+    if (inline) return;
     void tick().then(() => {
       updateAnchorPosition();
       if (isOpenState) focusInput();
@@ -516,8 +447,11 @@
   function resizeInput(): void {
     if (input) resizeContext7Input(input);
   }
-  function copyAnswer(item: MessageDisplayItem): void {
-    void copyActions.copy(item.id, item.content);
+  async function suggest(question: string): Promise<void> {
+    draft = question;
+    await tick();
+    resizeInput();
+    focusInput();
   }
 
   function onDelegatedCopyClick(event: Event): void {
@@ -531,11 +465,11 @@
   }
 
   function onBackdropClick(): void {
-    if (resolvedConfig.closeOnOutsideClick) close();
+    if (!inline && resolvedConfig.closeOnOutsideClick) close();
   }
 
   function onDocumentPointerDown(event: Event): void {
-    if (!isOpenState || !resolvedConfig.closeOnOutsideClick) return;
+    if (!isOpenState || !resolvedConfig.closeOnOutsideClick || panel?.hasAttribute('data-expanded')) return;
     const path = event.composedPath();
     if (root && path.includes(root)) return;
     if (externalTrigger && path.includes(externalTrigger)) return;
@@ -550,7 +484,7 @@
     stopPanelKeyPropagation(event);
     if (event.key === 'Escape' && isOpenState) {
       event.preventDefault();
-      close();
+      if (!restoreContext7Panel(panel)) close();
     } else if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.target === input && !busy) {
       event.preventDefault();
       void send();
@@ -603,7 +537,7 @@
   function syncExternalTriggerExpandedState(): void {
     externalTrigger?.setAttribute('aria-expanded', String(isOpenState));
   }
-  function normalizeExternalTrigger(value: Element | string | true | undefined): Element | string | null {
+  function normalizeExternalTrigger(value: ResolvedTrigger): Element | string | null {
     if (typeof value === 'string') return normalizeContext7WidgetTrigger(value) || null;
     return isContext7WidgetTriggerElement(value) ? value : null;
   }
@@ -654,6 +588,7 @@
 
   function bindFloatingListeners(): void {
     unbindFloatingListeners();
+    if (inline) return;
     if (resolvedConfig.closeOnOutsideClick) document.addEventListener('pointerdown', onDocumentPointerDown, true);
     if (resolvedConfig.position !== 'anchor') return;
     window.addEventListener('resize', onFloatingLayout);
@@ -747,43 +682,28 @@
   const unsubscribeEngineEvents = engine.subscribeEvents((event) => renderBridge.handleEvent(event));
 
   $effect(() => {
-    if (!mounted) return;
-    const key = `${resolvedConfig.library}\u0000${resolvedConfig.initialMessage}`;
-    if (key !== previousResetKey) {
-      previousResetKey = key;
-      reset();
-    }
-  });
-  $effect(() => {
     if (!mounted || resolvedCustomTrigger === previousTrigger) return;
     previousTrigger = resolvedCustomTrigger;
     bindExternalTrigger();
     activeAnchor = null;
   });
   $effect(() => {
-    if (!mounted || resolvedConfig.position === previousPosition) return;
-    previousPosition = resolvedConfig.position;
-    syncModalState();
-    unbindFloatingListeners();
-    if (isOpenState) {
-      bindFloatingListeners();
-      updateAnchorPosition();
-    }
-  });
-  $effect(() => {
-    if (!mounted || resolvedConfig.closeOnOutsideClick === previousCloseOnOutsideClick) return;
-    previousCloseOnOutsideClick = resolvedConfig.closeOnOutsideClick;
-    if (isOpenState) bindFloatingListeners();
-  });
-  $effect(() => {
-    if (!mounted || resolvedConfig.widgetId === previousWidgetId) return;
-    previousWidgetId = resolvedConfig.widgetId;
-    register();
-  });
-  $effect(() => {
-    if (!mounted || resolvedConfig.defaultOpen === previousDefaultOpen) return;
-    previousDefaultOpen = resolvedConfig.defaultOpen;
-    if (resolvedConfig.defaultOpen && openState === undefined) open();
+    if (!mounted) return;
+    const previous = previousConfig;
+    const next = resolvedConfig;
+    previousConfig = next;
+    untrack(() => {
+      if (next.library !== previous.library || next.initialMessage !== previous.initialMessage) reset();
+      if (next.widgetId !== previous.widgetId) register();
+      if (!next.expandable) restoreContext7Panel(panel);
+      const moved = next.position !== previous.position;
+      if (moved) syncModalState();
+      if (isOpenState && (moved || next.closeOnOutsideClick !== previous.closeOnOutsideClick)) {
+        bindFloatingListeners();
+        if (moved) updateAnchorPosition();
+      }
+      if (next.defaultOpen && !previous.defaultOpen && openState === undefined) open();
+    });
   });
   $effect(() => {
     if (mounted && openState !== undefined) commitOpen(openState);
@@ -796,12 +716,8 @@
     const removeKeyDown = on(root, 'keydown', onKeyDown);
     const removeKeyUp = on(root, 'keyup', onKeyUp);
     mounted = true;
-    previousResetKey = `${resolvedConfig.library}\u0000${resolvedConfig.initialMessage}`;
+    previousConfig = resolvedConfig;
     previousTrigger = resolvedCustomTrigger;
-    previousPosition = resolvedConfig.position;
-    previousCloseOnOutsideClick = resolvedConfig.closeOnOutsideClick;
-    previousWidgetId = resolvedConfig.widgetId;
-    previousDefaultOpen = resolvedConfig.defaultOpen;
     reset();
     bindExternalTrigger();
     register();
@@ -812,6 +728,7 @@
     return () => {
       removeKeyDown();
       removeKeyUp();
+      restoreContext7Panel(panel);
       cancel();
       mounted = false;
       isOpenState = false;
@@ -874,19 +791,27 @@
     part="panel"
   >
     <header class="c7-header" part="header">
+      {#if resolvedConfig.headerIcon}
+        <img class="c7-header-icon" part="header-icon" src={resolvedConfig.headerIcon} alt="" />
+      {/if}
       <div class="c7-title" part="title">{resolvedConfig.title}</div>
+      {#if resolvedConfig.expandable}
+        <button
+          class="c7-expand"
+          part="expand-button"
+          type="button"
+          aria-label={resolvedConfig.labels.expand}
+          onclick={() =>
+            panel && toggleContext7Expansion(panel, resolvedConfig.labels, resolvedConfig.closeOnOutsideClick)}
+        ></button>
+      {/if}
       <button
         class="c7-close"
         part="close-button"
         type="button"
         aria-label={resolvedConfig.labels.close}
         onclick={close}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M18 6 6 18"></path>
-          <path d="m6 6 12 12"></path>
-        </svg>
-      </button>
+      ></button>
     </header>
 
     <div
@@ -905,40 +830,23 @@
             {#if item.role === 'assistant' && !item.streaming}
               <!-- The core renderer escapes raw HTML and returns a branded trusted value. -->
               <div>{@html renderCompletedMarkdown(item)}</div>
-              <button
-                aria-disabled={copiedAnswerIds.has(item.id) ? 'true' : undefined}
-                aria-label={copiedAnswerIds.has(item.id)
-                  ? resolvedConfig.labels.copied
-                  : resolvedConfig.labels.copyAnswer}
-                class="c7-copy-answer"
-                data-c7-copy-answer
-                data-c7-copied={copiedAnswerIds.has(item.id) ? '' : undefined}
-                title={copiedAnswerIds.has(item.id) ? resolvedConfig.labels.copied : resolvedConfig.labels.copyAnswer}
-                type="button"
-                onclick={(event) => {
-                  event.stopPropagation();
-                  copyAnswer(item);
-                }}
-              >
-                <svg
-                  class="c7-copy-icon"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
+              {#if item.id !== 'intro'}
+                <button
+                  part="answer-copy"
+                  aria-label={resolvedConfig.labels.copyAnswer}
+                  class="c7-copy-answer"
+                  data-c7-copy-answer
+                  title={resolvedConfig.labels.copyAnswer}
+                  type="button"
+                  onclick={(event) => {
+                    event.stopPropagation();
+                    void copyActions.copy(event.currentTarget, item.content);
+                  }}
                 >
-                  <path class="c7-copy-icon--copy" d="M5 5h9v9H5zM2 11V2h9"></path>
-                  <path class="c7-copy-icon--copied" d="m3 8 3 3 7-7"></path>
-                </svg>
-                <span aria-live="polite" class="c7-copy-status">
-                  {copiedAnswerIds.has(item.id) ? resolvedConfig.labels.copied : ''}
-                </span>
-              </button>
+                  {@html context7CopyIconHtml}
+                  <span aria-live="polite" class="c7-copy-status"></span>
+                </button>
+              {/if}
             {:else}
               <div>{item.content}</div>
             {/if}
@@ -954,21 +862,9 @@
         {:else}
           <div class="c7-tool-call" part="tool-call">
             <div class="c7-tool-header">
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path>
-              </svg>
               <span>{resolvedConfig.labels.searching}: {item.query}</span>
               {#if !item.hasResult}
-                <svg
-                  class="c7-spinner"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
-                </svg>
+                <span class="c7-spinner" aria-hidden="true"></span>
               {/if}
             </div>
             {#if item.hasResult}
@@ -981,9 +877,6 @@
                   aria-expanded={item.expanded}
                   onclick={() => (item.expanded = !item.expanded)}
                 >
-                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="m6 9 6 6 6-6"></path>
-                  </svg>
                   <span>{item.expanded ? resolvedConfig.labels.hideResults : resolvedConfig.labels.viewResults}</span>
                 </button>
                 <section
@@ -1000,6 +893,13 @@
         {/if}
       {/each}
 
+      {#if resolvedConfig.suggestions.length && (!displayItems.length || displayItems.at(-1)?.id === 'intro')}
+        <div class="c7-suggestions">
+          {#each resolvedConfig.suggestions as question (question)}
+            <button class="c7-suggestion" type="button" onclick={() => suggest(question)}>{question}</button>
+          {/each}
+        </div>
+      {/if}
       {#if showTyping}
         <output aria-label={resolvedConfig.labels.responding} class="c7-typing" part="typing">
           <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
@@ -1033,9 +933,7 @@
         class="c7-send"
         part="send-button"
         type="submit"
-      >
-        {busy ? resolvedConfig.labels.stop : resolvedConfig.labels.send}
-      </button>
+      ></button>
     </form>
 
     <footer class="c7-footer" part="footer">
@@ -1082,20 +980,6 @@
       aria-haspopup="dialog"
       onclick={(event) => openFrom(event.currentTarget)}
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M8 9h8"></path><path d="M8 13h6"></path><path
-          d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12"
-        ></path>
-      </svg>
       <span class="c7-launcher-label">{resolvedConfig.launcherLabel}</span>
     </button>
   {/if}

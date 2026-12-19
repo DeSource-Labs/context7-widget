@@ -1,5 +1,6 @@
 import type {
   Context7LauncherVariant,
+  Context7MessageStyle,
   Context7Position,
   Context7Theme,
   Context7WidgetPreset
@@ -12,6 +13,10 @@ export interface LiveExampleOptions {
   closeOnOutsideClick: boolean;
   color: string;
   defaultOpen: boolean;
+  expandable: boolean;
+  headerIcon: string;
+  messageStyle: Context7MessageStyle;
+  suggestions: string[];
   initialMessage: string;
   launcherLabel: string;
   launcherVariant: Context7LauncherVariant;
@@ -32,6 +37,10 @@ export const LIVE_EXAMPLE_DEFAULTS = {
   closeOnOutsideClick: true,
   color: '',
   defaultOpen: false,
+  expandable: true,
+  headerIcon: '',
+  messageStyle: 'conversation',
+  suggestions: [] as string[],
   initialMessage: 'Ask about **{library}**.\n\nGet help with setup, styling, or adding the widget to your framework.',
   launcherLabel: 'Ask docs',
   launcherVariant: 'pill',
@@ -54,7 +63,8 @@ const positions = [
   'top-right',
   'top-left',
   'center',
-  'anchor'
+  'anchor',
+  'inline'
 ] as const satisfies readonly Context7Position[];
 const presets = [
   'default',
@@ -73,6 +83,10 @@ export function buildLiveExampleUrl(options: LiveExampleOptions): string {
     closeOnOutsideClick: String(options.closeOnOutsideClick),
     color: options.color,
     defaultOpen: String(options.defaultOpen),
+    expandable: String(options.expandable),
+    headerIcon: options.headerIcon,
+    messageStyle: options.messageStyle,
+    suggestions: options.suggestions.join('\n'),
     initialMessage: options.initialMessage,
     launcherLabel: options.launcherLabel,
     launcherVariant: options.launcherVariant,
@@ -96,7 +110,11 @@ export function parseLiveExampleQuery(query: Record<string, unknown>): LiveExamp
     backdrop: readBoolean(query.backdrop, LIVE_EXAMPLE_DEFAULTS.backdrop),
     closeOnOutsideClick: readBoolean(query.closeOnOutsideClick, LIVE_EXAMPLE_DEFAULTS.closeOnOutsideClick),
     color: readString(query.color, LIVE_EXAMPLE_DEFAULTS.color),
-    defaultOpen: readBoolean(query.defaultOpen, LIVE_EXAMPLE_DEFAULTS.defaultOpen),
+    defaultOpen: readBoolean(query.defaultOpen, query.position === 'inline'),
+    expandable: readBoolean(query.expandable, LIVE_EXAMPLE_DEFAULTS.expandable),
+    headerIcon: readString(query.headerIcon, ''),
+    messageStyle: query.messageStyle === 'bubbles' ? 'bubbles' : 'conversation',
+    suggestions: readString(query.suggestions, '').split('\n').filter(Boolean),
     initialMessage: readString(query.initialMessage, LIVE_EXAMPLE_DEFAULTS.initialMessage),
     launcherLabel: readString(query.launcherLabel, LIVE_EXAMPLE_DEFAULTS.launcherLabel),
     launcherVariant: readOption(query.launcherVariant, launcherVariants, LIVE_EXAMPLE_DEFAULTS.launcherVariant),

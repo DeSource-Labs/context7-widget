@@ -25,9 +25,10 @@
     toolCall: 0,
     toolResult: 0
   });
-  const customTrigger = $derived(
-    triggerMode === 'managed' ? true : triggerMode === 'external' ? 'demo-external-trigger' : undefined
-  );
+  const customTrigger = $derived.by(() => {
+    if (triggerMode === 'managed') return true;
+    return triggerMode === 'external' ? 'demo-external-trigger' : undefined;
+  });
 </script>
 
 <main data-testid="context7-demo" class="demo-shell">
@@ -90,6 +91,7 @@
       {closeOnOutsideClick}
       color={color || undefined}
       {customTrigger}
+      expandable
       initialMessage={'Hello from the Svelte demo for **{library}**.'}
       launcherLabel="Ask docs"
       launcherVariant="pill"

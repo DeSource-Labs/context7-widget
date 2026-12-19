@@ -70,6 +70,48 @@ export function testContext7WidgetDemo(containerSelector: string, selectors: Con
       await expect(widget.getByRole('dialog')).toHaveCount(0);
     });
 
+    test('expands without dropping the draft, then restores before closing', async ({ page }) => {
+      await page.setViewportSize({ width: 1100, height: 860 });
+      await container.locator('.context7-widget-trigger').click();
+      const input = widget.getByRole('textbox');
+      await input.fill('How do I install this?');
+      const expand = widget.getByRole('button', { name: 'Expand chat' });
+      await expand.click();
+      await expect(panel(widget)).toHaveAttribute('aria-modal', 'true');
+      await expect(widget.locator('dialog:modal')).toBeVisible();
+      await expect(widget.getByRole('button', { name: 'Restore chat size' })).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(expand).toBeFocused();
+      await expect(panel(widget)).toHaveAttribute('aria-modal', 'false');
+      await expect(input).toHaveValue('How do I install this?');
+      const footer = widget.locator('[part="footer"]');
+      await expect(footer.locator('a')).toHaveText(['Powered by', 'Enhanced by']);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect(widget.locator('[part="expand-button"]')).toBeHidden();
+      await expect(footer.locator('a')).toHaveText(['Powered by', 'Enhanced by']);
+      await expect(footer.getByRole('link', { name: 'Powered by Context7' })).toBeVisible();
+      await expect(footer.getByRole('link', { name: 'Enhanced by DeSource Labs' })).toBeVisible();
+      await expect(input).toHaveValue('How do I install this?');
+    });
+
+    test('applies the accent to both launchers and uses a distinct Brutalist edge', async ({ page }) => {
+      await page.setViewportSize({ width: 1100, height: 860 });
+      await container.locator(selectors.theme).selectOption('dark');
+      await container.locator(selectors.preset).selectOption('brutalist');
+      await container.locator(selectors.accent).fill('#ff6f91');
+      // The script demo supplies an external element. Native packages render a managed button.
+      const managed = widget.locator('.context7-widget-trigger');
+      if (await managed.count()) await expect(managed).toHaveCSS('background-color', 'rgb(255, 111, 145)');
+      await container.locator(selectors.triggerMode).selectOption('built-in');
+      const launcher = widget.locator('[part~="launcher"]');
+      await expect(launcher).toHaveCSS('background-color', 'rgb(255, 111, 145)');
+      await launcher.click();
+      await expect(panel(widget)).toHaveCSS('box-shadow', /255, 111, 145/);
+      await expect(panel(widget)).not.toHaveCSS('border-top-color', 'rgb(255, 111, 145)');
+      await expect(panel(widget)).not.toHaveCSS('border-top-color', 'rgb(255, 255, 255)');
+      await expect(widget.getByRole('button', { name: 'Send question' })).toHaveText('');
+    });
+
     test('updates public attributes from demo controls', async () => {
       await container.locator(selectors.theme).selectOption('dark');
       await container.locator(selectors.preset).selectOption('terminal');
@@ -126,6 +168,23 @@ export function testContext7WidgetDemo(containerSelector: string, selectors: Con
       await expect(results).toHaveCount(0);
     });
 
+    test('keeps both copy highlights and focus rings inside their 32px targets', async ({ page }) => {
+      await container.locator(selectors.programmaticSend).click();
+      // Enter keyboard navigation mode even where Tab skips buttons.
+      await page.keyboard.press('Tab');
+      for (const part of ['code-copy', 'answer-copy']) {
+        const copy = widget.locator(`[part="${part}"]`);
+        await copy.hover();
+        await expect(copy).toHaveCSS('background-clip', 'content-box');
+        await expect(copy).toHaveCSS('padding-top', '3px');
+        await expect(copy).toHaveCSS('height', '32px');
+        await expect(copy).toHaveCSS('width', '32px');
+        await copy.focus();
+        await expect(copy).toHaveCSS('outline-style', 'solid');
+        await expect(copy).toHaveCSS('outline-offset', '-4px');
+      }
+    });
+
     test('copies only explicit actions and suppresses repeated writes until feedback resets', async ({ page }) => {
       await page.evaluate(() => {
         const context = window as Window & { __context7Copies?: string[] };
@@ -167,6 +226,28 @@ export function testContext7WidgetDemo(containerSelector: string, selectors: Con
       await expect(codeCopy).toHaveAttribute('aria-label', 'Copy code');
     });
 
+    test('keeps the Retry focus ring clear of the error text', async ({ page }) => {
+      await page.route(
+        CONTEXT7_CHAT_ENDPOINT,
+        (route) => route.fulfill({ contentType: 'text/event-stream', body: 'data: {"type":"error"}\n' }),
+        { times: 1 }
+      );
+      await container.locator(selectors.programmaticSend).click();
+      const retry = widget.getByRole('button', { name: 'Retry' });
+      await page.keyboard.press('Tab');
+      await retry.focus();
+      await expect(retry).toHaveCSS('outline-style', 'solid');
+      const gap = await retry.evaluate((button) => {
+        const style = getComputedStyle(button);
+        const ring = Number.parseFloat(style.outlineWidth) + Number.parseFloat(style.outlineOffset);
+        const text = button.previousElementSibling!.getBoundingClientRect();
+        return button.getBoundingClientRect().top - ring - text.bottom;
+      });
+      expect(gap).toBeGreaterThanOrEqual(4);
+      await retry.press('Enter');
+      await expect(panel(widget)).toContainText('Mocked Context7 answer.');
+    });
+
     test('offers an enabled Stop action that aborts without an error event', async ({ page }) => {
       await page.evaluate((endpoint) => {
         const originalFetch = window.fetch;
@@ -188,10 +269,10 @@ export function testContext7WidgetDemo(containerSelector: string, selectors: Con
       await expect(typing).toHaveJSProperty('tagName', 'OUTPUT');
       await expect(typing).toHaveCSS('display', 'flex');
       await expect(stop).toBeEnabled();
-      await expect(stop).toHaveText('Stop');
+      await expect(stop).toHaveText('');
       await stop.click();
 
-      await expect(widget.getByRole('button', { name: 'Send question' })).toHaveText('Send');
+      await expect(widget.getByRole('button', { name: 'Send question' })).toHaveText('');
       await expect(container.locator(selectors.eventLog)).toContainText('error:0');
       await expect(typing).toHaveCount(0);
     });
@@ -277,14 +358,14 @@ export function testContext7WidgetDemo(containerSelector: string, selectors: Con
       await container.locator(selectors.position).selectOption('center');
       await container.locator('.context7-widget-trigger').click();
 
-      const close = widget.getByRole('button', { name: 'Close chat' });
+      const firstControl = widget.locator('header button:visible').first();
       const input = widget.getByRole('textbox', { name: 'Ask a documentation question' });
       const brandingLinks = widget.locator('[part~="footer"] a');
       const lastLink = brandingLinks.last();
       await expect(input).toBeFocused();
       await lastLink.focus();
       await page.keyboard.press('Tab');
-      await expect(close).toBeFocused();
+      await expect(firstControl).toBeFocused();
 
       await page.keyboard.press('Shift+Tab');
       await expect

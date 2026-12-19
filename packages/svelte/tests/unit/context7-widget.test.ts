@@ -10,6 +10,7 @@ describe('@desource/context7-widget-svelte', () => {
     cleanup();
     document.body.replaceChildren();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('mounts native Svelte UI and forwards options and lifecycle callbacks', () => {
@@ -45,6 +46,82 @@ describe('@desource/context7-widget-svelte', () => {
     expect(result.component.element()).toBe(widget);
   });
 
+  it('clears copy feedback in a greeting that contains code on reset', async () => {
+    const writeText = vi.fn(async () => undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    const view = render(Context7Widget, { initialMessage: '```sh\nnpm i demo\n```', library: '/owner/repo' });
+    flushSync();
+    const button = view.container.querySelector<HTMLButtonElement>('[data-c7-copy-code]')!;
+    await fireEvent.click(button);
+    expect(button.hasAttribute('data-c7-copied')).toBe(true);
+    view.component.reset();
+    flushSync();
+    expect(button.hasAttribute('data-c7-copied')).toBe(false);
+    expect(button.getAttribute('aria-label')).toBe('Copy code');
+    await fireEvent.click(button);
+    expect(writeText).toHaveBeenCalledTimes(2);
+  });
+
+  it('updates the header and accent without losing the inline draft or taking focus on mount', async () => {
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    outside.focus();
+    const onQuestion = vi.fn();
+    const suggestion = 'How do I install the widget?';
+    const view = render(Context7Widget, {
+      color: '#7cffb2',
+      initialMessage: '',
+      library: '/owner/repo',
+      onQuestion,
+      position: 'inline',
+      suggestions: [suggestion]
+    });
+    flushSync();
+    const widget = view.container.querySelector<HTMLElement>('.context7-widget')!;
+    expect(document.activeElement).toBe(outside);
+    await fireEvent.pointerDown(outside);
+    expect(view.component.isOpen()).toBe(true);
+    expect(widget.style.getPropertyValue('--c7-accent')).toBe('#7cffb2');
+    expect(widget.querySelector('.c7-header-icon')).toBeNull();
+    expect(widget.querySelector('.c7-message')).toBeNull();
+    await fireEvent.click(view.getByRole('button', { name: suggestion }));
+    const input = widget.querySelector('textarea')!;
+    expect(input.value).toBe(suggestion);
+    expect(document.activeElement).toBe(input);
+    expect(onQuestion).not.toHaveBeenCalled();
+    await view.rerender({ headerIcon: '/product.svg', messageStyle: 'bubbles', color: '#000' });
+    expect(input.value).toBe(suggestion);
+    expect(widget.getAttribute('message-style')).toBe('bubbles');
+    expect(widget.querySelector('[part="header-icon"]')?.getAttribute('src')).toBe('/product.svg');
+    expect(widget.style.getPropertyValue('--c7-accent')).toBe('#000');
+  });
+
+  it('restores the panel when expansion is disabled through props', async () => {
+    const view = render(Context7Widget, {
+      defaultOpen: true,
+      expandable: true,
+      labels: { expand: 'Enlarge', restore: 'Shrink' },
+      library: '/owner/repo'
+    });
+    flushSync();
+    const panel = view.container.querySelector('dialog')!;
+    const expand = view.getByRole('button', { name: 'Enlarge' });
+    expect(panel.querySelector('.c7-copy-answer')).toBeNull();
+    await fireEvent.click(expand);
+    await fireEvent.pointerDown(document.body);
+    expect(panel.hasAttribute('data-expanded')).toBe(true);
+    expect(expand.getAttribute('aria-label')).toBe('Shrink');
+    await view.rerender({ closeOnOutsideClick: false, expandable: false });
+    await fireEvent.pointerDown(document.body);
+    expect(panel.hasAttribute('data-expanded')).toBe(false);
+    expect(panel.open).toBe(true);
+    expect(view.container.querySelector('.c7-expand')).toBeNull();
+    expect(document.body.style.overflow).toBe('');
+    await view.rerender({ closeOnOutsideClick: true });
+    await fireEvent.pointerDown(document.body);
+    expect(view.component.isOpen()).toBe(false);
+  });
+
   it('supports managed and external triggers with synchronized accessibility', async () => {
     const external = document.createElement('button');
     external.id = 'external-docs';
@@ -75,7 +152,7 @@ describe('@desource/context7-widget-svelte', () => {
     expect(external.hasAttribute('aria-expanded')).toBe(false);
 
     const fallback = render(Context7Widget, { customTrigger: true, library: '/owner/repo' });
-    expect(fallback.getByRole('button', { name: 'Ask Docs AI' }).textContent).toBe('Ask Docs AI');
+    expect(fallback.getByRole('button', { name: 'Ask AI' }).textContent).toBe('Ask AI');
   });
 
   it('exposes controls, bindable open state, state subscriptions, and safe callbacks', async () => {
@@ -124,10 +201,10 @@ describe('@desource/context7-widget-svelte', () => {
     const result = render(WidgetHarness);
     flushSync();
     const widget = result.container.querySelector<HTMLElement>('.context7-widget')!;
-    const trigger = result.getByRole('button', { name: 'Ask Docs AI' });
+    const trigger = result.getByRole('button', { name: 'Ask AI' });
 
     expect(widget.hasAttribute('open')).toBe(true);
-    expect(result.getByTestId('custom-trigger').textContent).toBe('Ask Docs AI');
+    expect(result.getByTestId('custom-trigger').textContent).toBe('Ask AI');
     expect(result.getByTestId('custom-trigger').getAttribute('data-trigger-id')).toBe(trigger.id);
     expect(result.getByTestId('child-content').textContent).toBe('Child content');
 
@@ -141,7 +218,8 @@ describe('@desource/context7-widget-svelte', () => {
     const forcedClosed = render(Context7Widget, {
       defaultOpen: true,
       library: '/owner/repo',
-      open: false
+      open: false,
+      position: 'inline'
     });
     flushSync();
     expect(forcedClosed.container.querySelector('.context7-widget')?.hasAttribute('open')).toBe(false);

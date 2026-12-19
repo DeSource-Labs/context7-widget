@@ -20,17 +20,21 @@ export const context7WidgetOptionKeys = [
   'color',
   'customTrigger',
   'defaultOpen',
+  'expandable',
+  'headerIcon',
   'initialMessage',
   'labels',
   'launcherLabel',
   'launcherVariant',
   'library',
   'linkBaseUrl',
+  'messageStyle',
   'panelHeight',
   'panelWidth',
   'placeholder',
   'position',
   'preset',
+  'suggestions',
   'theme',
   'title',
   'widgetId'
@@ -69,7 +73,7 @@ function copyContext7WidgetOption<Key extends keyof Context7WidgetOptions>(
   key: Key
 ): void {
   const value = source[key];
-  if (value !== undefined && value !== '') target[key] = value;
+  if (value !== undefined && (value !== '' || key === 'initialMessage')) target[key] = value;
 }
 
 export function isContext7WidgetEventName(value: string): value is Context7WidgetEventName {

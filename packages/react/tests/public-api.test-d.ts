@@ -13,6 +13,22 @@ import type { UseContext7WidgetOptions as HookEntryOptions } from '@src/hook';
 
 declare function expectType<Type>(value: Type): void;
 
+expectType<Context7WidgetProps>({
+  library: '/owner/repo',
+  position: 'inline',
+  headerIcon: false,
+  expandable: true,
+  initialMessage: '',
+  messageStyle: 'conversation',
+  suggestions: ['How do I install it?'] as const
+});
+
+expectType<Context7WidgetProps>({
+  library: '/owner/repo',
+  // @ts-expect-error Provide an image URL or false.
+  headerIcon: true
+});
+
 expectType<Partial<Context7WidgetLabels>>({ poweredBy: 'Propulsé par' });
 
 function onQuestion(detail: Context7WidgetQuestionEventDetail): void {

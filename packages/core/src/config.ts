@@ -29,50 +29,80 @@ export const context7WidgetDefaults = /* @__PURE__ */ Object.freeze({
   color: '',
   customTrigger: '',
   defaultOpen: false,
+  expandable: false,
+  headerIcon: false,
   initialMessage: DEFAULT_CONTEXT7_INITIAL_MESSAGE,
   labels: context7WidgetLabels,
-  launcherLabel: 'Ask Docs AI',
+  launcherLabel: 'Ask AI',
   launcherVariant: 'icon',
   library: '',
   linkBaseUrl: '',
+  messageStyle: 'conversation',
   panelHeight: '',
   panelWidth: '',
-  placeholder: 'Ask about the docs...',
+  placeholder: 'Ask a question…',
   position: 'bottom-right',
   preset: 'default',
+  suggestions: Object.freeze([]),
   theme: 'auto',
-  title: 'Chat with Documentation',
+  title: 'Ask the docs',
   widgetId: 'default'
 } as const satisfies Context7WidgetConfig);
 
 /** Apply runtime-safe defaults and normalize options received from JavaScript. */
 export function resolveContext7WidgetConfig(options: Context7WidgetConfigInput): Context7WidgetConfig {
-  const position = normalizePosition(options.position);
+  const defaults = context7WidgetDefaults;
+  const position = choice<Context7Position>(options.position, defaults.position, [
+    'bottom-left',
+    'top-right',
+    'top-left',
+    'center',
+    'inline',
+    'anchor'
+  ]);
 
   return {
-    backdrop: normalizeBoolean(options.backdrop, position === 'center'),
-    closeOnOutsideClick: normalizeBoolean(options.closeOnOutsideClick, context7WidgetDefaults.closeOnOutsideClick),
+    backdrop: position !== 'inline' && normalizeBoolean(options.backdrop, position === 'center'),
+    closeOnOutsideClick: normalizeBoolean(options.closeOnOutsideClick, defaults.closeOnOutsideClick),
     color: normalizeOptionalString(options.color),
     customTrigger: normalizeContext7WidgetTrigger(options.customTrigger),
-    defaultOpen: normalizeBoolean(options.defaultOpen, context7WidgetDefaults.defaultOpen),
-    initialMessage: normalizeContent(options.initialMessage, context7WidgetDefaults.initialMessage),
+    defaultOpen: normalizeBoolean(options.defaultOpen, position === 'inline'),
+    expandable: options.expandable === true,
+    headerIcon: normalizeOptionalString(options.headerIcon) || false,
+    initialMessage: normalizeContent(options.initialMessage, defaults.initialMessage),
     labels: resolveContext7WidgetLabels(options.labels),
-    launcherLabel: normalizeString(options.launcherLabel, context7WidgetDefaults.launcherLabel),
-    launcherVariant: normalizeLauncherVariant(options.launcherVariant),
+    launcherLabel: normalizeString(options.launcherLabel, defaults.launcherLabel),
+    launcherVariant: choice<Context7LauncherVariant>(options.launcherVariant, defaults.launcherVariant, [
+      'pill',
+      'badge'
+    ]),
     library: normalizeOptionalString(options.library),
     linkBaseUrl: normalizeOptionalString(options.linkBaseUrl),
+    messageStyle: options.messageStyle === 'bubbles' ? 'bubbles' : defaults.messageStyle,
     panelHeight: normalizeOptionalString(options.panelHeight),
     panelWidth: normalizeOptionalString(options.panelWidth),
-    placeholder: normalizeString(options.placeholder, context7WidgetDefaults.placeholder),
+    placeholder: normalizeString(options.placeholder, defaults.placeholder),
     position,
-    preset: normalizePreset(options.preset),
-    theme: normalizeTheme(options.theme),
-    title: normalizeString(options.title, context7WidgetDefaults.title),
-    widgetId: normalizeString(options.widgetId, context7WidgetDefaults.widgetId)
+    preset: choice<Context7WidgetPreset>(options.preset, defaults.preset, [
+      'minimal',
+      'glass',
+      'neo',
+      'terminal',
+      'brutalist'
+    ]),
+    suggestions: normalizeSuggestions(options.suggestions),
+    theme: choice<Context7Theme>(options.theme, defaults.theme, ['light', 'dark']),
+    title: normalizeString(options.title, defaults.title),
+    widgetId: normalizeString(options.widgetId, defaults.widgetId)
   };
 }
 
 export { normalizeContext7WidgetTrigger } from './dom.js';
+
+function normalizeSuggestions(value: unknown): readonly string[] {
+  if (!Array.isArray(value)) return context7WidgetDefaults.suggestions;
+  return [...new Set(value.map(normalizeOptionalString).filter(Boolean))];
+}
 
 function normalizeBoolean(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback;
@@ -87,34 +117,9 @@ function normalizeString(value: unknown, fallback: string): string {
 }
 
 function normalizeContent(value: unknown, fallback: string): string {
-  return typeof value === 'string' && value.trim() ? value : fallback;
+  return typeof value === 'string' && (value === '' || value.trim()) ? value : fallback;
 }
 
-function normalizePosition(value: unknown): Context7Position {
-  if (
-    value === 'bottom-left' ||
-    value === 'top-right' ||
-    value === 'top-left' ||
-    value === 'bottom-right' ||
-    value === 'center' ||
-    value === 'anchor'
-  ) {
-    return value;
-  }
-  return context7WidgetDefaults.position;
-}
-
-function normalizeLauncherVariant(value: unknown): Context7LauncherVariant {
-  return value === 'pill' || value === 'badge' ? value : context7WidgetDefaults.launcherVariant;
-}
-
-function normalizePreset(value: unknown): Context7WidgetPreset {
-  if (value === 'minimal' || value === 'glass' || value === 'neo' || value === 'terminal' || value === 'brutalist') {
-    return value;
-  }
-  return context7WidgetDefaults.preset;
-}
-
-function normalizeTheme(value: unknown): Context7Theme {
-  return value === 'light' || value === 'dark' ? value : context7WidgetDefaults.theme;
+function choice<Value extends string>(value: unknown, fallback: Value, alternatives: readonly Value[]): Value {
+  return alternatives.includes(value as Value) ? (value as Value) : fallback;
 }

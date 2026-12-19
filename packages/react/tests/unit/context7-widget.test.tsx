@@ -86,7 +86,7 @@ describe('@desource/context7-widget-react', () => {
         color="#123456"
         customTrigger
         defaultOpen
-        labels={{ close: 'Dismiss docs', send: 'Ask now' }}
+        labels={{ close: 'Dismiss docs', sendQuestion: 'Ask now' }}
         launcherLabel="Ask React docs"
         library=""
         linkBaseUrl="https://docs.example.com/"
@@ -112,7 +112,8 @@ describe('@desource/context7-widget-react', () => {
     expect(trigger.getAttribute('aria-label')).toBe('Ask React docs');
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
     expect(container.querySelector('.c7-close')?.getAttribute('aria-label')).toBe('Dismiss docs');
-    expect(container.querySelector('.c7-send')?.textContent).toBe('Ask now');
+    expect(container.querySelector('.c7-send')?.getAttribute('aria-label')).toBe('Ask now');
+    expect(container.querySelector('.c7-send')?.textContent).toBe('');
     expect(container.textContent).toContain('this library');
 
     await act(async () => controllerRef.current?.reset());
@@ -122,6 +123,59 @@ describe('@desource/context7-widget-react', () => {
     expect(widget.hasAttribute('open')).toBe(true);
     await act(async () => widget.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Control' })));
     expect(onKeyDown).toHaveBeenCalledOnce();
+  });
+
+  it('embeds the panel without grabbing focus and keeps the draft through expansion', async () => {
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    outside.focus();
+    const question = vi.fn();
+    const container = mount(
+      <Context7Widget
+        library="/owner/repo"
+        position="inline"
+        headerIcon="/brand.svg"
+        initialMessage=""
+        expandable
+        messageStyle="bubbles"
+        color="#7cffb2"
+        suggestions={['Show me an example']}
+        labels={{ expand: 'Enlarge', restore: 'Shrink' }}
+        onQuestion={question}
+      />
+    );
+    await flush();
+    const widget = container.querySelector<HTMLElement>('.context7-widget')!;
+    const panel = container.querySelector('dialog')!;
+    const expand = panel.querySelector<HTMLButtonElement>('[part="expand-button"]')!;
+    const input = panel.querySelector('textarea')!;
+    expect(panel.open).toBe(true);
+    expect(document.activeElement).toBe(outside);
+    expect(widget.getAttribute('message-style')).toBe('bubbles');
+    expect(widget.style.getPropertyValue('--c7-accent')).toBe('#7cffb2');
+    expect(panel.querySelector('[part="header-icon"]')?.getAttribute('src')).toBe('/brand.svg');
+    expect(panel.querySelector('.c7-message')).toBeNull();
+    await act(async () => outside.dispatchEvent(new Event('pointerdown', { bubbles: true })));
+    expect(panel.open).toBe(true);
+
+    await act(async () => panel.querySelector<HTMLButtonElement>('.c7-suggestion')!.click());
+    expect(question).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe('Show me an example');
+    expect(expand.getAttribute('aria-label')).toBe('Enlarge');
+    await act(async () => expand.click());
+    expect(panel.getAttribute('aria-modal')).toBe('true');
+    expect(expand.getAttribute('aria-label')).toBe('Shrink');
+    await act(async () => expand.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(panel.getAttribute('aria-modal')).toBe('false');
+    expect(panel.open).toBe(true);
+    expect(input.value).toBe('Show me an example');
+    expect(document.activeElement).toBe(expand);
+    await act(async () => expand.click());
+    await act(async () => panel.querySelector<HTMLButtonElement>('.c7-close')!.click());
+    expect(panel.open).toBe(false);
+    expect(panel.hasAttribute('data-expanded')).toBe(false);
+    expect(document.body.style.overflow).toBe('');
   });
 
   it('preserves root keyboard callbacks and bubbling from consumer children', async () => {
@@ -233,6 +287,18 @@ describe('@desource/context7-widget-react', () => {
 
     const container = mount(<Harness />);
     await flush();
+    expect(container.querySelector('[data-c7-copy-answer]')).toBeNull();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(createSseStream(['data: {"type":"text-delta","delta":"Hello"}\n'])))
+    );
+    const input = container.querySelector<HTMLTextAreaElement>('.c7-input')!;
+    await act(async () => {
+      setNativeTextareaValue(input, 'Say hello');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => container.querySelector<HTMLButtonElement>('.c7-send')!.click());
+    await vi.waitFor(() => expect(container.querySelector('[part="answer-copy"]')).not.toBeNull());
     const button = container.querySelector<HTMLButtonElement>('[data-c7-copy-answer]')!;
     expect(button.getAttribute('aria-label')).toBe('Copy 0');
     expect(button.title).toBe('Copy 0');
@@ -250,6 +316,22 @@ describe('@desource/context7-widget-react', () => {
     expect(button.title).toBe('Copied 1');
     expect(button.querySelector('.c7-copy-status')?.textContent).toBe('Copied 1');
     expect(renderMarkdownSpy).not.toHaveBeenCalled();
+  });
+
+  it('clears code-copy feedback on the persistent greeting after a reset', async () => {
+    const writeText = vi.fn(async () => undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    const controller = { current: null as Context7WidgetHandle | null };
+    const container = mount(
+      <Context7Widget ref={controller} library="/owner/repo" initialMessage={['```', 'npm i demo', '```'].join('\n')} />
+    );
+    const button = container.querySelector<HTMLButtonElement>('[data-c7-copy-code]')!;
+    await act(async () => button.click());
+    expect(button.hasAttribute('data-c7-copied')).toBe(true);
+    await act(async () => controller.current!.reset());
+    expect(button.hasAttribute('data-c7-copied')).toBe(false);
+    await act(async () => button.click());
+    expect(writeText).toHaveBeenCalledTimes(2);
   });
 
   it('ignores non-element events delegated through the Markdown copy surface', async () => {
@@ -330,7 +412,7 @@ describe('@desource/context7-widget-react', () => {
       />
     );
 
-    expect(container.querySelector('[data-testid="managed-trigger"]')?.textContent).toBe('Ask Docs AI');
+    expect(container.querySelector('[data-testid="managed-trigger"]')?.textContent).toBe('Ask AI');
     const controller = required(controllerRef.current, 'Expected a React widget controller.');
     await act(async () => controller.send('How does React work?'));
     await flush();

@@ -147,6 +147,18 @@
   --text-on: #091710;
   --code: #0a0f0f;
 }
+.sampleq {
+  color: var(--text-on);
+  background: var(--ink);
+  padding: 10px 15px;
+  border-radius: 14px 14px 4px 14px;
+  font-weight: 510;
+  width: fit-content;
+  max-width: 94%;
+  margin-left: auto;
+  font-size: 0.96em;
+  overflow-wrap: anywhere;
+}
 .samplea {
   margin-top: 19px;
 }

@@ -127,6 +127,7 @@ type EventStats = {
           title="Demo Docs"
           widgetId="demo-widget"
           [backdrop]="backdrop()"
+          [expandable]="true"
           [closeOnOutsideClick]="closeOnOutsideClick()"
           [color]="color() || undefined"
           [customTrigger]="customTrigger()"

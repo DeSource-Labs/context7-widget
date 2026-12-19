@@ -92,6 +92,7 @@
         :close-on-outside-click="closeOnOutsideClick"
         :color="color || undefined"
         :custom-trigger="customTrigger"
+        expandable
         initial-message="Hello from the Vue demo for **{library}**."
         launcher-label="Ask docs"
         launcher-variant="pill"

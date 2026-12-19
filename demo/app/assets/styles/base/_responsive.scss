@@ -142,25 +142,6 @@
   .actions {
     gap: 8px;
   }
-  .chat {
-    font-size: 14px;
-  }
-  .chat .feed {
-    padding-inline: 16px;
-  }
-  .chattop {
-    padding-inline: 16px;
-  }
-  .composer {
-    margin-inline: 14px;
-  }
-  .reply .block code {
-    font-size: 12px;
-  }
-  .credits {
-    font-size: 10px;
-    gap: 5px;
-  }
   .compat a {
     font-size: 13px;
     gap: 7px;
@@ -440,7 +421,6 @@
     padding: 14px;
   }
   .find input,
-  .composer input,
   .hex input,
   .contentfields input {
     font-size: 16px;
@@ -607,10 +587,6 @@
   .docnext {
     margin-top: 30px;
   }
-  .chat .feed {
-    min-height: 0;
-    max-height: 332px;
-  }
   .modalhead h2 {
     font-size: 23px;
   }
@@ -661,37 +637,6 @@
   .floating {
     width: 98%;
   }
-  .chat .chattop {
-    min-height: 53px;
-    padding-block: 11px;
-  }
-  .chattop strong {
-    font-size: 16px;
-  }
-  .chattop > svg {
-    width: 21px;
-    height: 21px;
-  }
-  .chat .feed {
-    padding: 17px 14px 0;
-  }
-  .chat .reply {
-    margin: 14px 0;
-  }
-  .chat .composer {
-    margin: 6px 13px 0;
-    padding: 6px 6px 6px 12px;
-  }
-  .reply .block pre {
-    padding: 10px;
-  }
-  .credits {
-    padding-block: 12px;
-  }
-  .question {
-    font-size: 13.5px;
-    padding-inline: 12px;
-  }
   .canvas {
     min-height: 505px;
   }
@@ -701,9 +646,6 @@
   }
   .phone .model {
     width: min(96%, 304px);
-  }
-  .phone .chat .feed {
-    min-height: 310px;
   }
   .labheading .reset {
     padding-inline: 9px;
@@ -723,15 +665,6 @@
   }
   .config {
     padding: 18px;
-  }
-  .chat .reply .block code {
-    font-size: 11.6px;
-  }
-  .chattop .iconbtn {
-    min-width: 30px;
-  }
-  .credits {
-    font-size: 10px;
   }
 }
 @media (max-width: 374px) {
@@ -759,17 +692,7 @@
     font-size: 0;
     gap: 0;
   }
-  .chat .credits a {
-    font-size: 9px;
-  }
-  .credits {
-    gap: 3px;
-  }
   .chat .credits img,
-  .chat .credits svg {
-    width: 12px;
-    height: 12px;
-  }
   .settings .config {
     padding: 13px;
   }
@@ -777,13 +700,6 @@
   .custom {
     width: 22px;
     height: 22px;
-  }
-  .reply .block .line {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .reply .block code {
-    min-width: 0;
   }
   .themes button {
     font-size: 12px;
@@ -820,9 +736,6 @@
   .article .shell pre {
     padding-inline: 10px 38px;
   }
-  .chat {
-    font-size: 14px;
-  }
   .intro p {
     text-wrap: balance;
   }
@@ -849,9 +762,6 @@
   }
 }
 @media (max-width: 620px) {
-  .composer {
-    min-height: 48px;
-  }
   .article .framework {
     gap: 12px;
   }

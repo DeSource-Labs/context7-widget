@@ -46,6 +46,7 @@ const resetKey = ref(0);
 
 const options = computed(() => ({
   ...form.value,
+  suggestions: form.value.suggestions.map((question) => question.trim()).filter(Boolean),
   title: form.value.title.trim() || defaults.title,
   library: form.value.library.trim() || defaults.library,
   launcherLabel:
@@ -57,19 +58,24 @@ const snippet = computed(() => {
     ...options.value,
     position: position === 'bottom-right' ? undefined : position,
     launcherVariant: triggerMode === 'none' && launcherVariant !== 'icon' ? launcherVariant : undefined,
-    defaultOpen: defaultOpen || undefined,
+    defaultOpen: position === 'inline' ? defaultOpen : defaultOpen || undefined,
+    expandable: options.value.expandable || undefined,
+    initialMessage: options.value.initialMessage || undefined,
+    messageStyle: options.value.messageStyle === 'bubbles' ? 'bubbles' : undefined,
+    suggestions: options.value.suggestions.length ? options.value.suggestions : undefined,
     closeOnOutsideClick: closeOnOutsideClick ? undefined : false,
-    backdrop: backdrop || position === 'center' ? backdrop : undefined
+    backdrop: position !== 'inline' && (backdrop || position === 'center') ? backdrop : undefined
   });
 });
 
-const liveUrl = computed(() => {
+const preview = computed(() => {
   const { library } = options.value;
-  return buildLiveExampleUrl({
+  return {
     ...options.value,
     library: library === defaults.library ? LIVE_EXAMPLE_DEFAULTS.library : library
-  });
+  };
 });
+const liveUrl = computed(() => buildLiveExampleUrl(preview.value));
 
 function reset() {
   form.value = { ...defaults };
@@ -136,17 +142,8 @@ function setHex(event: Event) {
         <div class="canvas" :class="{ bright, phone }" :style="{ '--hue': form.color }">
           <i v-for="i in 4" :key="i" aria-hidden="true"></i>
           <div class="model">
-            <WidgetPreview
-              :key="resetKey"
-              :theme="form.theme"
-              :ink="form.color"
-              :name="form.title"
-              :kind="form.preset"
-              :placeholder="form.placeholder"
-              :initial-message="form.initialMessage"
-            />
+            <WidgetPreview :key="resetKey" :options="preview" />
           </div>
-          <span class="legend">Sample conversation</span>
         </div>
       </section>
       <section class="settings" aria-label="Widget settings">
@@ -266,17 +263,5 @@ function setHex(event: Event) {
 .tools a {
   display: flex;
   justify-content: center;
-}
-
-.model:has(> .btn) {
-  display: flex;
-  justify-content: center;
-  box-shadow: none;
-}
-
-.model > .btn {
-  max-width: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 </style>

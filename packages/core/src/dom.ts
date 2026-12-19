@@ -109,7 +109,7 @@ export function updateAnchorPosition(
   const viewport = window.visualViewport;
   const viewportWidth = viewport?.width || window.innerWidth || document.documentElement.clientWidth || panelWidth;
   const viewportHeight = viewport?.height || window.innerHeight || document.documentElement.clientHeight || panelHeight;
-  const { left, maxHeight, maxWidth, origin, placement, top } = resolveContext7AnchorLayout({
+  const { left, maxHeight, maxWidth, top } = resolveContext7AnchorLayout({
     anchor: rect,
     panelHeight,
     panelWidth,
@@ -122,8 +122,6 @@ export function updateAnchorPosition(
   rootStyle.setProperty('--c7-anchor-max-height', `${maxHeight}px`);
   rootStyle.setProperty('--c7-anchor-max-width', `${maxWidth}px`);
   rootStyle.setProperty('--c7-anchor-top', `${top}px`);
-  rootStyle.setProperty('--c7-anchor-origin', origin);
-  rootStyle.setProperty('--c7-anchor-translate-y', placement === 'top' ? '8px' : '-8px');
 }
 
 /** Fit a single-row, border-box textarea to its draft, up to the widget's height limit. */
@@ -187,16 +185,18 @@ export function querySelectorSafely(selector: string): Element | null {
 export function captureTriggerAccessibility(element: Element): Context7TriggerA11yState {
   return {
     ariaControls: element.getAttribute('aria-controls'),
-    ariaExpanded: element.getAttribute('aria-expanded'),
-    ariaHasPopup: element.getAttribute('aria-haspopup'),
+    ariaExpanded: element.ariaExpanded,
+    ariaHasPopup: element.ariaHasPopup,
     element
   };
 }
 
 export function restoreTriggerAccessibility(state: Context7TriggerA11yState): void {
-  restoreAttribute(state.element, 'aria-controls', state.ariaControls);
-  restoreAttribute(state.element, 'aria-expanded', state.ariaExpanded);
-  restoreAttribute(state.element, 'aria-haspopup', state.ariaHasPopup);
+  const { element, ariaControls, ariaExpanded, ariaHasPopup } = state;
+  if (ariaControls === null) element.removeAttribute('aria-controls');
+  else element.setAttribute('aria-controls', ariaControls);
+  element.ariaExpanded = ariaExpanded;
+  element.ariaHasPopup = ariaHasPopup;
 }
 
 export function trapFocus(event: KeyboardEvent, container: HTMLElement | ShadowRoot): void {
@@ -205,8 +205,6 @@ export function trapFocus(event: KeyboardEvent, container: HTMLElement | ShadowR
       'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
     )
   ).filter((element) => element.offsetParent !== null || element === document.activeElement);
-  if (focusable.length === 0) return;
-
   const first = focusable[0];
   const last = focusable[focusable.length - 1];
   if (!first || !last) return;
@@ -242,12 +240,4 @@ export function assertBrowser(): void {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
-}
-
-function restoreAttribute(element: Element, name: string, value: string | null): void {
-  if (value === null) {
-    element.removeAttribute(name);
-  } else {
-    element.setAttribute(name, value);
-  }
 }

@@ -1,6 +1,9 @@
 export type Context7Role = 'user' | 'assistant';
 
-export type Context7Position = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left' | 'center' | 'anchor';
+export type Context7Position =
+  'bottom-right' | 'bottom-left' | 'top-right' | 'top-left' | 'center' | 'anchor' | 'inline';
+
+export type Context7MessageStyle = 'conversation' | 'bubbles';
 
 export type Context7LauncherVariant = 'icon' | 'pill' | 'badge';
 
@@ -11,6 +14,8 @@ export type Context7Theme = 'auto' | 'light' | 'dark';
 export interface Context7WidgetLabels {
   readonly branding: string;
   readonly close: string;
+  readonly expand: string;
+  readonly restore: string;
   readonly conversation: string;
   readonly context7Attribution: string;
   readonly copied: string;
@@ -31,9 +36,7 @@ export interface Context7WidgetLabels {
   readonly retry: string;
   readonly searching: string;
   readonly searchResults: string;
-  readonly send: string;
   readonly sendQuestion: string;
-  readonly stop: string;
   readonly stopResponse: string;
   readonly viewResults: string;
 }
@@ -146,17 +149,21 @@ export interface Context7WidgetOptions {
   color?: string;
   customTrigger?: Context7WidgetTrigger;
   defaultOpen?: boolean;
+  expandable?: boolean;
+  headerIcon?: string | false;
   initialMessage?: string;
   labels?: Partial<Context7WidgetLabels>;
   launcherLabel?: string;
   launcherVariant?: Context7LauncherVariant;
   library: string;
   linkBaseUrl?: string;
+  messageStyle?: Context7MessageStyle;
   panelHeight?: string;
   panelWidth?: string;
   placeholder?: string;
   position?: Context7Position;
   preset?: Context7WidgetPreset;
+  suggestions?: readonly string[];
   theme?: Context7Theme;
   title?: string;
   widgetId?: string;
@@ -168,17 +175,21 @@ export interface Context7WidgetConfig {
   readonly color: string;
   readonly customTrigger: string;
   readonly defaultOpen: boolean;
+  readonly expandable: boolean;
+  readonly headerIcon: string | false;
   readonly initialMessage: string;
   readonly labels: Context7WidgetLabels;
   readonly launcherLabel: string;
   readonly launcherVariant: Context7LauncherVariant;
   readonly library: string;
   readonly linkBaseUrl: string;
+  readonly messageStyle: Context7MessageStyle;
   readonly panelHeight: string;
   readonly panelWidth: string;
   readonly placeholder: string;
   readonly position: Context7Position;
   readonly preset: Context7WidgetPreset;
+  readonly suggestions: readonly string[];
   readonly theme: Context7Theme;
   readonly title: string;
   readonly widgetId: string;

@@ -141,12 +141,24 @@ Use the library ID /owner/repo and match my site’s colors.`,
     steps: [
       {
         title: 'Pick a preset',
-        body: 'Try default, minimal, glass, neo, terminal or brutalist in the playground. Each preset changes the panel and controls.'
+        body: 'Try default, minimal, glass, neo, terminal or brutalist in the playground. Your accent colors the panel, controls, launcher and framework button. External buttons keep their own styles.'
       },
       {
         title: 'Choose a theme',
         body: 'Choose light, dark or auto. The auto setting follows the system appearance.',
-        source: '<Context7Widget library="/owner/repo" preset="glass" theme="auto" />',
+        source: '<Context7Widget library="/owner/repo" preset="glass" theme="auto" color="#047857" />',
+        label: 'Vue / Nuxt'
+      },
+      {
+        title: 'Embed chat in your docs',
+        body: 'Inline chat opens in the page without taking focus. Set headerIcon to your logo URL or omit it. On desktop, expandable adds a larger view. Selecting a suggestion fills the input so the reader can edit it before sending.',
+        source: `<Context7Widget
+  library="/owner/repo"
+  position="inline"
+  header-icon="/logo.svg"
+  expandable
+  :suggestions="['How do I install it?', 'Can I customize the theme?']"
+/>`,
         label: 'Vue / Nuxt'
       }
     ]
@@ -209,6 +221,8 @@ context7-widget::part(code-block) {
   }
 ];
 
+const setupTitles: Partial<Record<Stack, string>> = { Nuxt: 'Register the module', Script: 'Add the script' };
+
 export function installationSteps(stack: Stack): GuideStep[] {
   const sample = snippetFor(stack, { theme: '', color: '' });
   const steps: GuideStep[] = [];
@@ -216,7 +230,7 @@ export function installationSteps(stack: Stack): GuideStep[] {
   const nuxt = stack === 'Nuxt';
   const libraryHint = 'Replace /owner/repo with your Context7 library ID.';
   steps.push({
-    title: nuxt ? 'Register the module' : stack === 'Script' ? 'Add the script' : 'Add the widget',
+    title: setupTitles[stack] ?? 'Add the widget',
     body: nuxt ? 'Add the module to your Nuxt configuration.' : sample.caption + ' ' + libraryHint,
     source: sample.code,
     label: sample.file

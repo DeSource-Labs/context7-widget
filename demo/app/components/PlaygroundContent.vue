@@ -3,7 +3,10 @@ import type { LiveExampleOptions } from '~/utils/live-example';
 
 defineProps<{ liveUrl: string }>();
 const form = defineModel<LiveExampleOptions>({ required: true });
-const positions = ['bottom-right', 'bottom-left', 'top-right', 'top-left', 'center', 'anchor'] as const;
+const positions = ['bottom-right', 'bottom-left', 'top-right', 'top-left', 'center', 'anchor', 'inline'] as const;
+function setSuggestions(event: Event) {
+  form.value.suggestions = (event.target as HTMLTextAreaElement).value.split('\n');
+}
 </script>
 
 <template>
@@ -12,11 +15,32 @@ const positions = ['bottom-right', 'bottom-left', 'top-right', 'top-left', 'cent
     <label
       >Context7 library<input v-model="form.library" spellcheck="false" placeholder="/owner/repo" type="text"
     /></label>
-    <p>The sample uses the widget docs. Enter your library ID to use it in the live preview and setup code.</p>
+    <p>
+      The sample shows a Nuxt example. Questions go to your library, or to the widget docs if you leave /owner/repo
+      unchanged.
+    </p>
     <NuxtLink to="/docs/context7" class="textlink">Connect your library <SiteIcon name="arrow" :size="16" /></NuxtLink>
     <details>
       <summary>Messages and size</summary>
-      <label>Placeholder<input v-model="form.placeholder" placeholder="Ask about the docs..." /></label>
+      <label
+        >Header logo URL<input v-model.lazy="form.headerIcon" type="url" placeholder="https://example.com/logo.svg"
+      /></label>
+      <label
+        >Message style<select v-model="form.messageStyle">
+          <option value="conversation">Conversation</option>
+          <option value="bubbles">Bubbles</option>
+        </select></label
+      >
+      <label class="toggle"><input v-model="form.expandable" type="checkbox" /> Allow expansion on desktop</label>
+      <label
+        >Suggested questions, one per line<textarea
+          :value="form.suggestions.join('\n')"
+          rows="3"
+          placeholder="How do I get started?"
+          @input="setSuggestions"
+        />
+      </label>
+      <label>Placeholder<input v-model="form.placeholder" placeholder="Ask a question…" /></label>
       <label
         >Welcome message<textarea v-model="form.initialMessage" rows="3" placeholder="Ask about {library}." />
       </label>
@@ -28,9 +52,10 @@ const positions = ['bottom-right', 'bottom-left', 'top-right', 'top-left', 'cent
     </details>
     <details>
       <summary>Launcher and behavior</summary>
+      <p>Open the live preview to test placement and launcher behavior.</p>
       <label
         >Position
-        <select v-model="form.position">
+        <select v-model="form.position" @change="form.defaultOpen = form.position === 'inline'">
           <option v-for="position in positions" :key="position">{{ position }}</option>
         </select>
       </label>
@@ -52,7 +77,9 @@ const positions = ['bottom-right', 'bottom-left', 'top-right', 'top-left', 'cent
         </select>
       </label>
       <label>Button label<input v-model="form.launcherLabel" placeholder="Ask docs" /></label>
-      <label class="toggle"><input v-model="form.backdrop" type="checkbox" /> Show backdrop</label>
+      <label v-if="form.position !== 'inline'" class="toggle"
+        ><input v-model="form.backdrop" type="checkbox" /> Show backdrop</label
+      >
       <label class="toggle"><input v-model="form.closeOnOutsideClick" type="checkbox" /> Close on outside click</label>
       <label class="toggle"><input v-model="form.defaultOpen" type="checkbox" /> Open on page load</label>
     </details>

@@ -32,6 +32,11 @@ export interface Context7WidgetContractController {
 
 export interface Context7WidgetContractProps {
   customTrigger?: string;
+  expandable?: boolean;
+  headerIcon?: string | false;
+  messageStyle?: 'conversation' | 'bubbles';
+  suggestions?: readonly string[];
+  color?: string;
   initialMessage?: string;
   labels?: Partial<{
     branding: string;
@@ -46,10 +51,10 @@ export interface Context7WidgetContractProps {
     libraryFallback: string;
     missingLibrary: string;
     poweredBy: string;
-    send: string;
+    sendQuestion: string;
   }>;
   library: string;
-  position?: 'bottom-right' | 'center';
+  position?: 'bottom-right' | 'center' | 'inline';
 }
 
 export interface Context7WidgetContractHarness {
@@ -106,6 +111,62 @@ export function testContext7WidgetContract(adapter: Context7WidgetContractAdapte
       vi.restoreAllMocks();
       vi.useRealTimers();
       document.body.replaceChildren();
+    });
+
+    it('embeds a non-modal chat with a local draft, optional icon and no synthetic history', async () => {
+      const harness = await mount({
+        color: '#7cffb2',
+        headerIcon: '/docs.svg',
+        initialMessage: '',
+        messageStyle: 'bubbles',
+        position: 'inline',
+        suggestions: ['How do I install?', 'How do I install?', '  ', 'Try <example>']
+      });
+      const { controller, view, flush } = harness;
+      const panel = required<HTMLDialogElement>(view, '.c7-panel');
+      expect(panel.open).toBe(true);
+      expect(panel.getAttribute('aria-modal')).not.toBe('true');
+      expect(required(view, '.c7-header-icon').getAttribute('src')).toBe('/docs.svg');
+      expect(view.querySelector('.c7-message')).toBeNull();
+      expect(view.querySelectorAll('.c7-suggestion')).toHaveLength(2);
+      expect(view.querySelector('example')).toBeNull();
+      await interact(harness, () => required(view, '.c7-suggestion').click());
+      await flush();
+      expect(required<HTMLTextAreaElement>(view, '.c7-input').value).toBe('How do I install?');
+      expect(controller.getMessages()).toHaveLength(0);
+      document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      await flush();
+      expect(controller.isOpen()).toBe(true);
+      stubSseResponse([jsonFrame({ delta: 'Install the package.', type: 'text-delta' }), doneFrame()]);
+      await interact(harness, () => controller.send('Install'));
+      await flush();
+      expect(view.querySelector('.c7-suggestion')).toBeNull();
+      expect(required(view, '.c7-copy-answer').getAttribute('part')).toBe('answer-copy');
+      expect(controller.getMessages().map((item) => item.content)).toEqual(['Install', 'Install the package.']);
+    });
+
+    it('restores the same panel and draft on Escape and releases the scroll lock on teardown', async () => {
+      const harness = await mount({ expandable: true, position: 'inline', suggestions: ['Draft'] });
+      const { view, flush } = harness;
+      const panel = required<HTMLDialogElement>(view, '.c7-panel');
+      const expand = required<HTMLButtonElement>(view, '[part="expand-button"]');
+      await interact(harness, () => required(view, '.c7-suggestion').click());
+      await interact(harness, () => expand.click());
+      await flush();
+      expect(panel.hasAttribute('data-expanded')).toBe(true);
+      expect(expand.getAttribute('aria-label')).toBe('Restore chat size');
+      expect(document.body.style.overflow).toBe('hidden');
+      await interact(harness, () =>
+        expand.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+      );
+      await flush();
+      expect(panel.hasAttribute('data-expanded')).toBe(false);
+      expect(panel.open).toBe(true);
+      expect(required<HTMLTextAreaElement>(panel, '.c7-input').value).toBe('Draft');
+      expect(document.body.style.overflow).toBe('');
+      await interact(harness, () => expand.click());
+      await unmount(harness);
+      expect(document.body.style.overflow).toBe('');
     });
 
     it('keeps native dialog state synchronized without replacing its content', async () => {
@@ -436,7 +497,8 @@ export function testContext7WidgetContract(adapter: Context7WidgetContractAdapte
       await flush();
 
       const stop = required<HTMLButtonElement>(view, '.c7-send');
-      expect(stop.textContent).toContain('Stop');
+      expect(stop.getAttribute('aria-label')).toBe('Stop response');
+      expect(stop.textContent?.trim()).toBe('');
       const typing = required<HTMLOutputElement>(view, 'output[part="typing"]');
       expect(typing.getAttribute('role')).toBeNull();
       expect(typing.getAttribute('aria-label')).toBe('Context7 is responding');
@@ -475,13 +537,13 @@ export function testContext7WidgetContract(adapter: Context7WidgetContractAdapte
       await interact(harness, () => required<HTMLElement>(answerMessage, 'p').click());
       expect(writeText).not.toHaveBeenCalled();
 
-      await interact(harness, () => required<SVGElement>(answerCopy(), '.c7-copy-icon--copy').dispatchEvent(click()));
+      await interact(harness, () => required<HTMLSpanElement>(answerCopy(), '.c7-copy-icon').dispatchEvent(click()));
       await flush();
       await interact(harness, () => answerCopy().click());
       await flush();
       expect(writeText).toHaveBeenCalledOnce();
 
-      await interact(harness, () => required<SVGElement>(codeCopy(), '.c7-copy-icon--copy').dispatchEvent(click()));
+      await interact(harness, () => required<HTMLSpanElement>(codeCopy(), '.c7-copy-icon').dispatchEvent(click()));
       await flush();
       await interact(harness, () => codeCopy().click());
       await flush();
@@ -557,7 +619,7 @@ export function testContext7WidgetContract(adapter: Context7WidgetContractAdapte
           libraryFallback: 'cette bibliothèque',
           missingLibrary: 'Configuration de bibliothèque manquante.',
           poweredBy: 'Propulsé par <script>',
-          send: 'Envoyer'
+          sendQuestion: 'Envoyer'
         },
         library: '',
         position: 'center'
@@ -566,8 +628,8 @@ export function testContext7WidgetContract(adapter: Context7WidgetContractAdapte
 
       expect(required(view, '.c7-close').getAttribute('aria-label')).toBe('Fermer');
       expect(required(view, '.c7-input').getAttribute('aria-label')).toBe('Question de documentation');
-      expect(required(view, '.c7-send').textContent).toContain('Envoyer');
-      expect(required(view, '.c7-copy-answer').getAttribute('aria-label')).toBe('Copier la réponse');
+      expect(required(view, '.c7-send').getAttribute('aria-label')).toBe('Envoyer');
+      expect(view.querySelector('.c7-copy-answer')).toBeNull();
       expect(required(view, '.c7-message--assistant').textContent).toContain('cette bibliothèque');
 
       const branding = required(view, '.c7-branding');

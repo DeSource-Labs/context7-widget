@@ -16,11 +16,7 @@ const adapter: Context7WidgetContractAdapter = {
           ref={(value) => {
             controllerRef.current = value;
           }}
-          customTrigger={props.customTrigger}
-          initialMessage={props.initialMessage}
-          labels={props.labels}
-          library={props.library}
-          position={props.position}
+          {...props}
         />
       );
     });

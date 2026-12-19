@@ -230,8 +230,10 @@ export default defineNuxtConfig({
   context7Widget: {
     defaults: {
       color: '#7cffb2',
+      expandable: true,
+      headerIcon: '/logo.svg',
       labels: {
-        send: 'Ask'
+        sendQuestion: 'Ask about this project'
       },
       panelHeight: 'min(42rem, 80vh)',
       panelWidth: 'min(28rem, calc(100vw - 2rem))',
@@ -241,6 +243,22 @@ export default defineNuxtConfig({
     }
   }
 });
+```
+
+Override the defaults on individual pages. This inline panel opens without
+moving focus. It loads on mount even with `lazy: true`. Each suggestion
+fills an editable draft.
+
+```vue
+<template>
+  <Context7Widget
+    library="/owner/repo"
+    position="inline"
+    :header-icon="false"
+    initial-message=""
+    :suggestions="['How do I install the module?', 'Show me a Nuxt example.']"
+  />
+</template>
 ```
 
 Override CSS variables and public parts from application CSS:
@@ -254,7 +272,7 @@ Override CSS variables and public parts from application CSS:
 }
 
 .context7-widget [part~='send-button'] {
-  min-width: 5rem;
+  border-radius: 50%;
 }
 ```
 

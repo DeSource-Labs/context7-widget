@@ -9,8 +9,7 @@ export type Context7RenderedErrorHtml = string & {
   readonly [context7RenderedErrorHtml]: true;
 };
 
-export const DEFAULT_CONTEXT7_INITIAL_MESSAGE =
-  "Hello! I'm here to help you with documentation for **{library}**.\n\nAsk me about features, code examples, setup, configuration, API details, or best practices.";
+export const DEFAULT_CONTEXT7_INITIAL_MESSAGE = 'What would you like to know about **{library}**?';
 
 export function buildContext7ErrorHtml(
   message: string,

@@ -2,6 +2,7 @@ import type { ComponentProps } from 'svelte';
 import {
   Context7Widget,
   createContext7Widget,
+  type Context7MessageStyle,
   type Context7WidgetHandle,
   type Context7WidgetLabels,
   type Context7WidgetProps,
@@ -12,13 +13,18 @@ import {
 
 declare function expectType<Type>(value: Type): void;
 
-expectType<Partial<Context7WidgetLabels>>({ poweredBy: 'Propulsé par' });
+expectType<Partial<Context7WidgetLabels>>({ poweredBy: 'Propulsé par', expand: 'Agrandir', restore: 'Réduire' });
+const messageStyle: Context7MessageStyle = 'conversation';
 expectType<ComponentProps<typeof Context7Widget>>({
   customTrigger: true,
+  expandable: true,
+  headerIcon: '/logo.svg',
   library: '/owner/repo',
+  messageStyle,
   onQuestion: (detail) => expectType<string>(detail.question),
   open: true,
-  position: 'center'
+  position: 'inline',
+  suggestions: ['How do I install this library?']
 } satisfies Context7WidgetProps);
 
 function onQuestion(detail: Context7WidgetQuestionEventDetail): void {

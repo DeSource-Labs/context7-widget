@@ -11,6 +11,7 @@ export type {
 export type {
   Context7LauncherVariant,
   Context7MessageStatus,
+  Context7MessageStyle,
   Context7Position,
   Context7Role,
   Context7Theme,

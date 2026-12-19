@@ -192,12 +192,12 @@ describe('Context7WidgetElement lifecycle behavior', () => {
     input!.value = 'Stop this response';
 
     form?.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }));
-    expect(submit?.textContent?.trim()).toBe('Stop');
+    expect(submit?.textContent?.trim()).toBe('');
     expect(submit?.getAttribute('aria-label')).toBe('Stop response');
 
     form?.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }));
     expect(signal?.aborted).toBe(true);
-    expect(submit?.textContent?.trim()).toBe('Send');
+    expect(submit?.textContent?.trim()).toBe('');
   });
 
   it('binds static shadow DOM handlers once across reconnections', async () => {

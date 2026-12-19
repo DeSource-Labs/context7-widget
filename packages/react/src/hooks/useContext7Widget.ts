@@ -60,19 +60,16 @@ export function useContext7Widget(options: UseContext7WidgetOptions = {}): UseCo
       subscribedControllerRef.current = controller;
       unsubscribeRef.current =
         controller?.subscribe((state) => {
-          setIsBusy((current) => (current === state.busy ? current : state.busy));
-          setIsOpen((current) => (current === state.open ? current : state.open));
+          setIsBusy(state.busy);
+          setIsOpen(state.open);
           setMessages((current) => (areMessagesEqual(current, state.messages) ? current : state.messages));
-          setWidget((current) => (current === controller.element ? current : controller.element));
+          setWidget(controller.element);
         }) ?? null;
     }
-    const element = controller?.element ?? null;
-    const busy = controller?.isBusy() ?? false;
-    const open = controller?.isOpen() ?? false;
+    setWidget(controller?.element ?? null);
+    setIsBusy(controller?.isBusy() ?? false);
+    setIsOpen(controller?.isOpen() ?? false);
     const nextMessages = controller?.getMessages() ?? [];
-    setWidget((current) => (current === element ? current : element));
-    setIsBusy((current) => (current === busy ? current : busy));
-    setIsOpen((current) => (current === open ? current : open));
     setMessages((current) => (areMessagesEqual(current, nextMessages) ? current : nextMessages));
   }, [resolveController]);
 
@@ -190,12 +187,15 @@ export function useContext7Widget(options: UseContext7WidgetOptions = {}): UseCo
     options.children,
     options.customTrigger,
     options.defaultOpen,
+    options.expandable,
+    options.headerIcon,
     options.initialMessage,
     options.labels,
     options.launcherLabel,
     options.launcherVariant,
     options.library,
     options.linkBaseUrl,
+    options.messageStyle,
     options.open,
     options.onAnswer,
     options.onAnswerComplete,
@@ -216,6 +216,7 @@ export function useContext7Widget(options: UseContext7WidgetOptions = {}): UseCo
     options.preset,
     options.removeOnUnmount,
     options.rootProps,
+    options.suggestions,
     options.target,
     options.theme,
     options.title,
@@ -225,51 +226,30 @@ export function useContext7Widget(options: UseContext7WidgetOptions = {}): UseCo
     syncState
   ]);
 
-  const withController = useCallback(
-    <Result>(callback: (controller: Context7WidgetHandle) => Result): Result | undefined => {
-      const controller = resolveController();
-      if (!controller) return undefined;
-      return callback(controller);
-    },
-    [resolveController]
-  );
+  function invoke(action: 'cancel' | 'close' | 'open' | 'reset' | 'toggle') {
+    resolveController()?.[action]();
+    syncState();
+  }
+
+  async function request(pending?: Promise<Context7WidgetSendResult | undefined>) {
+    const result = await pending;
+    syncState();
+    return result;
+  }
 
   return {
-    cancel: () => {
-      withController((controller) => controller.cancel());
-      syncState();
-    },
-    close: () => {
-      withController((controller) => controller.close());
-      syncState();
-    },
-    getMessages: () => withController((controller) => controller.getMessages()) ?? [],
+    cancel: () => invoke('cancel'),
+    close: () => invoke('close'),
+    getMessages: () => resolveController()?.getMessages() ?? [],
     isBusy,
     isOpen,
     messages,
     mount,
-    open: () => {
-      withController((controller) => controller.open());
-      syncState();
-    },
-    reset: () => {
-      withController((controller) => controller.reset());
-      syncState();
-    },
-    retry: async () => {
-      const result = await withController((controller) => controller.retry());
-      syncState();
-      return result;
-    },
-    send: async (message) => {
-      const result = await withController((controller) => controller.send(message));
-      syncState();
-      return result;
-    },
-    toggle: () => {
-      withController((controller) => controller.toggle());
-      syncState();
-    },
+    open: () => invoke('open'),
+    reset: () => invoke('reset'),
+    retry: () => request(resolveController()?.retry()),
+    send: (message) => request(resolveController()?.send(message)),
+    toggle: () => invoke('toggle'),
     unmount,
     widget
   };

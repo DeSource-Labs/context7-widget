@@ -70,10 +70,10 @@ const tokenGroups = [
   {
     copy: 'Background colors for the top and bottom of the panel.',
     title: 'Header and footer',
-    tokens: ['--c7-header-background', '--c7-footer-background']
+    tokens: ['--c7-header-background', '--c7-footer-background', '--c7-title-font-size']
   },
   {
-    copy: 'Assistant, user, and error bubbles.',
+    copy: 'Assistant replies, questions and error messages.',
     title: 'Messages',
     tokens: [
       '--c7-message-assistant-background',
@@ -81,14 +81,20 @@ const tokenGroups = [
       '--c7-message-user-background',
       '--c7-message-user-color',
       '--c7-message-radius',
+      '--c7-message-font-size',
       '--c7-error-background',
       '--c7-error-color'
     ]
   },
   {
-    copy: 'Background, border, and text colors for the input and send button.',
+    copy: 'Backgrounds and type size for fenced code examples.',
+    title: 'Code blocks',
+    tokens: ['--c7-code-background', '--c7-code-header-background', '--c7-code-font-size']
+  },
+  {
+    copy: 'Background, border, text color and corner radius of the composer.',
     title: 'Controls',
-    tokens: ['--c7-control-background', '--c7-control-border', '--c7-control-color']
+    tokens: ['--c7-control-background', '--c7-control-border', '--c7-control-color', '--c7-composer-radius']
   },
   {
     copy: 'Applies to managed triggers rendered by a native framework package after its stylesheet is imported.',
@@ -108,20 +114,26 @@ const shadowParts = [
   { copy: 'Backdrop overlay behind the panel.', name: 'backdrop' },
   { copy: 'Main dialog/popover surface.', name: 'panel' },
   { copy: 'Header bar containing title and close button.', name: 'header' },
+  { copy: 'Optional product logo.', name: 'header-icon' },
+  { copy: 'Expand and restore control.', name: 'expand-button' },
   { copy: 'Widget title text.', name: 'title' },
   { copy: 'Close icon button.', name: 'close-button' },
   { copy: 'Scrollable message list.', name: 'messages' },
-  { copy: 'Any message bubble.', name: 'message' },
-  { copy: 'Assistant message bubble.', name: 'assistant-message' },
+  { copy: 'Any message.', name: 'message' },
+  { copy: 'Assistant reply.', name: 'assistant-message' },
   { copy: 'User message bubble.', name: 'user-message' },
   { copy: 'Error message bubble.', name: 'error-message' },
   { copy: 'Typing indicator bubble.', name: 'typing' },
   { copy: 'Backend tool-call container.', name: 'tool-call' },
   { copy: 'Button that expands tool results.', name: 'tool-toggle' },
+  { copy: 'Copy a complete answer.', name: 'answer-copy' },
+  { copy: 'Fenced code and its toolbar.', name: 'code-card' },
+  { copy: 'Filename or language and copy control.', name: 'code-header' },
+  { copy: 'Copy the code alone.', name: 'code-copy' },
   { copy: 'Markdown code block inside answers.', name: 'code-block' },
   { copy: 'Composer form area.', name: 'composer' },
   { copy: 'Question input.', name: 'input' },
-  { copy: 'Submit button.', name: 'send-button' },
+  { copy: 'Send or stop control.', name: 'send-button' },
   { copy: 'Powered-by footer container.', name: 'footer' },
   { copy: 'Always-visible Context7 and DeSource Labs attribution.', name: 'powered-by' },
   { copy: 'Built-in floating launcher.', name: 'launcher' }

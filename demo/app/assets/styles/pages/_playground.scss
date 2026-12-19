@@ -1,3 +1,5 @@
+@use '../../../../../common/styles/widget' as widget;
+
 dialog.code {
   margin: auto;
   padding: 0;
@@ -158,22 +160,15 @@ body:has(dialog.code[open]) {
   width: min(100%, 420px);
   transition: width 0.25s;
 }
+.canvas.phone .context7-widget {
+  @include widget.context7-mobile;
+}
 .phone .model {
   width: min(100%, 332px);
   box-shadow:
     0 0 0 8px #0b0e0f,
     0 0 0 10px #7b8687;
   border-radius: 18px;
-}
-.phone .chat {
-  border-radius: 18px;
-}
-.phone .chat .feed {
-  max-height: 350px;
-  min-height: 340px;
-}
-.phone .chat .reply code {
-  font-size: 12px;
 }
 .legend {
   position: absolute;

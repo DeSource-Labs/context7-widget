@@ -166,6 +166,8 @@ describe('Context7WidgetElement resilience', () => {
     const internal = widget as unknown as {
       _addAnswerActions: (message: HTMLElement, answer: string) => void;
     };
+    expect(intro.querySelector('[data-c7-copy-answer]')).toBeNull();
+    internal._addAnswerActions(intro, 'New answer');
     const originalAction = intro.querySelector('[data-c7-copy-answer]');
     internal._addAnswerActions(intro, 'Duplicate action');
     expect(intro.querySelectorAll('[data-c7-copy-answer]')).toHaveLength(1);

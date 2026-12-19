@@ -10,11 +10,7 @@ const adapter: Context7WidgetContractAdapter = {
     const app = createApp({
       render: () =>
         h(Context7Widget, {
-          customTrigger: props.customTrigger,
-          initialMessage: props.initialMessage,
-          labels: props.labels,
-          library: props.library,
-          position: props.position,
+          ...props,
           ref: widget
         })
     });

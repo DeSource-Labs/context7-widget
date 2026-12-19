@@ -47,6 +47,84 @@ describe('@desource/context7-widget-vue', () => {
     );
   });
 
+  it('restores an expanded inline panel when expansion is disabled or the user presses Escape', async () => {
+    const expandable = ref(true);
+    const root = mount(() =>
+      h(Context7Widget, {
+        library: '/owner/repo',
+        position: 'inline',
+        headerIcon: expandable.value ? '/logo.svg' : false,
+        expandable: expandable.value,
+        labels: { expand: 'Enlarge', restore: 'Shrink' }
+      })
+    );
+    await nextTick();
+    const panel = root.querySelector('dialog')!;
+    const button = panel.querySelector<HTMLButtonElement>('[part="expand-button"]')!;
+    expect(panel.querySelector('[part="header-icon"]')?.getAttribute('src')).toBe('/logo.svg');
+    expect(button.getAttribute('aria-label')).toBe('Enlarge');
+    button.click();
+    expect(button.getAttribute('aria-label')).toBe('Shrink');
+    expect(panel.hasAttribute('data-expanded')).toBe(true);
+    button.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }));
+    await nextTick();
+    expect(panel.open).toBe(true);
+    expect(panel.hasAttribute('data-expanded')).toBe(false);
+    expect(document.activeElement).toBe(button);
+    button.click();
+    expandable.value = false;
+    await nextTick();
+    expect(panel.hasAttribute('data-expanded')).toBe(false);
+    expect(document.body.style.overflow).toBe('');
+    expect(panel.querySelector('[part="header-icon"]')).toBeNull();
+    expect(panel.querySelector('[part="expand-button"]')).toBeNull();
+  });
+
+  it('fills drafts from suggestions and clears them after sending the first question', async () => {
+    const request = vi.fn(
+      async () => new Response(createSseStream(['data: {"type":"text-delta","delta":"Try this"}\n']))
+    );
+    vi.stubGlobal('fetch', request);
+    const controller = ref<Context7WidgetExpose>();
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    outside.focus();
+    const root = mount(() =>
+      h(Context7Widget, {
+        ref: controller,
+        library: '/owner/repo',
+        position: 'inline',
+        initialMessage: '',
+        suggestions: ['Help me'],
+        color: '#7cffb2',
+        messageStyle: 'bubbles'
+      })
+    );
+    await nextTick();
+    const input = root.querySelector('textarea')!;
+    const widget = root.querySelector<HTMLElement>('.context7-widget')!;
+    expect(widget.style.getPropertyValue('--c7-accent')).toBe('#7cffb2');
+    expect(widget.getAttribute('message-style')).toBe('bubbles');
+    expect(document.activeElement).toBe(outside);
+    outside.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await nextTick();
+    expect(controller.value?.isOpen()).toBe(true);
+    expect(root.querySelector('.c7-message')).toBeNull();
+    root.querySelector<HTMLButtonElement>('.c7-suggestion')!.click();
+    await nextTick();
+    expect(input.value).toBe('Help me');
+    expect(document.activeElement).toBe(input);
+    expect(request).not.toHaveBeenCalled();
+    await controller.value!.send(input.value);
+    await nextTick();
+    expect(request).toHaveBeenCalledOnce();
+    expect(root.querySelector('.c7-suggestion')).toBeNull();
+    expect(root.querySelector('[part="answer-copy"]')).not.toBeNull();
+    controller.value!.reset();
+    await nextTick();
+    expect(root.querySelector('.c7-suggestion')).not.toBeNull();
+  });
+
   it('preserves fallthrough keyboard listeners and bubbling from consumer slots', async () => {
     const onRootKey = vi.fn();
     const onParentKey = vi.fn();
@@ -88,11 +166,12 @@ describe('@desource/context7-widget-vue', () => {
   it('always renders compact linked Context7 and DeSource Labs branding', async () => {
     const root = mount(() => h(Context7Widget, { library: '/desource-labs/context7-widget' }));
     await nextTick();
+    expect(root.querySelector('.c7-brand-separator')?.textContent).toBe('·');
     expectAlwaysVisibleBranding(root.querySelector('.context7-widget') as HTMLElement);
   });
 
   it('supports built-in, managed, slotted, and external triggers', async () => {
-    const mode = ref<'built-in' | 'external' | 'managed'>('built-in');
+    const customTrigger = ref<true | string>();
     const root = document.createElement('div');
     const external = document.createElement('button');
     external.id = 'docs-help';
@@ -103,7 +182,7 @@ describe('@desource/context7-widget-vue', () => {
         h(
           Context7Widget,
           {
-            customTrigger: mode.value === 'managed' ? true : mode.value === 'external' ? 'docs-help' : undefined,
+            customTrigger: customTrigger.value,
             launcherLabel: 'Ask docs',
             library: '/desource-labs/context7-widget',
             position: 'anchor'
@@ -126,7 +205,7 @@ describe('@desource/context7-widget-vue', () => {
     await nextTick();
     expect(root.querySelector('.context7-widget')?.hasAttribute('open')).toBe(false);
 
-    mode.value = 'managed';
+    customTrigger.value = true;
     await nextTick();
     const trigger = root.querySelector<HTMLButtonElement>('.context7-widget-trigger');
     expect(trigger?.getAttribute('aria-label')).toBe('Ask docs');
@@ -138,7 +217,7 @@ describe('@desource/context7-widget-vue', () => {
     await nextTick();
     expect(root.querySelector('.context7-widget')?.hasAttribute('open')).toBe(false);
 
-    mode.value = 'external';
+    customTrigger.value = 'docs-help';
     await nextTick();
     expect(root.querySelector('.context7-widget-trigger')).toBeNull();
     expect(root.querySelector('.context7-widget')?.getAttribute('custom-trigger')).toBe('#docs-help');
@@ -1081,13 +1160,16 @@ describe('@desource/context7-widget-vue', () => {
     expect(vm.controller.isBusy.value).toBe(true);
     await nextTick();
     const stop = target.querySelector<HTMLButtonElement>('.c7-send');
-    expect(stop?.textContent?.trim()).toBe('Stop');
+    expect(stop?.textContent).toBe('');
+    expect(stop?.getAttribute('aria-label')).toBe('Stop response');
+    expect(target.querySelector('dialog')?.getAttribute('aria-busy')).toBe('true');
     stop?.click();
     await pending;
 
     expect(signal?.aborted).toBe(true);
     expect(vm.controller.isBusy.value).toBe(false);
-    expect(stop?.textContent?.trim()).toBe('Send');
+    expect(stop?.getAttribute('aria-label')).toBe('Send question');
+    expect(target.querySelector('dialog')?.getAttribute('aria-busy')).toBe('false');
   });
 
   it('keeps a replacement request busy when an aborted retry finishes later', async () => {
@@ -1487,6 +1569,27 @@ describe('@desource/context7-widget-vue', () => {
     expect(request.signal?.aborted).toBe(true);
   });
 
+  it('clears code-copy feedback on the persistent greeting after a reset', async () => {
+    const writeText = vi.fn(async () => undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    const controller = ref<Context7WidgetExpose>();
+    const root = mount(() =>
+      h(Context7Widget, {
+        ref: controller,
+        library: '/owner/repo',
+        initialMessage: ['```', 'npm i demo', '```'].join('\n')
+      })
+    );
+    const button = root.querySelector<HTMLButtonElement>('[data-c7-copy-code]')!;
+    button.click();
+    await vi.waitFor(() => expect(button.hasAttribute('data-c7-copied')).toBe(true));
+    controller.value!.reset();
+    await nextTick();
+    expect(button.hasAttribute('data-c7-copied')).toBe(false);
+    button.click();
+    expect(writeText).toHaveBeenCalledTimes(2);
+  });
+
   it('delegates explicit code copies and ignores non-element or detached-code clicks', async () => {
     const markdown = ['```ts', 'const one = 1;', '```', '', '```js', 'const two = 2;', '```'].join('\n');
     vi.stubGlobal(
@@ -1522,7 +1625,7 @@ describe('@desource/context7-widget-vue', () => {
     await Promise.resolve();
     expect(writeText).not.toHaveBeenCalled();
 
-    buttons[0]!.querySelector('path')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    buttons[0]!.querySelector('.c7-copy-icon')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith('const one = 1;'));
 
     buttons[1]!.closest('.c7-code-block')!.querySelector('code')!.remove();

@@ -154,6 +154,7 @@ function Demo() {
           closeOnOutsideClick={closeOutside}
           color={color || undefined}
           customTrigger={customTrigger}
+          expandable
           initialMessage="Hello from the React demo for **{library}**."
           launcherLabel="Ask docs"
           launcherVariant="pill"

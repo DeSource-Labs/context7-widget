@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { renderMarkdown, resolveContext7MarkdownBaseUrl, trimLibraryPath } from '@src/markdown';
 
 describe('markdown', () => {
+  it('treats object keys as plain languages without inheriting built-ins', () => {
+    for (const key of ['constructor', '__proto__']) {
+      expect(renderMarkdown('```' + key + '\n<tag>\n```')).toContain('&lt;tag&gt;');
+    }
+  });
+
   it('escapes raw HTML', () => {
     expect(renderMarkdown('<script>alert(1)</script>')).toContain('&lt;script&gt;');
   });
@@ -48,6 +54,15 @@ describe('markdown', () => {
     expect(html).toContain('c7-token--keyword">const</span>');
     expect(html).toContain('c7-token--string">&quot;&lt;secret&gt;&quot;</span>');
     expect(html).toContain('data-c7-copy-code');
+  });
+
+  it('shows escaped filenames independently of the syntax grammar', () => {
+    const html = renderMarkdown('```vue filename="App & <test>.vue"\n<button />\n```');
+    expect(html).toContain('App &amp; &lt;test&gt;.vue');
+    expect(html).toContain('data-language="markup"');
+    expect(html).toContain('part="code-copy"');
+    expect(html).toContain('part="code-header"');
+    expect(renderMarkdown('```vue\n<button />\n```')).toContain('>vue</span>');
   });
 
   it('closes an unfinished code fence at end of input', () => {
@@ -179,8 +194,10 @@ describe('markdown', () => {
         code: '<!-- <tag> --><tag title="&">text & more</tag>',
         tokens: [
           ['comment', '<!-- <tag> -->'],
-          ['keyword', '<tag title="&">'],
-          ['keyword', '</tag>']
+          ['tag', '<tag'],
+          ['attribute', 'title='],
+          ['string', '"&"'],
+          ['tag', '</tag']
         ]
       }
     })
@@ -370,7 +387,7 @@ describe('markdown', () => {
     const html = renderMarkdown(
       [
         '```html',
-        '<!-- note --><main>Ready</main>',
+        '<!-- note --><main class="app">Ready</main>',
         '```',
         '```css',
         '/* note */ .x { color: #fff; margin: 2rem; }',
@@ -392,6 +409,8 @@ describe('markdown', () => {
 
     expectHtmlContains(html, [
       'data-language="markup"',
+      'c7-token--tag">&lt;main',
+      'c7-token--attribute">class=',
       'c7-token--comment',
       'c7-token--keyword',
       'data-language="css"',

@@ -39,6 +39,7 @@ export type {
   Context7ConversationTransport,
   Context7Message,
   Context7MessageStatus,
+  Context7MessageStyle,
   Context7Role,
   Context7StreamCallbacks,
   Context7ToolCall,

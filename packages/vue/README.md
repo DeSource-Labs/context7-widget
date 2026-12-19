@@ -249,6 +249,29 @@ Keep widget styles inside the loader to defer CSS too. Importing the regular com
 
 ## Customization
 
+To place the widget in an article, use `position="inline"`. It opens in the
+page without moving keyboard focus. The lazy component loads on mount for
+this mode unless you start closed with an external trigger.
+
+```vue
+<template>
+  <Context7Widget
+    library="/owner/repo"
+    position="inline"
+    header-icon="/logo.svg"
+    expandable
+    initial-message=""
+    :suggestions="['How do I install it?', 'Show me a Vue example.']"
+  />
+</template>
+```
+
+Select a suggestion to fill the draft. Edit or send it when ready. An empty
+`initial-message` hides the greeting. Pass `:header-icon="false"` to hide a
+logo set by the plugin. On desktop, Expand opens a larger dialog and Escape
+restores the panel without losing the conversation. Answers use the full
+width by default. Set `message-style="bubbles"` to style both sides as bubbles.
+
 The Vue component renders native Vue DOM under `.context7-widget`; it does not
 mount the core custom element. Customize it with the shared CSS variables:
 
@@ -262,8 +285,7 @@ mount the core custom element. Customize it with the shared CSS variables:
 }
 
 .context7-widget [part~='send-button'] {
-  min-width: 5rem;
-  text-transform: uppercase;
+  border-radius: 50%;
 }
 ```
 
@@ -286,7 +308,8 @@ See the
 
 The component accepts the same public widget options as the core package:
 `library`, `theme`, `preset`, `position`, `color`, `customTrigger`, `backdrop`,
-`closeOnOutsideClick`, `defaultOpen`, `initialMessage`, `labels`,
+`closeOnOutsideClick`, `defaultOpen`, `expandable`, `headerIcon`, `initialMessage`, `labels`,
+`messageStyle`, `suggestions`,
 `launcherLabel`, `launcherVariant`, `linkBaseUrl`, `panelHeight`, `panelWidth`,
 `placeholder`, `title`, and `widgetId`.
 
@@ -327,7 +350,8 @@ preserves the visible partial assistant message in `getMessages()` with
 `send()` resolves with a status result such as `complete`, `cancelled`, `error`,
 `busy`, or `empty`.
 
-While a response streams, the send action becomes an enabled **Stop** action.
+While a response streams, the send arrow changes to a stop button. Set
+`labels.sendQuestion` and `labels.stopResponse` to localize their accessible names.
 The composer accepts multiline/code-paste input: Enter sends and Shift+Enter
 inserts a newline. Completed answers and fenced code blocks can be copied, and
 transport errors expose a retry action without duplicating the question.

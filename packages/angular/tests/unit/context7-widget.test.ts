@@ -131,6 +131,93 @@ describe('Context7Widget', () => {
     expect(ready).toHaveBeenCalledWith({ library: '/owner/repo', widget: host, widgetId: 'docs' });
   });
 
+  it('clears copy feedback in a greeting that contains code on reset', async () => {
+    const writeText = vi.fn(async () => undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    const fixture = createWidget({ initialMessage: '```sh\nnpm i demo\n```', library: '/owner/repo' });
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    const copy = () => host.querySelector<HTMLButtonElement>('[data-c7-copy-code]')!;
+    const previous = copy();
+    previous.click();
+    await vi.waitFor(() => expect(previous.hasAttribute('data-c7-copied')).toBe(true));
+    fixture.componentInstance.reset();
+    await fixture.whenStable();
+    expect(previous.hasAttribute('data-c7-copied')).toBe(false);
+    expect(copy().getAttribute('aria-label')).toBe('Copy code');
+    copy().click();
+    expect(writeText).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps inline panels open while users edit a suggested question', async () => {
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    outside.focus();
+    const question = 'How do I install the widget?';
+    const fixture = createWidget({
+      color: '#7cffb2',
+      headerIcon: '/brand.svg',
+      initialMessage: '',
+      library: '/owner/repo',
+      messageStyle: 'bubbles',
+      position: 'inline',
+      suggestions: [question]
+    });
+    await fixture.whenStable();
+    await nextTask();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(document.activeElement).toBe(outside);
+    outside.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(fixture.componentInstance.isOpen()).toBe(true);
+    expect(host.style.getPropertyValue('--c7-accent')).toBe('#7cffb2');
+    expect(host.getAttribute('message-style')).toBe('bubbles');
+    expect(host.querySelector('[part="header-icon"]')?.getAttribute('src')).toBe('/brand.svg');
+    expect(host.querySelector('.c7-message')).toBeNull();
+
+    host.querySelector<HTMLButtonElement>('.c7-suggestion')!.click();
+    await fixture.whenStable();
+    const input = host.querySelector('textarea')!;
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe(question);
+    expect(fetch).not.toHaveBeenCalled();
+    host.querySelector<HTMLButtonElement>('.c7-send')!.click();
+    await vi.waitFor(() => expect(host.querySelector('[part="answer-copy"]')).toBeTruthy());
+    expect(host.querySelector('.c7-suggestion')).toBeNull();
+    fixture.componentInstance.reset();
+    await fixture.whenStable();
+    expect(host.querySelector('.c7-suggestion')?.textContent).toBe(question);
+  });
+
+  it('restores the panel when expansion is disabled through an input', async () => {
+    const fixture = createWidget({
+      defaultOpen: true,
+      expandable: true,
+      labels: { expand: 'Enlarge', restore: 'Shrink' },
+      library: '/owner/repo'
+    });
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    const panel = host.querySelector('dialog')!;
+    const expand = host.querySelector<HTMLButtonElement>('[part="expand-button"]')!;
+    expect(panel.querySelector('.c7-copy-answer')).toBeNull();
+    expect(panel.querySelector('.c7-header-icon')).toBeNull();
+    expand.click();
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(panel.hasAttribute('data-expanded')).toBe(true);
+    expect(expand.getAttribute('aria-label')).toBe('Shrink');
+    setInputs(fixture.componentRef, { closeOnOutsideClick: false, expandable: false });
+    await fixture.whenStable();
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(panel.hasAttribute('data-expanded')).toBe(false);
+    expect(panel.open).toBe(true);
+    expect(host.querySelector('.c7-expand')).toBeNull();
+    expect(document.body.style.overflow).toBe('');
+    fixture.componentRef.setInput('closeOnOutsideClick', true);
+    await fixture.whenStable();
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(fixture.componentInstance.isOpen()).toBe(false);
+  });
+
   it('supports built-in and Angular-managed trigger modes with focus restoration', async () => {
     const fixture = createWidget({ customTrigger: true, launcherLabel: 'Ask docs', library: '/owner/repo' });
     const opened = vi.fn();
@@ -184,7 +271,7 @@ describe('Context7Widget', () => {
   });
 
   it('honors controlled open state and relinquishes control', async () => {
-    const fixture = createWidget({ library: '/owner/repo', open: false });
+    const fixture = createWidget({ library: '/owner/repo', open: false, position: 'inline' });
     const openChange = vi.fn();
     fixture.componentInstance.openChange.subscribe(openChange);
     await fixture.whenStable();
@@ -204,6 +291,21 @@ describe('Context7Widget', () => {
     fixture.componentRef.setInput('open', undefined);
     await fixture.whenStable();
     fixture.componentInstance.close();
+    expect(fixture.componentInstance.isOpen()).toBe(false);
+  });
+
+  it('opens on a switch to inline unless the consumer sets a default', async () => {
+    const fixture = createWidget({ library: '/owner/repo' });
+    await fixture.whenStable();
+    expect(fixture.componentInstance.isOpen()).toBe(false);
+    fixture.componentRef.setInput('position', 'inline');
+    await fixture.whenStable();
+    expect(fixture.componentInstance.isOpen()).toBe(true);
+    fixture.componentInstance.close();
+    setInputs(fixture.componentRef, { defaultOpen: false, position: 'bottom-left' });
+    await fixture.whenStable();
+    fixture.componentRef.setInput('position', 'inline');
+    await fixture.whenStable();
     expect(fixture.componentInstance.isOpen()).toBe(false);
   });
 
@@ -355,7 +457,8 @@ describe('Context7Widget', () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.isBusy()).toBe(true);
     const stop = fixture.nativeElement.querySelector('.c7-send') as HTMLButtonElement;
-    expect(stop.textContent).toContain('Stop');
+    expect(stop.textContent?.trim()).toBe('');
+    expect(stop.getAttribute('aria-label')).toBe('Stop response');
     stop.click();
     await fixture.whenStable();
     expect(cancelled).toHaveBeenCalledOnce();

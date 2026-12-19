@@ -44,8 +44,10 @@ import {
   resolveContext7CustomTrigger,
   resolveContext7MarkdownBaseUrl,
   resolveContext7WidgetConfig,
+  restoreContext7Panel,
   restoreTriggerAccessibility,
   syncContext7CopyButton,
+  toggleContext7Expansion,
   trapFocus,
   updateAnchorPosition as updateContext7AnchorPosition,
   type Context7ConversationEngine,
@@ -89,8 +91,6 @@ type AngularAnswerRender = {
   renderFrame: number | null;
 };
 
-type CopyActionKey = HTMLButtonElement | string;
-
 @Component({
   selector: 'context7-widget',
   standalone: true,
@@ -105,6 +105,7 @@ type CopyActionKey = HTMLButtonElement | string;
     '[attr.default-open]': 'resolvedConfig().defaultOpen',
     '[attr.launcher-variant]': 'resolvedConfig().launcherVariant',
     '[attr.library]': 'resolvedLibrary()',
+    '[attr.message-style]': 'resolvedConfig().messageStyle',
     '[attr.open]': "isOpen() ? '' : null",
     '[attr.panel-height]': 'resolvedConfig().panelHeight || null',
     '[attr.panel-width]': 'resolvedConfig().panelWidth || null',
@@ -155,19 +156,26 @@ type CopyActionKey = HTMLButtonElement | string;
       [attr.aria-modal]="resolvedPosition() === 'center'"
     >
       <header class="c7-header" part="header">
+        @if (resolvedConfig().headerIcon; as icon) {
+          <img class="c7-header-icon" part="header-icon" [src]="icon" alt="" />
+        }
         <div class="c7-title" part="title">{{ resolvedConfig().title }}</div>
+        @if (resolvedConfig().expandable) {
+          <button
+            class="c7-expand"
+            part="expand-button"
+            type="button"
+            [attr.aria-label]="resolvedLabels().expand"
+            (click)="toggleExpansion(panel)"
+          ></button>
+        }
         <button
           class="c7-close"
           part="close-button"
           type="button"
           [attr.aria-label]="resolvedLabels().close"
           (click)="close()"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
-        </button>
+        ></button>
       </header>
 
       <div
@@ -191,37 +199,21 @@ type CopyActionKey = HTMLButtonElement | string;
             >
               @if (item.role === 'assistant' && !item.streaming) {
                 <div [innerHTML]="renderCompletedMarkdown(item)"></div>
-                <button
-                  class="c7-copy-answer"
-                  data-c7-copy-answer
-                  type="button"
-                  [attr.aria-disabled]="copiedAnswerIds().has(item.id) ? 'true' : null"
-                  [attr.aria-label]="
-                    copiedAnswerIds().has(item.id) ? resolvedLabels().copied : resolvedLabels().copyAnswer
-                  "
-                  [attr.data-c7-copied]="copiedAnswerIds().has(item.id) ? '' : null"
-                  [title]="copiedAnswerIds().has(item.id) ? resolvedLabels().copied : resolvedLabels().copyAnswer"
-                  (click)="copyAnswer($event, item)"
-                >
-                  <svg
-                    class="c7-copy-icon"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
+                @if (item.id !== 'intro') {
+                  <button
+                    #answerCopy
+                    class="c7-copy-answer"
+                    part="answer-copy"
+                    data-c7-copy-answer
+                    type="button"
+                    [attr.aria-label]="resolvedLabels().copyAnswer"
+                    [title]="resolvedLabels().copyAnswer"
+                    (click)="copyAnswer($event, answerCopy, item.content)"
                   >
-                    <path class="c7-copy-icon--copy" d="M5 5h9v9H5zM2 11V2h9"></path>
-                    <path class="c7-copy-icon--copied" d="m3 8 3 3 7-7"></path>
-                  </svg>
-                  <span aria-live="polite" class="c7-copy-status">{{
-                    copiedAnswerIds().has(item.id) ? resolvedLabels().copied : ''
-                  }}</span>
-                </button>
+                    <span class="c7-copy-icon" aria-hidden="true"></span>
+                    <span aria-live="polite" class="c7-copy-status"></span>
+                  </button>
+                }
               } @else {
                 <div>{{ item.content }}</div>
               }
@@ -234,22 +226,9 @@ type CopyActionKey = HTMLButtonElement | string;
           } @else {
             <div class="c7-tool-call" part="tool-call">
               <div class="c7-tool-header">
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="m21 21-4.35-4.35" />
-                </svg>
                 <span>{{ resolvedLabels().searching }}: {{ item.query }}</span>
                 @if (!item.hasResult) {
-                  <svg
-                    class="c7-spinner"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-                  </svg>
+                  <span class="c7-spinner" aria-hidden="true"></span>
                 }
               </div>
               @if (item.hasResult) {
@@ -262,9 +241,6 @@ type CopyActionKey = HTMLButtonElement | string;
                     [attr.aria-expanded]="item.expanded"
                     (click)="toggleTool(item.id)"
                   >
-                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="m6 9 6 6 6-6" />
-                    </svg>
                     <span>{{ item.expanded ? resolvedLabels().hideResults : resolvedLabels().viewResults }}</span>
                   </button>
                   <section
@@ -281,6 +257,13 @@ type CopyActionKey = HTMLButtonElement | string;
           }
         }
 
+        @if (resolvedConfig().suggestions.length && !messages().length) {
+          <div class="c7-suggestions">
+            @for (question of resolvedConfig().suggestions; track question) {
+              <button class="c7-suggestion" type="button" (click)="suggest(question)">{{ question }}</button>
+            }
+          </div>
+        }
         @if (showTyping()) {
           <output class="c7-typing" part="typing" [attr.aria-label]="resolvedLabels().responding">
             <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
@@ -307,9 +290,7 @@ type CopyActionKey = HTMLButtonElement | string;
           part="send-button"
           type="submit"
           [attr.aria-label]="busy() ? resolvedLabels().stopResponse : resolvedLabels().sendQuestion"
-        >
-          {{ busy() ? resolvedLabels().stop : resolvedLabels().send }}
-        </button>
+        ></button>
       </form>
 
       <footer class="c7-footer" part="footer">
@@ -362,20 +343,6 @@ type CopyActionKey = HTMLButtonElement | string;
         [attr.aria-label]="resolvedConfig().launcherLabel"
         (click)="openFrom($event.currentTarget)"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M8 9h8" />
-          <path d="M8 13h6" />
-          <path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12" />
-        </svg>
         <span class="c7-launcher-label">{{ resolvedConfig().launcherLabel }}</span>
       </button>
     }
@@ -391,17 +358,21 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
   readonly color = input<string>();
   readonly customTrigger = input<Context7AngularCustomTrigger>();
   readonly defaultOpen = input<boolean | undefined, unknown>(undefined, { transform: optionalBooleanAttribute });
+  readonly expandable = input<boolean | undefined, unknown>(undefined, { transform: optionalBooleanAttribute });
+  readonly headerIcon = input<Context7WidgetOptions['headerIcon']>();
   readonly initialMessage = input<string>();
   readonly labels = input<Context7WidgetOptions['labels']>();
   readonly launcherLabel = input<string>();
   readonly launcherVariant = input<Context7WidgetOptions['launcherVariant']>();
   readonly library = input<string>();
   readonly linkBaseUrl = input<string>();
+  readonly messageStyle = input<Context7WidgetOptions['messageStyle']>();
   readonly panelHeight = input<string>();
   readonly panelWidth = input<string>();
   readonly placeholder = input<string>();
   readonly position = input<Context7WidgetOptions['position']>();
   readonly preset = input<Context7WidgetOptions['preset']>();
+  readonly suggestions = input<Context7WidgetOptions['suggestions']>();
   readonly theme = input<Context7WidgetOptions['theme']>();
   readonly title = input<string>();
   readonly widgetId = input<string>();
@@ -436,7 +407,6 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
   protected readonly deSourceLabsLogo = deSourceLabsLogoUrl;
   protected readonly draft = signal('');
   protected readonly displayItems = signal<DisplayItem[]>([]);
-  protected readonly copiedAnswerIds = signal<ReadonlySet<string>>(new Set());
   protected readonly showTyping = signal(false);
   protected readonly panelId = signal('');
   protected readonly managedTriggerId = signal('');
@@ -446,7 +416,7 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly sanitizer = inject(DomSanitizer);
-  protected readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+  protected readonly panel = viewChild<ElementRef<HTMLDialogElement>>('panel');
   protected readonly inputElement = viewChild<ElementRef<HTMLTextAreaElement>>('inputElement');
   protected readonly sendButton = viewChild<ElementRef<HTMLButtonElement>>('sendButton');
   protected readonly launcher = viewChild<ElementRef<HTMLButtonElement>>('launcher');
@@ -490,16 +460,11 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
   private readonly renderBridge: Context7ConversationRenderBridge<AngularAnswerRender>;
   private readonly unsubscribeEngineState: () => void;
   private readonly unsubscribeEngineEvents: () => void;
-  private readonly copyActions = createContext7CopyActionController<CopyActionKey>({
-    onChange: (key, copied) => {
-      if (typeof key === 'string') {
-        const next = new Set(this.copiedAnswerIds());
-        if (copied) next.add(key);
-        else next.delete(key);
-        this.copiedAnswerIds.set(next);
-        return;
-      }
-      syncContext7CopyButton(key, copied, this.resolvedLabels().copyCode, this.resolvedLabels().copied);
+  private readonly copyActions = createContext7CopyActionController<HTMLButtonElement>({
+    onChange: (button, copied) => {
+      const { copyAnswer, copyCode, copied: feedback } = this.resolvedLabels();
+      const label = button.hasAttribute('data-c7-copy-answer') ? copyAnswer : copyCode;
+      syncContext7CopyButton(button, copied, label, feedback);
     }
   });
 
@@ -599,16 +564,11 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
       this.bindExternalTrigger();
       this.activeAnchor = null;
     }
-    if (changes['controlledOpen']) {
-      const value = this.controlledOpen();
-      if (value !== undefined) this.commitOpen(value);
-    }
-    if (changes['defaultOpen'] && this.controlledOpen() === undefined && this.resolvedConfig().defaultOpen) {
-      this.open();
-    }
+    if (changes['expandable'] && !this.resolvedConfig().expandable) restoreContext7Panel(this.panel()?.nativeElement);
     if (changes['position']) this.syncPositionBehavior();
-    if (changes['closeOnOutsideClick'] && this.isOpen()) this.bindFloatingListeners();
+    else if (changes['closeOnOutsideClick'] && this.isOpen()) this.bindFloatingListeners();
     if (changes['widgetId']) this.register();
+    this.syncOpenInputs(changes);
   }
 
   ngOnDestroy(): void {
@@ -618,6 +578,7 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
     this.unsubscribeEngineState();
     this.unsubscribeEngineEvents();
     if (this.browser) {
+      restoreContext7Panel(this.panel()?.nativeElement);
       this.unbindFloatingListeners();
       this.unbindExternalTrigger();
       this.releaseModalState();
@@ -651,14 +612,13 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
   reset(): void {
     this.engine.reset();
     this.renderBridge.clearActiveAnswer();
-    this.copyActions.reset(false);
-    this.copiedAnswerIds.set(new Set());
+    this.copyActions.reset();
     this.errorHtmlCache.clear();
     const intro = this.resolvedConfig().initialMessage.replaceAll(
       '{library}',
       this.resolvedLibrary() || this.resolvedLabels().libraryFallback
     );
-    this.displayItems.set([{ content: intro, id: this.nextMessageId(), kind: 'message', role: 'assistant' }]);
+    this.displayItems.set(intro ? [{ content: intro, id: 'intro', kind: 'message', role: 'assistant' }] : []);
     this.cancelScheduledScroll();
     this.shouldStickToBottom = true;
     this.scrollToBottom();
@@ -706,6 +666,19 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
     this.toggle();
   }
 
+  protected toggleExpansion(panel: HTMLDialogElement): void {
+    toggleContext7Expansion(panel, this.resolvedLabels(), this.resolvedCloseOnOutsideClick());
+  }
+
+  protected suggest(question: string): void {
+    const input = this.inputElement()?.nativeElement;
+    if (!input) return;
+    this.draft.set(question);
+    input.value = question;
+    resizeContext7Input(input);
+    this.focusInput();
+  }
+
   protected onSubmit(event: SubmitEvent): void {
     event.preventDefault();
     if (this.busy()) this.cancel();
@@ -720,7 +693,7 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
   }
 
   protected onBackdropClick(): void {
-    if (this.resolvedCloseOnOutsideClick()) this.close();
+    if (this.resolvedPosition() !== 'inline' && this.resolvedCloseOnOutsideClick()) this.close();
   }
 
   protected stopPanelKeyPropagation(event: KeyboardEvent): void {
@@ -731,7 +704,7 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
     this.stopPanelKeyPropagation(event);
     if (event.key === 'Escape' && this.isOpen()) {
       event.preventDefault();
-      this.close();
+      if (!restoreContext7Panel(this.panel()?.nativeElement)) this.close();
       return;
     }
     if (
@@ -766,9 +739,9 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
     return trusted;
   }
 
-  protected copyAnswer(event: Event, item: MessageDisplayItem): void {
+  protected copyAnswer(event: Event, button: HTMLButtonElement, content: string): void {
     event.stopPropagation();
-    void this.copyActions.copy(item.id, item.content);
+    void this.copyActions.copy(button, content);
   }
 
   protected onDelegatedCopyClick(event: Event): void {
@@ -802,9 +775,20 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
     if (!wasSticky && this.shouldStickToBottom) this.scrollToBottom();
   }
 
+  private syncOpenInputs(changes: SimpleChanges): void {
+    const requested = this.controlledOpen();
+    if (requested !== undefined) {
+      if (changes['controlledOpen']) this.commitOpen(requested);
+      return;
+    }
+    const implicitDefault = changes['position'] && (this.defaultOpen() ?? this.defaults.defaultOpen) === undefined;
+    if ((changes['defaultOpen'] || implicitDefault) && this.resolvedConfig().defaultOpen) this.open();
+  }
+
   private commitOpen(value: boolean): void {
     if (this.isOpen() === value) return;
     if (!value) {
+      restoreContext7Panel(this.panel()?.nativeElement);
       this.openState.set(false);
       this.syncExternalTriggerExpandedState();
       this.unbindFloatingListeners();
@@ -814,13 +798,15 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
       if (this.lastFocus instanceof HTMLElement && this.lastFocus.isConnected) this.lastFocus.focus();
       return;
     }
-    this.lastFocus = this.document.activeElement;
+    const inline = this.resolvedPosition() === 'inline';
+    this.lastFocus = inline ? null : this.document.activeElement;
     this.openState.set(true);
     this.syncModalState();
     this.syncExternalTriggerExpandedState();
     this.bindFloatingListeners();
     this.opened.emit(this.detail());
     this.notifyState();
+    if (inline) return;
     requestRenderFrame(() => {
       this.updateAnchorPosition();
       if (this.isOpen()) this.focusInput();
@@ -1043,7 +1029,12 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
   }
 
   private readonly onDocumentPointerDown = (event: Event): void => {
-    if (!this.isOpen() || !this.resolvedCloseOnOutsideClick()) return;
+    if (
+      !this.isOpen() ||
+      !this.resolvedCloseOnOutsideClick() ||
+      this.panel()?.nativeElement.hasAttribute('data-expanded')
+    )
+      return;
     const path = event.composedPath();
     if (path.includes(this.host.nativeElement) || (this.externalTrigger && path.includes(this.externalTrigger))) return;
     this.close();
@@ -1064,6 +1055,7 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
 
   private bindFloatingListeners(): void {
     this.unbindFloatingListeners();
+    if (this.resolvedPosition() === 'inline') return;
     if (this.resolvedCloseOnOutsideClick()) {
       this.document.addEventListener('pointerdown', this.onDocumentPointerDown, true);
     }
@@ -1119,7 +1111,6 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
 
   private syncPositionBehavior(): void {
     this.syncModalState();
-    this.unbindFloatingListeners();
     if (this.isOpen()) {
       this.bindFloatingListeners();
       this.updateAnchorPosition();

@@ -16,9 +16,9 @@ export function toContext7WidgetAttributes(options: Context7WidgetOptions): Reco
 
   for (const [key, attribute] of optionAttributes) {
     const value = options[key];
-    if (value === undefined || value === '') continue;
+    if (value === undefined || (value === '' && key !== 'initialMessage')) continue;
     if (key === 'customTrigger' && isContext7WidgetTriggerElement(value)) continue;
-    attributes[attribute] = String(value);
+    attributes[attribute] = attributeValue(value);
   }
 
   return attributes;
@@ -61,10 +61,10 @@ export function setContext7WidgetAttributes(
       }
       continue;
     }
-    if (value === '') {
+    if (value === '' && key !== 'initialMessage') {
       widget.removeAttribute(attribute);
     } else {
-      widget.setAttribute(attribute, String(value));
+      widget.setAttribute(attribute, attributeValue(value));
     }
   }
 }
@@ -110,9 +110,9 @@ export function buildContext7WidgetScriptTag(options: Context7WidgetScriptOption
 
   for (const [key, , attribute] of optionAttributes) {
     const value = options[key];
-    if (value === undefined || value === '') continue;
+    if (value === undefined || (value === '' && key !== 'initialMessage')) continue;
     if (key === 'customTrigger' && isContext7WidgetTriggerElement(value)) continue;
-    attributes[attribute] = String(value);
+    attributes[attribute] = attributeValue(value);
   }
 
   const serialized = Object.entries(attributes)
@@ -120,6 +120,10 @@ export function buildContext7WidgetScriptTag(options: Context7WidgetScriptOption
     .join(' ');
 
   return `<script ${serialized}></script>`;
+}
+
+function attributeValue(value: unknown): string {
+  return Array.isArray(value) ? JSON.stringify(value) : String(value);
 }
 
 function escapeAttribute(value: string): string {
