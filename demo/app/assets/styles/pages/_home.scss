@@ -71,17 +71,23 @@
   max-width: 43ch;
   color: var(--mute);
 }
-.kicker span {
-  color: var(--dim);
-  display: inline-flex;
-  gap: 12px;
-  align-items: center;
+// Both panels size the same grid cell, even when the longer text wraps.
+.variants {
+  display: grid;
+  align-items: start;
 }
-.kicker span:after {
-  content: '';
-  width: 28px;
-  height: 1px;
-  background: #657a70;
+.variants > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.variants > [inert] {
+  visibility: hidden;
+}
+.why .variants > div {
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: start;
 }
 .words .switcher {
   margin: 26px 0 18px;
@@ -140,7 +146,6 @@
   border: 1px solid #d1ffef36;
   box-shadow: 0 12px 48px #0003;
   width: min(100%, 400px);
-  min-height: 283px;
   font-size: 15px;
   line-height: 1.5;
   --ink: var(--mint);
@@ -162,7 +167,7 @@
 .samplea {
   margin-top: 19px;
 }
-.samplea .block {
+.samplea .variants {
   margin-top: 12px;
 }
 .samplea .block code {
@@ -184,10 +189,9 @@
   --ink: #06996e;
   --text-on: white;
 }
-.vanilla .samplea pre {
+.samplea .variants > pre {
   white-space: pre-wrap;
   font: 14px/1.65 var(--mono);
-  margin-top: 16px;
   background: #222123;
   border-radius: 6px;
   color: white;
@@ -199,6 +203,12 @@
 .instbox {
   min-width: 0;
 }
-.instbox > .block {
+.instbox .variants {
   margin-top: 18px;
+}
+.instbox p {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--mute);
 }

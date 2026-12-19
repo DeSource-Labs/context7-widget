@@ -21,7 +21,7 @@ function setSuggestions(event: Event) {
     </p>
     <NuxtLink to="/docs/context7" class="textlink">Connect your library <SiteIcon name="arrow" :size="16" /></NuxtLink>
     <details>
-      <summary>Messages and size</summary>
+      <summary>Messages and size <SiteIcon name="down" :size="16" /></summary>
       <label
         >Header logo URL<input v-model.lazy="form.headerIcon" type="url" placeholder="https://example.com/logo.svg"
       /></label>
@@ -51,8 +51,8 @@ function setSuggestions(event: Event) {
       <label>Widget ID<input v-model="form.widgetId" spellcheck="false" placeholder="default" /></label>
     </details>
     <details>
-      <summary>Launcher and behavior</summary>
-      <p>Open the live preview to test placement and launcher behavior.</p>
+      <summary>Launcher and behavior <SiteIcon name="down" :size="16" /></summary>
+      <p>Try placement and launcher settings in phone mode or open the live preview.</p>
       <label
         >Position
         <select v-model="form.position" @change="form.defaultOpen = form.position === 'inline'">
@@ -91,24 +91,42 @@ function setSuggestions(event: Event) {
 
 <style scoped>
 details {
-  margin-top: 18px;
-  padding-top: 16px;
+  margin-top: 8px;
   border-top: 1px solid var(--line);
   font-size: 14px;
 }
+details:first-of-type {
+  margin-top: 20px;
+}
 summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
   cursor: pointer;
   font-weight: 550;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary svg {
+  transition: rotate 180ms;
+}
+details[open] summary svg {
+  rotate: 180deg;
 }
 summary:hover {
   color: var(--mint);
 }
-details[open] summary {
+details > p {
   margin-bottom: 16px;
+}
+details[open] summary {
+  margin-bottom: 8px;
 }
 .pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 textarea,

@@ -72,14 +72,6 @@
 .numbered pre {
   padding-left: 9px;
 }
-.block.shell pre {
-  padding-right: 52px;
-}
-.block.shell .copy {
-  top: 50%;
-  transform: translateY(-50%);
-}
-.block .prompt,
 .block .str {
   color: #86eebb;
 }
@@ -97,7 +89,4 @@
 }
 .block .comment {
   color: #92aca6;
-}
-.block.shell .line {
-  padding-right: 6px;
 }

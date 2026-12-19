@@ -9,14 +9,16 @@
         <div class="sampleq">How do I fetch the second page?</div>
         <div class="samplea">
           Pass a page number to <code>list()</code>.
-          <CodeBlock v-if="enhanced" :source="code" label="TypeScript" />
-          <pre v-else>{{ code.replace(/\s+/g, ' ') }}</pre>
+          <div class="variants">
+            <CodeBlock :inert="!enhanced" :source="code" label="TypeScript" />
+            <pre :inert="enhanced">{{ code.replace(/\s+/g, ' ') }}</pre>
+          </div>
         </div>
       </div>
       <small>Sample reply · Same Markdown in both widgets</small>
     </div>
     <div class="words">
-      <div class="kicker"><span>02</span> The DeSource widget</div>
+      <div class="kicker">The DeSource widget</div>
       <h2 id="comparison-title">Copy the code.<br />Keep the formatting.</h2>
       <p>
         Compare the same reply in both widgets. DeSource preserves indentation and lets readers copy just the code or

@@ -4,6 +4,7 @@ export interface GuideStep {
   title: string;
   body?: string;
   source?: string;
+  packageName?: string;
   label?: string;
   link?: { href: string; text: string };
   reference?: 'variables' | 'parts' | 'recipes';
@@ -226,7 +227,7 @@ const setupTitles: Partial<Record<Stack, string>> = { Nuxt: 'Register the module
 export function installationSteps(stack: Stack): GuideStep[] {
   const sample = snippetFor(stack, { theme: '', color: '' });
   const steps: GuideStep[] = [];
-  if (sample.command) steps.push({ title: 'Install the package', source: sample.command });
+  if (sample.packageName) steps.push({ title: 'Install the package', packageName: sample.packageName });
   const nuxt = stack === 'Nuxt';
   const libraryHint = 'Replace /owner/repo with your Context7 library ID.';
   steps.push({

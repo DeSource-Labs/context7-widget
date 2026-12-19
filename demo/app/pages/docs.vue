@@ -58,31 +58,19 @@
           <NuxtLink to="/docs/context7">Setup guide <SiteIcon name="arrow" :size="14" /></NuxtLink>
         </p>
       </div>
-      <div v-if="install || lazy" class="tabs framework" role="group" aria-label="Integration">
-        <button
-          v-for="(item, index) in stacks"
-          :key="item"
-          ref="buttons"
-          :aria-pressed="stack === item"
-          type="button"
-          @click="stack = item"
-          @keydown="stepStack($event, index)"
-        >
-          <img :src="frameworkLogo(item)" alt="" />{{ item }}
-        </button>
-      </div>
+      <FrameworkTabs v-if="install || lazy" v-model="stack" />
 
       <section v-for="(step, i) in steps" :id="step.reference || 'step' + i" :key="step.title" class="step">
         <h2>
           <span>{{ i + 1 }}</span>{{ step.title }}
         </h2>
         <p v-if="step.body">{{ step.body }}</p>
+        <InstallCommand v-if="step.packageName" :package-name="step.packageName" />
         <CodeBlock
           v-if="step.source"
           :source="step.source"
           :label="step.label"
           :numbered="!!step.label && step.source.includes('\n')"
-          :shell="!step.label"
         />
         <a v-if="step.link" class="textlink" :href="step.link.href" target="_blank" rel="noopener noreferrer">
           {{ step.link.text }} <SiteIcon name="out" :size="16" />
@@ -121,12 +109,11 @@
 
 <script setup lang="ts">
 import { guides, installationSteps } from '~/utils/docs';
-import { frameworkLogo } from '~/utils/snippets';
 
 definePageMeta({ path: '/docs/:guide(context7|upgrade|triggers|lazy|assistant|presets|css|parts)?' });
 
 const route = useRoute();
-const { stack, stacks } = useIntegrations();
+const { stack } = useIntegrations();
 const chatOpen = useDocsChat();
 const page = computed(() => guides.find((item) => item.path === route.path.replace(/\/$/, '')) ?? guides[0]!);
 const install = computed(() => page.value.path === '/docs');
@@ -136,7 +123,6 @@ const active = ref(0);
 const navOpen = ref(false);
 const search = ref('');
 const field = useTemplateRef<HTMLInputElement>('field');
-const buttons = useTemplateRef<HTMLButtonElement[]>('buttons');
 
 useSeoMeta({
   title: () => page.value.title + ' · DeSource Context7 Widget',
@@ -178,21 +164,6 @@ function focusSearch(event: KeyboardEvent) {
   event.preventDefault();
   navOpen.value = true;
   nextTick(() => field.value?.focus());
-}
-
-function stepStack(event: KeyboardEvent, index: number) {
-  const count = stacks.length;
-  const destinations: Record<string, number> = {
-    ArrowRight: (index + 1) % count,
-    ArrowLeft: (index + count - 1) % count,
-    Home: 0,
-    End: count - 1
-  };
-  const next = destinations[event.key];
-  if (next === undefined) return;
-  event.preventDefault();
-  stack.value = stacks[next]!;
-  buttons.value?.[next]?.focus();
 }
 
 function heading(index: number) {

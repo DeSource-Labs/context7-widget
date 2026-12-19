@@ -7,6 +7,7 @@
         <NuxtLink
           v-for="item in stacks"
           :key="item"
+          :data-framework="item"
           :to="{ path: '/docs', query: { framework: item.toLowerCase() } }"
           :title="'Install with ' + item"
           @click="stack = item"
@@ -18,7 +19,7 @@
     </section>
     <section class="frame feature why">
       <div class="words">
-        <div class="kicker"><span>01</span> Why Context7</div>
+        <div class="kicker">Why Context7</div>
         <h2>One library.<br />Two ways to ask.</h2>
         <div class="switcher" role="group" aria-label="Where to use Context7">
           <button type="button" :aria-pressed="!editor" @click="editor = false">
@@ -28,8 +29,8 @@
             <SiteIcon name="terminal" :size="17" /> In your editor
           </button>
         </div>
-        <div aria-live="polite">
-          <template v-if="editor">
+        <div class="variants" aria-live="polite">
+          <div :inert="!editor">
             <p>
               Connect Context7 to your coding assistant. Ask it to check the docs for the library version you use before
               it writes code.
@@ -37,8 +38,8 @@
             <NuxtLink class="textlink" to="/docs/assistant"
               >Set up your coding assistant <SiteIcon name="arrow" :size="17"
             /></NuxtLink>
-          </template>
-          <template v-else>
+          </div>
+          <div :inert="editor">
             <p>
               Context7 searches your library’s documentation and writes an answer. The DeSource widget shows it beside
               the page your visitor is reading.
@@ -46,7 +47,7 @@
             <NuxtLink class="textlink" to="/docs/context7"
               >Connect your library <SiteIcon name="arrow" :size="17"
             /></NuxtLink>
-          </template>
+          </div>
         </div>
       </div>
       <ContextDiagram :editor="editor" />
@@ -56,21 +57,24 @@
     <div class="seam"></div>
     <section class="frame installation">
       <div class="words">
-        <div class="kicker"><span>03</span> Installation</div>
+        <div class="kicker">Installation</div>
         <h2>Bring it to your site.</h2>
         <p>
           Choose your stack. If you already use the Context7 script, change the script URL and keep your library ID.
         </p>
-        <NuxtLink class="textlink" to="/docs">Read the setup guide <SiteIcon name="arrow" :size="17" /></NuxtLink>
+        <NuxtLink class="textlink" :to="{ path: '/docs', query: { framework: stack.toLowerCase() } }">
+          Read the setup guide <SiteIcon name="arrow" :size="17" />
+        </NuxtLink>
       </div>
       <div class="instbox">
-        <div class="tabs" role="group" aria-label="Choose an integration">
-          <button v-for="item in stacks" :key="item" type="button" :aria-pressed="item === stack" @click="stack = item">
-            {{ item }}
-          </button>
+        <FrameworkTabs v-model="stack" />
+        <div class="variants" aria-live="polite">
+          <CodeBlock :inert="stack !== 'Script'" :source="script.code" :label="script.file" />
+          <div v-if="quick.packageName">
+            <InstallCommand :package-name="quick.packageName" />
+            <p>{{ quick.caption }}</p>
+          </div>
         </div>
-        <CodeBlock v-if="quick.command" :source="quick.command" shell />
-        <CodeBlock v-else :source="quick.code" :label="quick.file" />
       </div>
     </section>
   </main>
@@ -80,5 +84,6 @@
 import { frameworkLogo, snippetFor } from '~/utils/snippets';
 const { stack, stacks } = useIntegrations();
 const editor = ref(false);
-const quick = computed(() => snippetFor(stack.value, { theme: '', preset: '', color: '' }));
+const script = snippetFor('Script', { theme: '', preset: '', color: '' });
+const quick = computed(() => snippetFor(stack.value));
 </script>

@@ -11,17 +11,6 @@
   .docs aside {
     padding-right: 15px;
   }
-  .framework button {
-    font-size: 13px;
-    gap: 5px;
-  }
-  .framework img {
-    width: 15px;
-    height: 15px;
-  }
-  .tabs:not(.framework) {
-    gap: 16px;
-  }
   .docgroup a {
     font-size: 13.2px;
   }
@@ -82,9 +71,6 @@
   .article {
     padding-top: 40px;
   }
-  .labheading h1 {
-    font-size: 34px;
-  }
   .signal {
     width: 105%;
   }
@@ -92,20 +78,8 @@
     grid-template-columns: 0.75fr 1fr;
     gap: 5%;
   }
-  .instbox .tabs {
-    gap: 14px;
-  }
   .comparison {
     gap: 6%;
-  }
-  .workbench {
-    grid-template-columns: minmax(0, 1fr) 326px;
-  }
-  .config {
-    padding: 22px;
-  }
-  .thumb {
-    height: 64px;
   }
   .compat a {
     font-size: 15px;
@@ -173,36 +147,12 @@
   .docgroup a svg {
     width: 15px;
   }
-  .framework {
-    justify-content: start;
-    gap: 0 16px;
-  }
-  .framework img {
-    display: none;
-  }
   .sample {
     padding: 17px;
     font-size: 14px;
   }
-  .canvas {
-    padding-inline: 14px;
-  }
   .canvas > i {
     display: none;
-  }
-  .workbench {
-    grid-template-columns: minmax(0, 1fr) 295px;
-  }
-  .swatches button,
-  .custom {
-    height: 24px;
-    width: 24px;
-  }
-  .themes button {
-    gap: 5px;
-  }
-  .config {
-    padding-inline: 17px;
   }
 }
 @media (max-width: 830px) {
@@ -222,6 +172,8 @@
     display: inline-flex;
   }
   nav.open {
+    overflow-y: auto;
+    max-height: calc(100dvh - var(--bar));
     display: flex;
     position: absolute;
     inset: 100% 0 auto;
@@ -324,65 +276,21 @@
   .base a:first-child {
     margin-right: auto;
   }
-  .workbench {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: auto;
-  }
-  .lab {
-    padding-top: calc(var(--bar) + 23px);
-    max-width: 650px;
-  }
-  .labheading {
-    margin-bottom: 22px;
-  }
-  .labheading h1 {
-    font-size: 30px;
-  }
-  .labtools,
-  .settings .tabs button {
-    height: 52px;
-  }
-  .canvas {
-    min-height: 548px;
-    padding-block: 38px 47px;
-  }
-  .settings {
-    border-top: 1px solid var(--line);
-    border-left: 0;
-  }
-  .config {
-    padding: 22px;
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    align-items: start;
-    gap: 20px;
-  }
-  .config fieldset + fieldset {
-    margin: 0;
-  }
-  .config fieldset:first-child {
-    grid-row: span 2;
-  }
-  .presetbuttons {
-    gap: 13px 7px;
-  }
-  .legend {
-    bottom: 15px;
-  }
-  .contentfields {
-    display: block;
-  }
   .docs {
     display: block;
     max-width: 680px;
   }
   .docs aside {
     padding: 0;
+    margin-left: 0;
     position: static;
     height: auto;
     border-right: 0;
     border-bottom: 1px solid var(--line);
     overflow: visible;
+  }
+  .find input {
+    font-size: 16px;
   }
   .docmobile {
     display: flex;
@@ -395,7 +303,7 @@
   }
   .docmenu {
     display: none;
-    padding: 6px 4px 16px;
+    padding: 6px 0 16px;
   }
   .navOpen .docmenu {
     display: block;
@@ -413,62 +321,11 @@
   .article .lead {
     font-size: 17px;
   }
-  .framework {
-    justify-content: space-between;
-    gap: 0;
-  }
   .callout {
     padding: 14px;
   }
-  .find input,
-  .hex input,
-  .contentfields input {
-    font-size: 16px;
-  }
 }
 @media (max-width: 620px) {
-  .config {
-    display: block;
-  }
-  .config fieldset + fieldset {
-    margin-top: 22px;
-  }
-  .swatches {
-    justify-content: flex-start;
-    gap: 16px;
-  }
-  .labheading h1 {
-    font-size: 27px;
-  }
-  .labheading .btn {
-    font-size: 13px;
-    gap: 6px;
-    min-height: 37px;
-    padding-inline: 11px;
-  }
-  .labheading .reset {
-    font-size: 0;
-    gap: 0;
-  }
-  .labheading > div {
-    gap: 0;
-  }
-  .labtools {
-    padding-inline: 13px;
-  }
-  .labtools > span {
-    font-size: 13px;
-    gap: 7px;
-  }
-  .labtools .switcher button {
-    padding-inline: 10px;
-  }
-  .canvas {
-    padding-inline: 13px;
-  }
-  .docs aside {
-    padding: 0;
-  }
   .article h1 {
     font-size: 38px;
   }
@@ -488,30 +345,6 @@
     width: 24px;
     height: 24px;
   }
-  .framework,
-  .tabs:not(.framework) {
-    gap: 0 19px;
-    justify-content: start;
-    flex-wrap: nowrap;
-    overflow: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--line) transparent;
-  }
-  .tabs button {
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-  .codeview .tabs,
-  .instbox .tabs {
-    gap: 12px;
-  }
-  .codeview .tabs button,
-  .instbox .tabs button {
-    font-size: 13px;
-  }
-  .tabs button[aria-pressed='true']:after {
-    bottom: 0;
-  }
   .article .block code,
   .codeview .block code,
   .instbox .block code {
@@ -520,19 +353,6 @@
   .block .line b {
     margin-right: 14px;
     min-width: 16px;
-  }
-  .shell pre {
-    padding-left: 13px;
-  }
-  .block.shell .line {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .shell code {
-    min-width: 0;
-  }
-  .shell .copy {
-    right: 5px;
   }
   .base .frame {
     font-size: 13px;
@@ -564,11 +384,8 @@
   .testbench small {
     font-size: 11.5px;
   }
-  .sample {
-    min-height: 266px;
-  }
-  .sample .block code {
-    font-size: 12px;
+  .samplea .block code {
+    font-size: clamp(11px, 3.4vw, 12px);
   }
   .words h2 {
     font-size: clamp(31px, 8.75vw, 42px);
@@ -637,34 +454,11 @@
   .floating {
     width: 98%;
   }
-  .canvas {
-    min-height: 505px;
-  }
-  .model,
-  .phone .model {
-    width: min(100%, 356px);
-  }
-  .phone .model {
-    width: min(96%, 304px);
-  }
-  .labheading .reset {
-    padding-inline: 9px;
-  }
   .compat .frame {
     gap: 0 18px;
   }
   .compat a {
     font-size: 12.5px;
-  }
-  .contentfields label {
-    margin-bottom: 15px;
-  }
-  .swatches {
-    justify-content: space-between;
-    gap: 4px;
-  }
-  .config {
-    padding: 18px;
   }
 }
 @media (max-width: 374px) {
@@ -692,24 +486,10 @@
     font-size: 0;
     gap: 0;
   }
-  .chat .credits img,
-  .settings .config {
-    padding: 13px;
-  }
-  .swatches button,
-  .custom {
-    width: 22px;
-    height: 22px;
-  }
-  .themes button {
-    font-size: 12px;
-    padding: 5px;
-  }
-  .labheading h1 {
-    font-size: 23px;
-  }
   .switcher button {
     font-size: 13px;
+    padding-inline: 9px;
+    gap: 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -730,17 +510,8 @@
   }
 }
 @media (max-width: 460px) {
-  .article .shell code {
-    font-size: 11px;
-  }
-  .article .shell pre {
-    padding-inline: 10px 38px;
-  }
   .intro p {
     text-wrap: balance;
-  }
-  .phone .model {
-    border-radius: 15px;
   }
   .article .step .block pre {
     scrollbar-width: none;
@@ -761,31 +532,30 @@
     min-width: 0;
   }
 }
-@media (max-width: 620px) {
-  .article .framework {
-    gap: 12px;
+
+@media (max-height: 520px) {
+  :root {
+    --bar: 52px;
   }
-  .article .framework button {
-    font-size: 13px;
+  body:has(.lab) .topbar {
+    position: absolute;
   }
-  .article .framework img {
-    display: none;
+  .herogrid {
+    padding-block: calc(var(--bar) + 26px) 40px;
+    gap: 34px;
   }
-  .contentfields .textlink {
-    margin-top: 12px;
+  .intro h1 {
+    font-size: clamp(34px, 12svh, 58px);
+    margin-block: 12px;
   }
-  .labheading .reset svg {
-    width: 18px;
-    height: 18px;
+  .intro p {
+    font-size: 15px;
   }
-}
-@media (max-width: 830px) and (min-width: 621px) {
-  .config .swatches {
-    gap: 5px;
+  .actions {
+    margin-top: 18px;
   }
-  .config .swatches button,
-  .custom {
-    width: 22px;
-    height: 22px;
+  .feature,
+  .installation {
+    padding-block: 36px;
   }
 }

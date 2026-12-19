@@ -92,6 +92,7 @@
 }
 .stage {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-width: 0;
   perspective: 1300px;

@@ -8,7 +8,7 @@ useSeoMeta({
   description: 'Preview chat on desktop and mobile, adjust its appearance and copy the setup code for your framework.'
 });
 
-const { stack, stacks } = useIntegrations();
+const { stack } = useIntegrations();
 const dialog = useTemplateRef<HTMLDialogElement>('codeDialog');
 const sections = ['Appearance', 'Content'] as const;
 const presets = [
@@ -40,8 +40,10 @@ const defaults: LiveExampleOptions = {
 
 const form = ref({ ...defaults });
 const panel = ref<(typeof sections)[number]>('Appearance');
+const previewOnly = ref(false);
 const phone = ref(false);
 const bright = ref(false);
+const landscape = ref(false);
 const resetKey = ref(0);
 
 const options = computed(() => ({
@@ -75,11 +77,33 @@ const preview = computed(() => {
     library: library === defaults.library ? LIVE_EXAMPLE_DEFAULTS.library : library
   };
 });
-const liveUrl = computed(() => buildLiveExampleUrl(preview.value));
+const liveUrl = computed(() => buildLiveExampleUrl(preview.value, bright.value ? 'light' : 'dark'));
+
+onMounted(() => {
+  const compact = window.matchMedia('(max-width: 830px)');
+  const sync = () => {
+    previewOnly.value = compact.matches;
+  };
+  sync();
+  compact.addEventListener('change', sync);
+  onBeforeUnmount(() => compact.removeEventListener('change', sync));
+});
+
+function edit(section: (typeof sections)[number]) {
+  panel.value = section;
+  previewOnly.value = false;
+}
+
+function showPhone() {
+  if (phone.value) return;
+  landscape.value = window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
+  phone.value = true;
+}
 
 function reset() {
   form.value = { ...defaults };
   panel.value = 'Appearance';
+  previewOnly.value = window.matchMedia('(max-width: 830px)').matches;
   bright.value = false;
   phone.value = false;
   resetKey.value++;
@@ -105,7 +129,21 @@ function setHex(event: Event) {
         </button>
       </div>
     </section>
-    <div class="workbench">
+    <div class="workbench" :class="{ 'preview-only': previewOnly }">
+      <div class="tabs" role="group" aria-label="Settings section">
+        <button type="button" class="preview-tab" :aria-pressed="previewOnly" @click="previewOnly = true">
+          Preview
+        </button>
+        <button
+          v-for="section in sections"
+          :key="section"
+          type="button"
+          :aria-pressed="!previewOnly && panel === section"
+          @click="edit(section)"
+        >
+          {{ section }}
+        </button>
+      </div>
       <section class="preview" aria-label="Widget preview">
         <div class="labtools">
           <span><i aria-hidden="true"></i>Preview</span>
@@ -113,11 +151,22 @@ function setHex(event: Event) {
             <button title="Desktop" type="button" aria-label="Desktop" :aria-pressed="!phone" @click="phone = false">
               <SiteIcon name="desktop" :size="17" />
             </button>
-            <button title="Mobile" type="button" aria-label="Mobile" :aria-pressed="phone" @click="phone = true">
+            <button title="Mobile" type="button" aria-label="Mobile" :aria-pressed="phone" @click="showPhone">
               <SiteIcon name="phone" :size="17" />
             </button>
           </div>
           <div class="tools">
+            <button
+              v-if="phone"
+              class="iconbtn"
+              type="button"
+              title="Rotate phone"
+              aria-label="Rotate phone"
+              :aria-pressed="landscape"
+              @click="landscape = !landscape"
+            >
+              <SiteIcon name="rotate" />
+            </button>
             <a
               class="iconbtn"
               :href="liveUrl"
@@ -141,23 +190,13 @@ function setHex(event: Event) {
         </div>
         <div class="canvas" :class="{ bright, phone }" :style="{ '--hue': form.color }">
           <i v-for="i in 4" :key="i" aria-hidden="true"></i>
-          <div class="model">
+          <PhonePreview v-if="phone" :url="liveUrl" :landscape="landscape" />
+          <div v-else class="model" :style="{ width: form.panelWidth || undefined }">
             <WidgetPreview :key="resetKey" :options="preview" />
           </div>
         </div>
       </section>
       <section class="settings" aria-label="Widget settings">
-        <div class="tabs" role="group" aria-label="Settings section">
-          <button
-            v-for="section in sections"
-            :key="section"
-            type="button"
-            :aria-pressed="panel === section"
-            @click="panel = section"
-          >
-            {{ section }}
-          </button>
-        </div>
         <div v-if="panel === 'Appearance'" class="config">
           <fieldset>
             <legend>Preset</legend>
@@ -224,7 +263,7 @@ function setHex(event: Event) {
             </div>
           </fieldset>
         </div>
-        <PlaygroundContent v-else v-model="form" :live-url="liveUrl" />
+        <PlaygroundContent v-else :key="resetKey" v-model="form" :live-url="liveUrl" />
       </section>
     </div>
 
@@ -236,13 +275,9 @@ function setHex(event: Event) {
             <SiteIcon name="close" />
           </button>
         </div>
-        <div class="tabs" role="group" aria-label="Integration">
-          <button v-for="s in stacks" :key="s" type="button" :aria-pressed="s === stack" @click="stack = s">
-            {{ s }}
-          </button>
-        </div>
+        <FrameworkTabs v-model="stack" />
         <p>{{ snippet.caption }}</p>
-        <CodeBlock v-if="snippet.command" :source="snippet.command" shell />
+        <InstallCommand v-if="snippet.packageName" :package-name="snippet.packageName" />
         <CodeBlock :source="snippet.code" :label="snippet.file" numbered />
         <CodeBlock v-if="snippet.extra" :source="snippet.extra.code" :label="snippet.extra.file" />
         <NuxtLink class="textlink" to="/docs" @click="dialog?.close()"

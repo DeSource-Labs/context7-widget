@@ -16,7 +16,7 @@ type SnippetSettings = Partial<Omit<LiveExampleOptions, 'preset' | 'theme' | 'he
 };
 
 type FileExample = { file: string; code: string };
-type Snippet = FileExample & { caption: string; command: string; extra?: FileExample };
+type Snippet = FileExample & { caption: string; extra?: FileExample };
 type Option = string | boolean | string[];
 const base = '@desource/context7-widget';
 
@@ -64,7 +64,6 @@ function prepareSnippet(stack: Stack, settings: SnippetSettings) {
     ...options
   } = settings;
   const pkg = stack === 'TypeScript' ? base : `${base}-${stack.toLowerCase()}`;
-  const command = `npm install ${pkg}`;
   const custom = triggerMode !== 'none';
   const slot = triggerMode === 'slot';
   const external = triggerMode === 'external' || (custom && (stack === 'Script' || stack === 'TypeScript'));
@@ -95,7 +94,6 @@ function prepareSnippet(stack: Stack, settings: SnippetSettings) {
 
   return {
     pkg,
-    command,
     library,
     lines,
     fields,
@@ -117,7 +115,6 @@ function scriptSnippet({ inline, button, lines }: Context): Snippet {
   if (button) caption += ' The script binds the button by ID.';
   return {
     file: 'index.html',
-    command: '',
     caption,
     code: `${button && button + '\n'}<script async
   src="https://context7.desourcelabs.com/widget.js"
@@ -126,10 +123,9 @@ ${lines(2, (key, value) => attribute(`data-${kebab(key)}`, value))}
   };
 }
 
-function typeScriptSnippet({ command, pkg, inline, button, fields }: Context): Snippet {
+function typeScriptSnippet({ pkg, inline, button, fields }: Context): Snippet {
   const html = [button, inline && '<div id="docs-chat"></div>'].filter(Boolean).join('\n');
   return {
-    command,
     file: 'main.ts',
     caption: html
       ? 'Add the HTML where the widget belongs, then mount it in your browser entry point.'
@@ -143,11 +139,10 @@ ${fields(2)}
   };
 }
 
-function nuxtSnippet({ command, pkg, library, trigger, button, fields, slot, vueEnd }: Context): Snippet {
+function nuxtSnippet({ pkg, library, trigger, button, fields, slot, vueEnd }: Context): Snippet {
   const props = [vue('library', library)];
   if (trigger) props.push(vue('customTrigger', trigger));
   return {
-    command,
     file: 'nuxt.config.ts',
     caption: 'Register the module, then mount the widget alongside NuxtPage in app.vue.',
     extra: {
@@ -177,9 +172,8 @@ function componentImports(pkg: string, setup = ''): string {
 
 const componentCaption = 'Render <DocsHelp /> in your site layout.';
 
-function vueSnippet({ command, pkg, button, lines, vueEnd }: Context): Snippet {
+function vueSnippet({ pkg, button, lines, vueEnd }: Context): Snippet {
   return {
-    command,
     file: 'DocsHelp.vue',
     caption: componentCaption,
     code: `${componentImports(pkg, ' setup')}
@@ -192,9 +186,8 @@ ${lines(4, vue)}
   };
 }
 
-function svelteSnippet({ command, pkg, jsxButton, lines, slot }: Context): Snippet {
+function svelteSnippet({ pkg, jsxButton, lines, slot }: Context): Snippet {
   return {
-    command,
     file: 'DocsHelp.svelte',
     caption: componentCaption,
     code: `${componentImports(pkg)}
@@ -205,12 +198,11 @@ ${slot ? '>\n  {#snippet trigger({ label })}● {label}{/snippet}\n</Context7Wid
   };
 }
 
-function reactSnippet({ command, pkg, jsxButton, lines, slot }: Context): Snippet {
+function reactSnippet({ pkg, jsxButton, lines, slot }: Context): Snippet {
   const component = `<Context7Widget
 ${lines(6, jsx)}${slot ? '\n      trigger={({ label }) => <span>● {label}</span>}' : ''}
     />`;
   return {
-    command,
     file: 'DocsHelp.tsx',
     caption: componentCaption,
     code: `import { Context7Widget } from "${pkg}/component";
@@ -224,10 +216,9 @@ export function DocsHelp() {
   };
 }
 
-function angularSnippet({ command, pkg, button, label, fields, lines, slot }: Context): Snippet {
+function angularSnippet({ pkg, button, label, fields, lines, slot }: Context): Snippet {
   const components = slot ? 'Context7Widget, Context7WidgetTrigger' : 'Context7Widget';
   return {
-    command,
     file: 'docs-help.ts',
     caption: 'Import DocsHelp in your layout and render <docs-help />.',
     code: `import { Component } from "@angular/core";
@@ -262,6 +253,7 @@ const renderers: Record<Stack, (context: Context) => Snippet> = {
   Angular: angularSnippet
 };
 
-export function snippetFor(stack: Stack = 'Script', settings: SnippetSettings = {}): Snippet {
-  return renderers[stack](prepareSnippet(stack, settings));
+export function snippetFor(stack: Stack = 'Script', settings: SnippetSettings = {}) {
+  const context = prepareSnippet(stack, settings);
+  return { ...renderers[stack](context), packageName: stack === 'Script' ? '' : context.pkg };
 }

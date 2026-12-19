@@ -77,9 +77,10 @@ const presets = [
 const themes = ['auto', 'light', 'dark'] as const satisfies readonly Context7Theme[];
 const triggerModes = ['slot', 'managed', 'external', 'none'] as const satisfies readonly LiveExampleTriggerMode[];
 
-export function buildLiveExampleUrl(options: LiveExampleOptions): string {
+export function buildLiveExampleUrl(options: LiveExampleOptions, canvas: 'light' | 'dark'): string {
   const query = new URLSearchParams({
     backdrop: String(options.backdrop),
+    canvas,
     closeOnOutsideClick: String(options.closeOnOutsideClick),
     color: options.color,
     defaultOpen: String(options.defaultOpen),
