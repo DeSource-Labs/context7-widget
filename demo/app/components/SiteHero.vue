@@ -1,5 +1,5 @@
 <template>
-  <section class="hero">
+  <section ref="hero" class="hero" :class="{ 'chat-closed': !chatOpen }">
     <div v-if="motionAllowed" class="tunnel" aria-hidden="true">
       <LazyGridScan v-bind="grid" />
     </div>
@@ -12,7 +12,7 @@
           Let visitors ask questions on your site. Context7 answers from your docs. DeSource lets you style the chat and
           use your own help button.
         </p>
-        <div class="actions">
+        <div id="hero-actions" class="actions">
           <NuxtLink class="btn primary" to="/docs">Get started <SiteIcon name="arrow" :size="18" /></NuxtLink
           ><NuxtLink class="btn secondary" to="/playground"
             ><SiteIcon name="lab" :size="19" /> Open playground</NuxtLink
@@ -20,12 +20,30 @@
         </div>
       </div>
       <div class="stage">
-        <div class="floating"><WidgetPreview /></div>
+        <div class="floating">
+          <!-- Move the same widget so reopening keeps the conversation and draft. -->
+          <Teleport to="#hero-actions" :disabled="chatOpen">
+            <WidgetPreview @update:open="chatOpen = $event" />
+          </Teleport>
+        </div>
       </div>
     </div>
   </section>
 </template>
 <script setup lang="ts">
+const hero = useTemplateRef('hero');
+const chatOpen = ref(true);
+
+watch(
+  chatOpen,
+  (open) => {
+    const target = hero.value?.querySelector<HTMLElement>(open ? 'dialog' : '[part="launcher"]');
+    target?.focus({ preventScroll: true });
+    hero.value?.querySelector(open ? '.stage' : '.intro')?.scrollIntoView({ block: 'nearest' });
+  },
+  { flush: 'post' }
+);
+
 const grid = {
   bloomIntensity: 0.34,
   bloomSmoothing: 0.32,

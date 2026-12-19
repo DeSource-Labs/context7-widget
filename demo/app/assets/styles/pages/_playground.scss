@@ -119,6 +119,43 @@
   width: 420px;
   max-width: 100%;
 }
+.model [open] .context7-widget-trigger {
+  display: none;
+}
+// The panel stays centered while editing. Place the closed launcher within the canvas.
+.model[data-position] {
+  position: absolute;
+  inset: 20px;
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  justify-content: end;
+}
+.model[data-position$='-left'] {
+  align-items: start;
+}
+.model[data-position^='top-'] {
+  justify-content: start;
+}
+.model[data-position='inline'] {
+  align-items: center;
+  justify-content: center;
+}
+.model .context7-widget,
+.model [aria-haspopup='dialog'] {
+  max-width: 100%;
+}
+.model .c7-launcher-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.model .context7-widget-trigger,
+.model .btn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: 8px;
+}
 .legend {
   position: absolute;
   bottom: 15px;

@@ -24,6 +24,7 @@
     radial-gradient(ellipse at 73% 51%, #12887046 1%, transparent 51%);
 }
 .herogrid {
+  --hero-chat-height: clamp(236px, 100svh - var(--bar) - 36px, 475px);
   display: grid;
   grid-template-columns: 1.08fr 0.92fr;
   align-items: center;
@@ -36,6 +37,7 @@
   padding-bottom: 8px;
 }
 .intro a,
+.actions .context7-widget,
 .stage > *,
 .words a {
   pointer-events: auto;
@@ -90,11 +92,22 @@
 .actions .primary {
   gap: 22px;
 }
+.actions .context7-widget {
+  --c7-launcher-size: 49px;
+}
+.actions [part='launcher'] {
+  transition: transform 0.2s;
+}
+.actions [part='launcher']:is(:hover, :focus-visible) {
+  transform: translateY(-3px);
+}
 .stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-width: 0;
+  min-height: var(--hero-chat-height);
+  scroll-margin-bottom: 8px;
   perspective: 1300px;
 }
 .floating {

@@ -34,8 +34,9 @@ const settings = computed<Context7WidgetProps>(() => {
       library: library.value,
       position: 'inline',
       panelWidth: '100%',
-      panelHeight: '475px',
+      panelHeight: 'var(--hero-chat-height)',
       title: 'Ask the docs',
+      launcherLabel: 'Reopen docs chat',
       theme: 'dark',
       preset: 'glass',
       color: '#7cffb2',
@@ -45,12 +46,14 @@ const settings = computed<Context7WidgetProps>(() => {
     };
   }
   const { triggerMode, ...config } = options;
+  const customTrigger = triggerMode === 'external' ? '#live-example-trigger' : triggerMode !== 'none';
   if (mode === 'inline') {
     return {
       ...config,
       widgetId: 'inline-preview',
       position: 'inline',
-      defaultOpen: true,
+      open,
+      customTrigger,
       backdrop: false,
       panelWidth: '100%',
       panelHeight: `min(100cqh, ${options.panelHeight || '475px'})`
@@ -58,7 +61,7 @@ const settings = computed<Context7WidgetProps>(() => {
   }
   return {
     ...config,
-    customTrigger: triggerMode === 'external' ? 'live-example-trigger' : triggerMode !== 'none',
+    customTrigger,
     open: mode === 'phone' ? open : undefined
   };
 });
@@ -83,7 +86,7 @@ watch([library, () => options?.initialMessage], () => {
     @ready="ready"
     @question="started = true"
   >
-    <template v-if="mode !== 'inline' && options?.triggerMode === 'slot'" #trigger="{ label }">
+    <template v-if="options?.triggerMode === 'slot'" #trigger="{ label }">
       <span class="constructor-trigger-dot" />
       <span>{{ label }}</span>
       <SiteIcon name="cursor" :size="16" aria-hidden="true" />
@@ -94,11 +97,14 @@ watch([library, () => options?.initialMessage], () => {
     <div class="c7-message c7-message--user" part="message user-message">Can I use my own button in Nuxt?</div>
     <div class="c7-message c7-message--assistant" part="message assistant-message" v-html="example" />
   </Teleport>
-  <span v-if="options && mode === 'inline'" class="legend">{{ sample ? 'Sample conversation' : 'Live preview' }}</span>
+  <span v-if="options && mode === 'inline' && open" class="legend">{{
+    sample ? 'Sample conversation' : 'Live preview'
+  }}</span>
 </template>
 
 <style scoped>
 .constructor-trigger-dot {
+  flex: none;
   background: currentColor;
   border-radius: 50%;
   width: 8px;

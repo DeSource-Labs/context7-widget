@@ -43,6 +43,8 @@ const defaults: LiveExampleOptions = {
 const form = ref({ ...defaults });
 const panel = ref<(typeof sections)[number]>('Appearance');
 const previewOnly = ref(false);
+const previewOpen = ref(true);
+const model = useTemplateRef('model');
 const phone = ref(false);
 const bright = ref(false);
 const landscape = ref(false);
@@ -81,6 +83,20 @@ const preview = computed(() => {
 });
 const liveUrl = computed(() => buildLiveExampleUrl(preview.value, bright.value ? 'light' : 'dark'));
 
+watch(
+  () => form.value.defaultOpen,
+  (open) => {
+    previewOpen.value = open;
+  },
+  { flush: 'sync' }
+);
+
+async function togglePreview(open: boolean) {
+  previewOpen.value = open;
+  await nextTick();
+  model.value?.querySelector<HTMLElement>(open ? 'dialog' : '[aria-haspopup="dialog"]')?.focus({ preventScroll: true });
+}
+
 onMounted(() => {
   const compact = window.matchMedia('(max-width: 830px)');
   const sync = () => {
@@ -110,6 +126,7 @@ function showPhone() {
 
 function reset() {
   form.value = { ...defaults };
+  previewOpen.value = true;
   panel.value = 'Appearance';
   previewOnly.value = window.matchMedia('(max-width: 830px)').matches;
   bright.value = false;
@@ -199,8 +216,23 @@ function setHex(event: Event) {
         <div class="canvas" :class="{ bright, phone }" :style="{ '--hue': form.color }">
           <i v-for="i in 4" :key="i" aria-hidden="true"></i>
           <PhonePreview v-if="phone" :url="liveUrl" :landscape="landscape" />
-          <div v-else class="model" :style="{ width: form.panelWidth || undefined }">
-            <WidgetPreview :key="resetKey" :options="preview" />
+          <div
+            v-else
+            ref="model"
+            class="model"
+            :data-position="previewOpen ? undefined : form.position"
+            :style="previewOpen ? { width: form.panelWidth } : undefined"
+          >
+            <button
+              v-if="form.triggerMode === 'external'"
+              v-show="!previewOpen"
+              id="live-example-trigger"
+              class="btn primary"
+              type="button"
+            >
+              <SiteIcon name="ask" /> {{ preview.launcherLabel }}
+            </button>
+            <WidgetPreview :key="resetKey" :options="preview" :open="previewOpen" @update:open="togglePreview" />
           </div>
         </div>
       </section>

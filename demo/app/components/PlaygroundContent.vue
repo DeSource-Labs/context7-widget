@@ -52,7 +52,7 @@ function setSuggestions(event: Event) {
     </details>
     <details>
       <summary>Launcher and behavior <SiteIcon name="down" :size="16" /></summary>
-      <p>Try placement and launcher settings in phone mode or open the live preview.</p>
+      <p>Close the preview to see your launcher. Use phone mode or the live preview to check panel placement.</p>
       <label
         >Position
         <select v-model="form.position" @change="form.defaultOpen = form.position === 'inline'">

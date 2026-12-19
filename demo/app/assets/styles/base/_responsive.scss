@@ -116,6 +116,9 @@
   .actions {
     gap: 8px;
   }
+  .actions .context7-widget {
+    --c7-launcher-size: 46px;
+  }
   .compat a {
     font-size: 13px;
     gap: 7px;
@@ -233,8 +236,14 @@
       linear-gradient(#060a09c9, #07110ea6 43%, #08130e38 70%, #070e0cde),
       radial-gradient(ellipse at 50% 73%, #34ab8766, transparent 68%);
   }
-  .herogrid .stage {
-    min-height: 430px;
+  .chat-closed .herogrid {
+    min-height: min(78svh, 560px);
+  }
+  .chat-closed .shade {
+    background: linear-gradient(#060a09c9, #050d0bba 72%, #070e0cde);
+  }
+  .chat-closed .stage {
+    display: none;
   }
   .compat .frame {
     flex-wrap: wrap;
@@ -454,6 +463,11 @@
     font-size: 12.5px;
   }
 }
+@media (max-width: 399px) {
+  .chat-closed .actions .primary svg {
+    display: none;
+  }
+}
 @media (max-width: 374px) {
   .word {
     font-size: 15px;
@@ -498,9 +512,6 @@
   .intro p {
     max-width: 510px;
   }
-  .herogrid .stage {
-    min-height: 474px;
-  }
 }
 @media (max-width: 460px) {
   .intro p {
@@ -534,8 +545,9 @@
     position: absolute;
   }
   .herogrid {
+    min-height: auto;
     padding-block: calc(var(--bar) + 26px) 40px;
-    gap: 34px;
+    gap: 26px;
   }
   .intro h1 {
     font-size: clamp(34px, 12svh, 58px);
