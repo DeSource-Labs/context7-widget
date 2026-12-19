@@ -10,6 +10,8 @@ useSeoMeta({
 
 const { stack } = useIntegrations();
 const dialog = useTemplateRef<HTMLDialogElement>('codeDialog');
+const codeContent = useTemplateRef<HTMLElement>('codeContent');
+const codeBody = useTemplateRef<HTMLElement>('codeBody');
 const sections = ['Appearance', 'Content'] as const;
 const presets = [
   'default',
@@ -89,6 +91,12 @@ onMounted(() => {
   onBeforeUnmount(() => compact.removeEventListener('change', sync));
 });
 
+function showCode() {
+  dialog.value?.showModal();
+  codeContent.value?.scrollTo(0, 0);
+  codeBody.value?.scrollTo(0, 0);
+}
+
 function edit(section: (typeof sections)[number]) {
   panel.value = section;
   previewOnly.value = false;
@@ -124,7 +132,7 @@ function setHex(event: Event) {
         <button aria-label="Reset" type="button" class="btn reset" @click="reset">
           <SiteIcon name="reset" :size="16" /> Reset
         </button>
-        <button class="btn primary" type="button" aria-haspopup="dialog" @click="dialog?.showModal()">
+        <button class="btn primary" type="button" aria-haspopup="dialog" @click="showCode">
           <SiteIcon name="code" /> Get code
         </button>
       </div>
@@ -268,22 +276,30 @@ function setHex(event: Event) {
     </div>
 
     <dialog ref="codeDialog" aria-labelledby="get-code" class="code" @click.self="dialog?.close()">
-      <div class="codeview">
-        <div class="modalhead">
-          <h2 id="get-code">Get the code</h2>
-          <button aria-label="Close" class="iconbtn" type="button" @click="dialog?.close()">
-            <SiteIcon name="close" />
-          </button>
+      <header class="modalhead">
+        <h2 id="get-code"><SiteIcon name="code" :size="23" /> Get the code</h2>
+        <button aria-label="Close" class="iconbtn" type="button" @click="dialog?.close()">
+          <SiteIcon name="close" :size="21" />
+        </button>
+      </header>
+      <div ref="codeContent" class="codecontent">
+        <div class="codeoptions">
+          <FrameworkTabs v-model="stack" />
+          <InstallCommand v-if="snippet.packageName" :package-name="snippet.packageName" />
         </div>
-        <FrameworkTabs v-model="stack" />
-        <p>{{ snippet.caption }}</p>
-        <InstallCommand v-if="snippet.packageName" :package-name="snippet.packageName" />
-        <CodeBlock :source="snippet.code" :label="snippet.file" numbered />
-        <CodeBlock v-if="snippet.extra" :source="snippet.extra.code" :label="snippet.extra.file" />
-        <NuxtLink class="textlink" to="/docs" @click="dialog?.close()"
-          >Full installation guide <SiteIcon name="arrow" :size="16"
-        /></NuxtLink>
+        <section :key="stack" ref="codeBody" class="codeview" :aria-label="`${stack} setup code`" tabindex="0">
+          <p>{{ snippet.caption }}</p>
+          <CodeBlock :source="snippet.code" :label="snippet.file" numbered />
+          <CodeBlock v-if="snippet.extra" :source="snippet.extra.code" :label="snippet.extra.file" />
+        </section>
       </div>
+      <NuxtLink
+        class="textlink codeguide"
+        :to="{ path: '/docs', query: { framework: stack.toLowerCase() } }"
+        @click="dialog?.close()"
+      >
+        <SiteIcon name="book" /> Full installation guide <SiteIcon name="arrow" />
+      </NuxtLink>
     </dialog>
   </main>
 </template>

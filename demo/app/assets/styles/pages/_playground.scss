@@ -1,47 +1,3 @@
-dialog.code {
-  margin: auto;
-  padding: 0;
-  position: fixed;
-  outline: 0;
-  border: 0;
-  width: min(690px, 96vw);
-  max-width: 96vw;
-  max-height: 90dvh;
-  overflow: auto;
-  box-shadow: 0 20px 110px #020406aa;
-  background: #101616;
-  color: var(--title);
-  border-radius: 18px;
-}
-dialog.code::backdrop {
-  background: #040806bb;
-  backdrop-filter: blur(7px);
-}
-body:has(dialog.code[open]) {
-  overflow: hidden;
-}
-.codeview {
-  padding: 28px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-}
-.codeview .block {
-  margin-top: 16px;
-}
-.codeview p {
-  margin-top: 20px;
-  font-size: 15px;
-  color: var(--mute);
-}
-.modalhead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-.modalhead h2 {
-  font-size: 26px;
-}
 .lab {
   padding-top: calc(var(--bar) + 34px);
   padding-bottom: 36px;
@@ -442,9 +398,6 @@ body:has(dialog.code[open]) {
 .contentfields a {
   margin-top: 14px;
   font-size: 14px;
-}
-.codeview .block pre {
-  scrollbar-color: #798580 #0d1415;
 }
 
 @media (max-width: 1160px) {

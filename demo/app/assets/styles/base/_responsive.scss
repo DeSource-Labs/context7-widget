@@ -346,7 +346,6 @@
     height: 24px;
   }
   .article .block code,
-  .codeview .block code,
   .instbox .block code {
     font-size: 12px;
   }
@@ -366,9 +365,6 @@
   }
   .base img {
     width: 21px;
-  }
-  .codeview {
-    padding: 18px;
   }
   .signal {
     width: 110%;
@@ -403,9 +399,6 @@
   }
   .docnext {
     margin-top: 30px;
-  }
-  .modalhead h2 {
-    font-size: 23px;
   }
 }
 @media (max-width: 485px) {
