@@ -572,6 +572,7 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
   }
 
   ngOnDestroy(): void {
+    this.initialized = false;
     this.engine.cancel();
     this.cancelScheduledScroll();
     this.copyActions.reset(false);
@@ -796,9 +797,13 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
       this.releaseModalState();
       this.closed.emit(this.detail());
       this.notifyState();
-      const target = this.lastFocus ?? this.getAnchorElement();
-      if (inline && this.launcher()) requestRenderFrame(() => this.launcher()?.nativeElement.focus());
-      else if (target instanceof HTMLElement && target.isConnected) target.focus();
+      const restoreFocus = () => {
+        if (!this.initialized || this.isOpen()) return;
+        const target = this.lastFocus ?? this.getAnchorElement();
+        if (target instanceof HTMLElement && target.isConnected) target.focus();
+      };
+      if (inline && this.launcher()) requestRenderFrame(restoreFocus);
+      else restoreFocus();
       return;
     }
     this.lastFocus = inline ? null : this.document.activeElement;

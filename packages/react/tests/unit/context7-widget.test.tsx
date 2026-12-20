@@ -1,7 +1,7 @@
 import { createSseStream } from '@common/tests/unit/stream';
 import { setElementRect, setElementSize, stubAnimationFrames } from '@common/tests/unit/dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, useRef, useState } from 'react';
+import { act, Activity, useRef, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Context7Widget, useContext7Widget, type Context7WidgetHandle } from '@src/index';
 
@@ -131,6 +131,16 @@ describe('@desource/context7-widget-react', () => {
     act(() => roots[0].render(<Context7Widget {...props} position="inline" />));
     expect(container.querySelector('dialog')!.open).toBe(false);
     expect(props.onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps a dismissed inline panel closed when React restores its effects', async () => {
+    const widget = <Context7Widget library="/owner/repo" position="inline" />;
+    const container = mount(<Activity>{widget}</Activity>);
+    await act(async () => container.querySelector<HTMLButtonElement>('.c7-close')!.click());
+    expect(container.querySelector('dialog')!.open).toBe(false);
+    await act(async () => roots[0].render(<Activity mode="hidden">{widget}</Activity>));
+    await act(async () => roots[0].render(<Activity>{widget}</Activity>));
+    expect(container.querySelector('dialog')!.open).toBe(false);
   });
 
   it('embeds the panel without grabbing focus and keeps the draft through expansion', async () => {

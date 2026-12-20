@@ -176,6 +176,7 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
     const lastFocusRef = useRef<Element | null>(null);
     const messageCounterRef = useRef(0);
     const mountedRef = useRef(false);
+    const previousDefaultOpenRef = useRef(config.defaultOpen);
     const previousOpenRef = useRef(false);
     const shouldFocusStopRef = useRef(false);
     const stickToBottomRef = useRef(true);
@@ -513,6 +514,8 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
     }, [config.initialMessage, initialMessageLibrary]);
 
     useLayoutEffect(() => {
+      if (previousDefaultOpenRef.current === config.defaultOpen) return;
+      previousDefaultOpenRef.current = config.defaultOpen;
       const { defaultOpen, open } = propsRef.current;
       if (config.defaultOpen && defaultOpen === undefined && open === undefined) handle.open();
     }, [config.defaultOpen, handle]);

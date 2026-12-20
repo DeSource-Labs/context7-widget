@@ -218,6 +218,27 @@ describe('Context7Widget', () => {
     expect(fixture.componentInstance.isOpen()).toBe(false);
   });
 
+  it('restores inline focus to the trigger rendered during close', async () => {
+    const fixture = createWidget({ library: '/owner/repo', position: 'inline' });
+    await fixture.whenStable();
+    fixture.componentInstance.close();
+    fixture.componentRef.setInput('customTrigger', true);
+    fixture.detectChanges();
+    await nextTask();
+    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.context7-widget-trigger'));
+  });
+
+  it.each(['reopen', 'destroy'])('skips deferred inline focus after %s', async (action) => {
+    const fixture = createWidget({ library: '/owner/repo', position: 'inline' });
+    await fixture.whenStable();
+    const focus = vi.spyOn(fixture.nativeElement.querySelector('.c7-launcher') as HTMLButtonElement, 'focus');
+    fixture.componentInstance.close();
+    if (action === 'reopen') fixture.componentInstance.open();
+    else fixture.destroy();
+    await nextTask();
+    expect(focus).not.toHaveBeenCalled();
+  });
+
   it('supports built-in and Angular-managed trigger modes with focus restoration', async () => {
     const fixture = createWidget({ customTrigger: true, launcherLabel: 'Ask docs', library: '/owner/repo' });
     const opened = vi.fn();
