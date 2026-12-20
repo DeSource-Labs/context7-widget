@@ -305,7 +305,7 @@ function setHex(event: Event) {
       </section>
     </div>
 
-    <dialog ref="codeDialog" aria-labelledby="get-code" class="code" closedby="any">
+    <dialog ref="codeDialog" aria-labelledby="get-code" class="code" closedby="any" @click.self="dialog?.close()">
       <header class="modalhead">
         <h2 id="get-code"><SiteIcon name="code" :size="23" /> Get the code</h2>
         <button aria-label="Close" class="iconbtn" type="button" @click="dialog?.close()">
