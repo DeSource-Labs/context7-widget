@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { flushSync, mount, unmount } from 'svelte';
+import { flushSync, mount, tick, unmount } from 'svelte';
 import Context7Widget from '@src/Context7Widget.svelte';
 import { createContext7Widget } from '@src/controller.svelte';
 import WidgetHarness from '../fixtures/WidgetHarness.svelte';
@@ -120,6 +120,26 @@ describe('@desource/context7-widget-svelte', () => {
     await view.rerender({ closeOnOutsideClick: true });
     await fireEvent.pointerDown(document.body);
     expect(view.component.isOpen()).toBe(false);
+  });
+
+  it.each([true, undefined] as const)('restores inline focus after replacing customTrigger=%s', async (initial) => {
+    const view = render(Context7Widget, { customTrigger: initial, library: '/owner/repo', position: 'inline' });
+    view.component.close();
+    await view.rerender({ customTrigger: initial ? undefined : true });
+    await tick();
+    expect(document.activeElement).toBe(
+      view.container.querySelector(initial ? '.c7-launcher' : '.context7-widget-trigger')
+    );
+  });
+
+  it.each(['reopen', 'unmount'])('skips deferred inline focus after %s', async (action) => {
+    const view = render(Context7Widget, { library: '/owner/repo', position: 'inline' });
+    const focus = vi.spyOn(view.container.querySelector<HTMLButtonElement>('.c7-launcher')!, 'focus');
+    view.component.close();
+    if (action === 'reopen') view.component.open();
+    else view.unmount();
+    await tick();
+    expect(focus).not.toHaveBeenCalled();
   });
 
   it('supports managed and external triggers with synchronized accessibility', async () => {

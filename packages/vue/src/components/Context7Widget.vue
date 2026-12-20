@@ -468,6 +468,12 @@ const openFrom = (target: EventTarget | null) => {
   toggle();
 };
 
+const restoreFocus = () => {
+  if (isOpen.value) return;
+  const target = lastFocus ?? getAnchorElement();
+  if (target instanceof HTMLElement && target.isConnected) target.focus();
+};
+
 const commitOpen = (value: boolean) => {
   if (isOpen.value === value) return;
   const inline = resolvedPosition.value === 'inline';
@@ -480,9 +486,8 @@ const commitOpen = (value: boolean) => {
     unbindFloatingListeners();
     emit('close', detail());
     notifyState();
-    const target = lastFocus ?? getAnchorElement();
-    if (inline && launcher.value) nextTick(() => launcher.value?.focus());
-    else if (target instanceof HTMLElement && target.isConnected) target.focus();
+    if (inline) nextTick(restoreFocus);
+    else restoreFocus();
     return;
   }
 

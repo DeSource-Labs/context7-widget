@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Context7WidgetElement, defineContext7Widget } from '@src/index';
+import { Context7WidgetElement, defineContext7Widget, mountContext7Widget } from '@src/index';
 import { setDocumentClientSize, setElementRect, setElementSize, setViewportSize } from '@common/tests/unit/dom';
 import { createSseStream } from '@common/tests/unit/stream';
 
@@ -31,6 +31,28 @@ describe('Context7WidgetElement', () => {
     expect(questions).toEqual(['How do layouts work?']);
     expect(window.Context7Widget?.isOpen()).toBe(true);
     expect(widget.shadowRoot?.textContent).toContain('Use the app router.');
+  });
+
+  it('restores inline focus when a custom trigger replaces the launcher on close', () => {
+    const trigger = document.createElement('button');
+    document.body.append(trigger);
+    const widget = mountContext7Widget({ defaultOpen: false, library: '/owner/repo', position: 'inline' });
+    widget.shadowRoot!.querySelector<HTMLButtonElement>('.c7-launcher')!.click();
+    widget.addEventListener('c7:close', () => {
+      widget.customTrigger = trigger;
+    });
+    widget.close();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('skips inline focus restoration when the close listener reopens the panel', () => {
+    const trigger = document.createElement('button');
+    document.body.append(trigger);
+    const widget = mountContext7Widget({ customTrigger: trigger, library: '/owner/repo', position: 'inline' });
+    const focus = vi.spyOn(trigger, 'focus');
+    widget.addEventListener('c7:close', () => widget.open());
+    widget.close();
+    expect(focus).not.toHaveBeenCalled();
   });
 
   it('supports custom trigger clicks', () => {

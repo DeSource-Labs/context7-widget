@@ -290,6 +290,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
     this._unbindFloatingListeners();
     this._emit('c7:close');
 
+    if (this.isOpen()) return;
     const target = this._lastFocus ?? this._getAnchorElement();
     if (target instanceof HTMLElement && target.isConnected) target.focus();
   }
@@ -801,9 +802,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
   private _unbindCustomTrigger(): void {
     this._customTriggerObserver?.disconnect();
     this._customTriggerObserver = null;
-    if (this._activeAnchorElement === this._triggerElement) {
-      this._activeAnchorElement = null;
-    }
+    this._activeAnchorElement = null;
     this._triggerElement?.removeEventListener('click', this._onCustomTrigger);
     if (this._triggerAccessibilityState) restoreTriggerAccessibility(this._triggerAccessibilityState);
     this._triggerAccessibilityState = null;

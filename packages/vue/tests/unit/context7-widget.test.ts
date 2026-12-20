@@ -339,6 +339,30 @@ describe('@desource/context7-widget-vue', () => {
     expect(widget.hasAttribute('open')).toBe(true);
   });
 
+  it.each([true, undefined] as const)('restores inline focus after replacing customTrigger=%s', async (initial) => {
+    const customTrigger = ref<true | undefined>(initial);
+    const root = mount(() =>
+      h(Context7Widget, { customTrigger: customTrigger.value, library: '/owner/repo', position: 'inline' })
+    );
+    await nextTick();
+    root.querySelector<HTMLButtonElement>('.c7-close')!.click();
+    customTrigger.value = initial ? undefined : true;
+    await nextTick();
+    expect(document.activeElement).toBe(root.querySelector(initial ? '.c7-launcher' : '.context7-widget-trigger'));
+  });
+
+  it.each(['reopen', 'unmount'])('skips deferred inline focus after %s', async (action) => {
+    const widget = ref<Context7WidgetExpose>();
+    const root = mount(() => h(Context7Widget, { library: '/owner/repo', position: 'inline', ref: widget }));
+    await nextTick();
+    const focus = vi.spyOn(root.querySelector<HTMLButtonElement>('.c7-launcher')!, 'focus');
+    widget.value!.close();
+    if (action === 'reopen') widget.value!.open();
+    else mountedApps.pop()!.unmount();
+    await nextTick();
+    expect(focus).not.toHaveBeenCalled();
+  });
+
   it('does not restore detached focus or run deferred input focus after an immediate close', async () => {
     const opener = document.createElement('button');
     document.body.append(opener);

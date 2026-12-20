@@ -231,6 +231,12 @@
     toggle();
   }
 
+  function restoreFocus(): void {
+    if (isOpenState) return;
+    const target = lastFocus ?? getAnchorElement();
+    if (target instanceof HTMLElement && target.isConnected) target.focus();
+  }
+
   function commitOpen(value: boolean): void {
     if (!mounted) return;
     if (isOpenState === value) return;
@@ -243,9 +249,8 @@
       releaseModalState();
       emitCallback('c7:close', detail());
       notifyState();
-      const target = lastFocus ?? getAnchorElement();
-      if (inline && launcher) void tick().then(() => launcher?.focus());
-      else if (target instanceof HTMLElement && target.isConnected) target.focus();
+      if (inline) void tick().then(restoreFocus);
+      else restoreFocus();
       return;
     }
     lastFocus = inline ? null : document.activeElement;
