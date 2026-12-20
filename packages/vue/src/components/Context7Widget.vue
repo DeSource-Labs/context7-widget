@@ -507,7 +507,7 @@ const requestOpen = (value: boolean) => {
   if (props.open === undefined) commitOpen(value);
 };
 
-const open = () => requestOpen(true);
+const openPanel = () => requestOpen(true);
 const close = () => requestOpen(false);
 const toggle = () => requestOpen(!isOpen.value);
 
@@ -529,7 +529,7 @@ const syncModalState = () => {
 };
 
 const retry = async (): Promise<Context7WidgetSendResult> => {
-  open();
+  openPanel();
   const result = await engine.retry();
   if (!busy.value) input.value?.focus();
   return result;
@@ -543,7 +543,7 @@ const retryError = (id: string) => {
 const send = async (rawQuestion?: string): Promise<Context7WidgetSendResult> => {
   const question = (rawQuestion ?? draft.value).trim();
   if (question && !busy.value && resolvedLibrary.value) {
-    open();
+    openPanel();
     draft.value = '';
     void nextTick(resizeInput);
   }
@@ -917,7 +917,7 @@ const exposed: Context7WidgetExpose = {
   getMessages,
   isBusy: () => busy.value,
   isOpen: () => isOpen.value,
-  open,
+  open: openPanel,
   reset,
   retry,
   send,
@@ -937,7 +937,7 @@ watch(
 watch(
   () => resolvedConfig.value.defaultOpen,
   (value) => {
-    if (value && props.open === undefined) open();
+    if (value && props.open === undefined) openPanel();
   }
 );
 watch(
@@ -970,7 +970,7 @@ onMounted(() => {
   register();
   emit('ready', detail());
   if (props.open !== undefined) commitOpen(props.open);
-  else if (resolvedConfig.value.defaultOpen) open();
+  else if (resolvedConfig.value.defaultOpen) openPanel();
 });
 
 onBeforeUnmount(() => {

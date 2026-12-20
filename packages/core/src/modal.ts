@@ -120,17 +120,18 @@ export function toggleContext7Expansion(
   const modal = panel.ariaModal;
   const document = panel.ownerDocument;
   const messages = panel.querySelector<HTMLElement>('.c7-messages');
-  const scroll = messages?.scrollTop ?? 0;
+  const scroll = messages?.scrollTop;
   const restore = (event: Event) => {
     event.preventDefault();
     restoreContext7Panel(panel);
   };
   const onClick = (event: MouseEvent) => {
     if (event.target !== panel) return;
-    const { left, top, right, bottom } = panel.getBoundingClientRect();
-    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) restore(event);
+    const box = panel.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)
+      restore(event);
   };
-  panel.setAttribute('data-expanded', '');
+  panel.toggleAttribute('data-expanded', true);
   panel.ariaModal = 'true';
   if (button) button.ariaLabel = labels.restore;
   // A non-modal open dialog must be closed before showModal().
@@ -146,13 +147,13 @@ export function toggleContext7Expansion(
     panel.removeEventListener('click', onClick);
     releaseScrollLock(document);
     const open = panel.open;
-    if (open && panel.close) panel.close();
-    panel.removeAttribute('data-expanded');
+    if (open) panel.close?.();
+    panel.toggleAttribute('data-expanded', false);
     panel.ariaModal = modal;
     if (button) button.ariaLabel = labels.expand;
     if (open) {
       panel.open = true;
-      if (messages && !messages.scrollTop) messages.scrollTop = scroll;
+      if (scroll && !messages.scrollTop) messages.scrollTop = scroll;
       button?.focus({ preventScroll: true });
     }
   });

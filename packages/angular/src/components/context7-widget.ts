@@ -1036,15 +1036,9 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
   }
 
   private readonly onDocumentPointerDown = (event: Event): void => {
-    if (
-      !this.isOpen() ||
-      !this.resolvedCloseOnOutsideClick() ||
-      this.panel()?.nativeElement.hasAttribute('data-expanded')
-    )
-      return;
     const path = event.composedPath();
     if (path.includes(this.host.nativeElement) || (this.externalTrigger && path.includes(this.externalTrigger))) return;
-    this.close();
+    if (this.panel()?.nativeElement.dataset.expanded === undefined) this.close();
   };
 
   private readonly onFloatingLayout = (event: Event): void => {

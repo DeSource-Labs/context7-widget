@@ -483,12 +483,13 @@ export class Context7WidgetElement extends BaseHTMLElement {
   private _updateStaticText(): void {
     const { _elements: elements, _config: config } = this;
     const { labels } = config;
+    const { icon, panel } = elements;
     elements.title.textContent = config.title;
-    elements.icon.hidden = !config.headerIcon;
-    if (!config.headerIcon) elements.icon.removeAttribute('src');
-    else if (elements.icon.getAttribute('src') !== config.headerIcon) elements.icon.src = config.headerIcon;
-    if (!config.expandable) restoreContext7Panel(elements.panel);
-    const expanded = elements.panel.hasAttribute('data-expanded');
+    icon.hidden = !config.headerIcon;
+    if (!config.headerIcon) icon.removeAttribute('src');
+    else if (icon.getAttribute('src') !== config.headerIcon) icon.src = config.headerIcon;
+    const expanded = config.expandable && panel.dataset.expanded !== undefined;
+    if (!config.expandable) restoreContext7Panel(panel);
     elements.expand.hidden = !config.expandable;
     elements.expand.ariaLabel = expanded ? labels.restore : labels.expand;
     elements.input.placeholder = config.placeholder;
@@ -497,8 +498,8 @@ export class Context7WidgetElement extends BaseHTMLElement {
     elements.messages.ariaLabel = labels.conversation;
     elements.launcherLabel.textContent = config.launcherLabel;
     elements.launcher.ariaLabel = config.launcherLabel;
-    elements.panel.ariaLabel = config.title;
-    elements.panel.ariaModal = String(expanded || config.position === 'center');
+    panel.ariaLabel = config.title;
+    panel.ariaModal = String(expanded || config.position === 'center');
     elements.branding.ariaLabel = labels.branding;
     for (const key of ['context7Attribution', 'deSourceLabsAttribution'] as const) {
       elements[key].ariaLabel = labels[key];

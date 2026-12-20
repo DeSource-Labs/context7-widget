@@ -76,9 +76,7 @@
   }
 
   @supports (color: contrast-color(red)) {
-    & {
-      --_c7-contrast: contrast-color(var(--c7-accent));
-    }
+    --_c7-contrast: contrast-color(var(--c7-accent));
   }
 
   @include dark {
@@ -860,9 +858,7 @@
 
 // Also used by the Playground when simulating a phone on a wider screen.
 @mixin context7-mobile {
-  & {
-    --c7-spacing: 14px;
-  }
+  --c7-spacing: 14px;
 
   &[position^='top-'] .c7-panel,
   &[position^='bottom-'] .c7-panel {
