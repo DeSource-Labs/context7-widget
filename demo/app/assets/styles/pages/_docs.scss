@@ -58,7 +58,8 @@
   height: 20px;
 }
 .docgroup,
-.docmenu > p {
+.docmenu > output {
+  display: block;
   margin-top: 30px;
 }
 .docgroup h3,

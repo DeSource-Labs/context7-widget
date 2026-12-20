@@ -87,12 +87,6 @@
 .actions .context7-widget {
   --c7-launcher-size: 49px;
 }
-.actions [part='launcher'] {
-  transition: transform 0.2s;
-}
-.actions [part='launcher']:is(:hover, :focus-visible) {
-  transform: translateY(-3px);
-}
 .stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -109,12 +103,22 @@
 .floating {
   width: min(95%, 442px);
   transform: rotateX(5deg) rotateY(-11deg) rotateZ(2deg);
-  transition: transform 0.5s cubic-bezier(0.2, 0.65, 0.27, 1);
   position: relative;
 }
-.floating:hover,
-.floating:focus-within {
-  transform: rotate(0deg);
+@media (prefers-reduced-motion: no-preference) {
+  .actions [part='launcher'] {
+    transition: transform 0.2s;
+  }
+  .actions [part='launcher']:is(:hover, :focus-visible) {
+    transform: translateY(-3px);
+  }
+  .floating {
+    transition: transform 0.5s cubic-bezier(0.2, 0.65, 0.27, 1);
+  }
+  .floating:hover,
+  .floating:focus-within {
+    transform: rotate(0deg);
+  }
 }
 .intro p {
   max-width: 510px;

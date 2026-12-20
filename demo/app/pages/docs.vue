@@ -24,7 +24,7 @@
           />
           <kbd>/</kbd>
         </label>
-        <p v-if="!matches.length" role="status">No matching guides</p>
+        <output v-if="!matches.length">No matching guides</output>
         <div v-for="group in groups" :key="group.name" class="docgroup">
           <h3>{{ group.name }}</h3>
           <NuxtLink v-for="guide in group.pages" :key="guide.path" :to="guide.path" @click="closeMenu">

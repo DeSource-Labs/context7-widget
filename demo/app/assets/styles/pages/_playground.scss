@@ -210,11 +210,6 @@ html:has(.lab) {
 .contentfields:has(textarea:focus-visible) {
   scroll-padding-block: 5.5rem;
 }
-.config fieldset {
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
 .config fieldset + fieldset {
   margin-top: 25px;
 }

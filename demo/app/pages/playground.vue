@@ -153,7 +153,7 @@ function setHex(event: Event) {
       </div>
     </section>
     <div class="workbench" :class="{ 'preview-only': previewOnly }">
-      <div class="tabs" role="group" aria-label="Settings section">
+      <fieldset class="tabs" aria-label="Settings section">
         <button type="button" class="preview-tab" :aria-pressed="previewOnly" @click="previewOnly = true">
           Preview
         </button>
@@ -166,18 +166,18 @@ function setHex(event: Event) {
         >
           {{ section }}
         </button>
-      </div>
+      </fieldset>
       <section class="preview" aria-label="Widget preview">
         <div class="labtools">
           <span><i aria-hidden="true"></i>Preview</span>
-          <div class="switcher compact" role="group" aria-label="Preview width">
+          <fieldset class="switcher compact" aria-label="Preview width">
             <button title="Desktop" type="button" aria-label="Desktop" :aria-pressed="!phone" @click="phone = false">
               <SiteIcon name="desktop" :size="17" />
             </button>
             <button title="Mobile" type="button" aria-label="Mobile" :aria-pressed="phone" @click="showPhone">
               <SiteIcon name="phone" :size="17" />
             </button>
-          </div>
+          </fieldset>
           <div class="tools">
             <button
               v-if="phone"
@@ -305,7 +305,7 @@ function setHex(event: Event) {
       </section>
     </div>
 
-    <dialog ref="codeDialog" aria-labelledby="get-code" class="code" @click.self="dialog?.close()">
+    <dialog ref="codeDialog" aria-labelledby="get-code" class="code" closedby="any">
       <header class="modalhead">
         <h2 id="get-code"><SiteIcon name="code" :size="23" /> Get the code</h2>
         <button aria-label="Close" class="iconbtn" type="button" @click="dialog?.close()">
@@ -317,7 +317,7 @@ function setHex(event: Event) {
           <FrameworkTabs v-model="stack" />
           <InstallCommand v-if="snippet.packageName" :package-name="snippet.packageName" />
         </div>
-        <section :key="stack" ref="codeBody" class="codeview" :aria-label="`${stack} setup code`" tabindex="0">
+        <section :key="stack" ref="codeBody" class="codeview" :aria-label="`${stack} setup code`">
           <p>{{ snippet.caption }}</p>
           <CodeBlock :source="snippet.code" :label="snippet.file" numbered />
           <CodeBlock v-if="snippet.extra" :source="snippet.extra.code" :label="snippet.extra.file" />

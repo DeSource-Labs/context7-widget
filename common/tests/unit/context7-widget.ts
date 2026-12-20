@@ -153,14 +153,14 @@ export function testContext7WidgetContract(adapter: Context7WidgetContractAdapte
       await interact(harness, () => required(view, '.c7-suggestion').click());
       await interact(harness, () => expand.click());
       await flush();
-      expect(panel.hasAttribute('data-expanded')).toBe(true);
+      expect(panel.dataset.expanded).toBe('');
       expect(expand.getAttribute('aria-label')).toBe('Restore chat size');
       expect(document.body.style.overflow).toBe('hidden');
       await interact(harness, () =>
         expand.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
       );
       await flush();
-      expect(panel.hasAttribute('data-expanded')).toBe(false);
+      expect(panel.dataset.expanded).toBeUndefined();
       expect(panel.open).toBe(true);
       expect(required<HTMLTextAreaElement>(panel, '.c7-input').value).toBe('Draft');
       expect(document.body.style.overflow).toBe('');

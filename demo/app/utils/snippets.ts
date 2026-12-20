@@ -39,7 +39,7 @@ function attribute(key: string, value: Option): string {
 }
 
 function literal(value: Option): string {
-  return JSON.stringify(value).replaceAll('<', '\\u003c');
+  return JSON.stringify(value).replaceAll('<', String.raw`\u003c`);
 }
 
 function kebab(key: string): string {

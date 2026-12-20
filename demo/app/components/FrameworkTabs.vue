@@ -21,7 +21,7 @@ function stepStack(event: KeyboardEvent, index: number) {
 </script>
 
 <template>
-  <div class="tabs framework" role="group" aria-label="Integration">
+  <fieldset class="tabs framework" aria-label="Integration">
     <button
       v-for="(item, index) in stacks"
       :key="item"
@@ -37,7 +37,7 @@ function stepStack(event: KeyboardEvent, index: number) {
       <img :src="frameworkLogo(item)" width="17" height="17" loading="lazy" alt="" />
       <span>{{ item }}</span>
     </button>
-  </div>
+  </fieldset>
 </template>
 
 <style scoped>

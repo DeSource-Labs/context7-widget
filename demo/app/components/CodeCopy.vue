@@ -7,6 +7,6 @@ const copyLabel = computed(() => (done.value ? 'Copied' : 'Copy ' + (props.label
 
 <template>
   <button class="iconbtn copy" type="button" :title="copyLabel" :aria-label="copyLabel" @click="copy(source, source)">
-    <small v-if="done" role="status">Copied</small><SiteIcon :name="done ? 'check' : 'copy'" :size="15" />
+    <output v-if="done">Copied</output><SiteIcon :name="done ? 'check' : 'copy'" :size="15" />
   </button>
 </template>

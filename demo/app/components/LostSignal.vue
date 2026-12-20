@@ -11,14 +11,14 @@ const ping = ref(0);
         <path d="M50 110C132 107 133 -9 70 6" stroke="currentColor" pathLength="1" />
         <circle cx="70" cy="6" r="4" stroke="currentColor" />
       </svg>
-      <div role="status">
+      <output>
         <span v-if="ping" :key="ping" class="reply">
           Pong!
           <svg viewBox="0 0 11 9" width="16" fill="currentColor" aria-hidden="true">
             <path d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1z" />
           </svg>
         </span>
-      </div>
+      </output>
     </div>
     <button type="button" @click="ping++">
       <svg
@@ -46,7 +46,6 @@ const ping = ref(0);
 }
 .astronaut {
   position: relative;
-  animation: drift 4.8s ease-in-out infinite alternate;
 }
 img {
   width: 100%;
@@ -64,7 +63,6 @@ img {
   box-shadow:
     0 0 12px 4px #67ffc4,
     0 0 36px 16px #29ffab88;
-  animation: blink 3s ease-out infinite;
 }
 .signal-path {
   position: absolute;
@@ -81,12 +79,10 @@ img {
   stroke-dasharray: 0.18 1.2;
   stroke-dashoffset: 0.18;
   opacity: 0;
-  animation: transmit 900ms ease-in-out;
 }
 .signal-path circle {
   opacity: 0;
   transform-origin: 70% 6%;
-  animation: receive 1s ease-out 800ms;
 }
 .reply {
   position: absolute;
@@ -103,7 +99,6 @@ img {
   font-size: clamp(14px, 1.6vw, 22px);
   box-shadow: 0 6px 36px #36ffb039;
   transform-origin: bottom right;
-  animation: answer 420ms 1s backwards;
 }
 @container viewport (width < 550px) {
   .reply {
@@ -130,12 +125,29 @@ button:is(:hover, :focus-visible) {
   background: #143526;
   border-color: var(--mint);
 }
-button:is(:hover, :focus-visible) path {
-  transform-origin: center;
-  animation: broadcast 1.3s ease-out infinite;
-}
-button path:last-child {
-  animation-delay: 150ms;
+@media (prefers-reduced-motion: no-preference) {
+  .astronaut {
+    animation: drift 4.8s ease-in-out infinite alternate;
+  }
+  .beacon {
+    animation: blink 3s ease-out infinite;
+  }
+  .signal-path path {
+    animation: transmit 900ms ease-in-out;
+  }
+  .signal-path circle {
+    animation: receive 1s ease-out 800ms;
+  }
+  .reply {
+    animation: answer 420ms 1s backwards;
+  }
+  button:is(:hover, :focus-visible) path {
+    transform-origin: center;
+    animation: broadcast 1.3s ease-out infinite;
+  }
+  button path:last-child {
+    animation-delay: 150ms;
+  }
 }
 @keyframes drift {
   from {

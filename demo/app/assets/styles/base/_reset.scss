@@ -16,6 +16,10 @@ input {
   margin: 0;
   padding: 0;
 }
+fieldset {
+  border: 0;
+  min-width: 0;
+}
 html {
   // Keep height breakpoints and layout on the same viewport as the browser bars move.
   container: viewport / size;

@@ -1,10 +1,10 @@
 <template>
   <section id="comparison" class="frame feature comparison" aria-labelledby="comparison-title">
     <div class="testbench">
-      <div class="switcher compact" role="group" aria-label="Compare widgets">
+      <fieldset class="switcher compact" aria-label="Compare widgets">
         <button type="button" :aria-pressed="!enhanced" @click="enhanced = false">Official</button>
         <button type="button" :aria-pressed="enhanced" @click="enhanced = true">DeSource</button>
-      </div>
+      </fieldset>
       <div class="sample" :class="{ vanilla: !enhanced }" aria-live="polite">
         <div class="sampleq">How do I fetch the second page?</div>
         <div class="samplea">

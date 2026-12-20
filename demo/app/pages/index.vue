@@ -21,14 +21,14 @@
       <div class="words">
         <div class="kicker">Why Context7</div>
         <h2>One library.<br />Two ways to ask.</h2>
-        <div class="switcher" role="group" aria-label="Where to use Context7">
+        <fieldset class="switcher" aria-label="Where to use Context7">
           <button type="button" :aria-pressed="!editor" @click="editor = false">
             <SiteIcon name="panes" :size="17" /> On your site
           </button>
           <button type="button" :aria-pressed="editor" @click="editor = true">
             <SiteIcon name="terminal" :size="17" /> In your editor
           </button>
-        </div>
+        </fieldset>
         <div class="variants" aria-live="polite">
           <div :inert="!editor">
             <p>
