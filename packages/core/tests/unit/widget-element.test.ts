@@ -33,11 +33,13 @@ describe('Context7WidgetElement', () => {
     expect(widget.shadowRoot?.textContent).toContain('Use the app router.');
   });
 
-  it('restores inline focus when a custom trigger replaces the launcher on close', () => {
+  it.each(['inline', 'anchor'] as const)('restores %s focus to the trigger that replaces the launcher', (position) => {
     const trigger = document.createElement('button');
     document.body.append(trigger);
-    const widget = mountContext7Widget({ defaultOpen: false, library: '/owner/repo', position: 'inline' });
-    widget.shadowRoot!.querySelector<HTMLButtonElement>('.c7-launcher')!.click();
+    const widget = mountContext7Widget({ defaultOpen: false, library: '/owner/repo', position });
+    const launcher = widget.shadowRoot!.querySelector<HTMLButtonElement>('.c7-launcher')!;
+    launcher.focus();
+    launcher.click();
     widget.addEventListener('c7:close', () => {
       widget.customTrigger = trigger;
     });

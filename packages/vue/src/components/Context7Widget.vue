@@ -469,7 +469,7 @@ const openFrom = (target: EventTarget | null) => {
 };
 
 const restoreFocus = () => {
-  if (isOpen.value) return;
+  if (!root.value || isOpen.value) return;
   const target = lastFocus ?? getAnchorElement();
   if (target instanceof HTMLElement && target.isConnected) target.focus();
 };

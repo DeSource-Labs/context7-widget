@@ -232,7 +232,7 @@
   }
 
   function restoreFocus(): void {
-    if (isOpenState) return;
+    if (!mounted || isOpenState) return;
     const target = lastFocus ?? getAnchorElement();
     if (target instanceof HTMLElement && target.isConnected) target.focus();
   }

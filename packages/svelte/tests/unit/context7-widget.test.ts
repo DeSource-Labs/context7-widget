@@ -142,6 +142,19 @@ describe('@desource/context7-widget-svelte', () => {
     expect(focus).not.toHaveBeenCalled();
   });
 
+  it('leaves focus alone when unmounted after moving an open panel inline', async () => {
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+    const view = render(Context7Widget, { defaultOpen: true, library: '/owner/repo' });
+    await view.rerender({ position: 'inline' });
+    const focus = vi.spyOn(opener, 'focus');
+    view.component.close();
+    view.unmount();
+    await tick();
+    expect(focus).not.toHaveBeenCalled();
+  });
+
   it('supports managed and external triggers with synchronized accessibility', async () => {
     const external = document.createElement('button');
     external.id = 'external-docs';

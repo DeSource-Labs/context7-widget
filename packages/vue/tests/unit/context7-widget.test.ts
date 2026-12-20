@@ -363,6 +363,24 @@ describe('@desource/context7-widget-vue', () => {
     expect(focus).not.toHaveBeenCalled();
   });
 
+  it('leaves focus alone when unmounted after moving an open panel inline', async () => {
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+    const position = ref<'bottom-right' | 'inline'>('bottom-right');
+    const root = mount(() =>
+      h(Context7Widget, { defaultOpen: true, library: '/owner/repo', position: position.value })
+    );
+    await nextTick();
+    position.value = 'inline';
+    await nextTick();
+    const focus = vi.spyOn(opener, 'focus');
+    root.querySelector<HTMLButtonElement>('.c7-close')!.click();
+    mountedApps.pop()!.unmount();
+    await nextTick();
+    expect(focus).not.toHaveBeenCalled();
+  });
+
   it('does not restore detached focus or run deferred input focus after an immediate close', async () => {
     const opener = document.createElement('button');
     document.body.append(opener);

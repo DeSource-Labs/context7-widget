@@ -269,7 +269,8 @@ export class Context7WidgetElement extends BaseHTMLElement {
 
   open(): void {
     if (this.isOpen()) return;
-    this._lastFocus = this._config.position === 'inline' ? null : (this._root.activeElement ?? document.activeElement);
+    const focused = this._root.activeElement ?? document.activeElement;
+    this._lastFocus = this._config.position === 'inline' || focused === this._getAnchorElement() ? null : focused;
     this.setAttribute('open', '');
     this._syncModalState();
     this._syncExpandedState();
