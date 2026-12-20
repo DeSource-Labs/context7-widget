@@ -55,7 +55,7 @@ export const documentation = {
   presets: {
     path: '/docs/presets',
     title: 'Themes and presets',
-    lead: 'Choose from six widget presets, set an accent color and switch between light, dark and system themes. You can also embed chat inline.'
+    lead: 'Choose from widget presets, set an accent color and switch between light, dark and system themes. You can also embed chat inline.'
   },
   css: {
     path: '/docs/css',

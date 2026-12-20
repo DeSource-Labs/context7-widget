@@ -437,11 +437,15 @@
   }
 
   .c7-expand::before {
-    clip-path: path('M8 1H15V8H13V4L4 13H8V15H1V8H3V12L12 3H8Z');
+    clip-path: path(
+      'M2 6v-4h4v1.5h-2.5v2.5ZM14 6v-4h-4v1.5h2.5v2.5ZM14 10v4h-4v-1.5h2.5v-2.5ZM2 10v4h4v-1.5h-2.5v-2.5Z'
+    );
   }
 
   [data-expanded] .c7-expand::before {
-    clip-path: path('M8 2H10V5L14 1L15 2L11 6H14V8H8ZM8 14H6V11L2 15L1 14L5 10H2V8H8Z');
+    clip-path: path(
+      'M6 2v4h-4v-1.5h2.5v-2.5ZM10 2v4h4v-1.5h-2.5v-2.5ZM10 14v-4h4v1.5h-2.5v2.5ZM6 14v-4h-4v1.5h2.5v2.5Z'
+    );
   }
 
   .c7-copy-icon {
