@@ -7,7 +7,7 @@ import { snippetFor } from '~/utils/snippets';
 usePageSeo(playground);
 
 const { stack } = useIntegrations();
-const dialog = useTemplateRef<HTMLDialogElement>('codeDialog');
+const dialog = useTemplateRef('code');
 const codeContent = useTemplateRef<HTMLElement>('codeContent');
 const codeBody = useTemplateRef<HTMLElement>('codeBody');
 const sections = ['Appearance', 'Content'] as const;
@@ -109,6 +109,10 @@ function showCode() {
   dialog.value?.showModal();
   codeContent.value?.scrollTo(0, 0);
   codeBody.value?.scrollTo(0, 0);
+}
+
+function closeCode() {
+  dialog.value?.close();
 }
 
 function edit(section: (typeof sections)[number]) {
@@ -305,10 +309,10 @@ function setHex(event: Event) {
       </section>
     </div>
 
-    <dialog ref="codeDialog" aria-labelledby="get-code" class="code" closedby="any" @click.self="dialog?.close()">
+    <dialog ref="code" aria-labelledby="get-code" class="code" @click.self="closeCode" @keydown.esc.prevent="closeCode">
       <header class="modalhead">
         <h2 id="get-code"><SiteIcon name="code" :size="23" /> Get the code</h2>
-        <button aria-label="Close" class="iconbtn" type="button" @click="dialog?.close()">
+        <button aria-label="Close" class="iconbtn" type="button" @click="closeCode">
           <SiteIcon name="close" :size="21" />
         </button>
       </header>
@@ -326,7 +330,7 @@ function setHex(event: Event) {
       <NuxtLink
         class="textlink codeguide"
         :to="{ path: '/docs', query: { framework: stack.toLowerCase() } }"
-        @click="dialog?.close()"
+        @click="closeCode"
       >
         <SiteIcon name="book" /> Full installation guide <SiteIcon name="arrow" />
       </NuxtLink>
