@@ -17,8 +17,8 @@ Keep Context7’s hosted answers and put the chat inside your own design.
 Replace one script URL, import the TypeScript package, or use a native
 Angular, React, Svelte, Vue, or Nuxt integration.
 
-[Try the widget](https://context7.desourcelabs.com/examples) ·
-[Compare integrations](https://context7.desourcelabs.com/#comparison) ·
+[Try the widget](https://context7.desourcelabs.com/playground) ·
+[Compare integrations](COMPARISON.md) ·
 [Replace your existing script](#existing-context7-widget-user)
 
 ## Why replace the official widget?
@@ -109,22 +109,27 @@ Add the script below, or use it to replace your existing Context7 script. Keep y
 <script async src="https://context7.desourcelabs.com/widget.js" data-library="/owner/repo"></script>
 ```
 
-Choose a preset, theme, and position to start matching your site:
+To put chat inside a documentation page, place the script where the panel
+should appear. This example opens the widget in the page and offers two
+starter questions.
 
 ```html
 <script
   async
   src="https://context7.desourcelabs.com/widget.js"
   data-library="/owner/repo"
-  data-position="anchor"
+  data-position="inline"
+  data-panel-width="100%"
   data-preset="glass"
   data-theme="auto"
-  data-placeholder="Ask about setup, API usage, or examples..."
+  data-color="#047857"
+  data-expandable="true"
+  data-suggestions='["How do I install it?", "Show me a TypeScript example."]'
 ></script>
 ```
 
-Context7 continues to handle documentation search and AI answers. Chat requests
-go directly to `https://context7.com/api/v2/widget/chat`.
+Selecting a suggestion fills the input. Visitors can edit it before sending
+their question directly to `https://context7.com/api/v2/widget/chat`.
 
 ## Data Flow And Privacy
 
@@ -281,8 +286,8 @@ Import `@desource/context7-widget-angular/styles.css` once in the application st
 
 - Match your brand with six presets, light/dark themes, fonts, colors, spacing,
   and public CSS variables and parts.
-- Open chat from your own help button, anchor it beside a trigger, or use a corner
-  panel or centered dialog.
+- Embed chat inline, anchor it beside a trigger, or use a corner panel or
+  centered dialog. Enable expansion for readers working through long examples.
 - Let people paste multiline questions, copy answers and code, stop a response,
   and retry a failed request. Partial answers survive cancellation.
 - Keep reading without being pulled to the latest token. Scrolling follows new
@@ -299,13 +304,13 @@ Import `@desource/context7-widget-angular/styles.css` once in the application st
 
 ## Customization
 
-Start with a preset, then match the details that make your site recognizable.
-The core widget uses Shadow DOM and supports styling from your own CSS:
+Set `color` to apply your accent across the panel, launcher, and built-in
+framework trigger. Pass an image URL as `headerIcon` to put your product logo
+beside the title. Replies use the full message width by default. Set
+`messageStyle` to `'bubbles'` for a separate bubble around each reply.
 
-- CSS variables on `context7-widget`
-- `::part(...)` selectors for stable internal blocks
-- `widget-id` for per-instance scoping
-- presets as a starting point, not a design limit
+The core widget uses Shadow DOM. Use `widget-id` to scope CSS variables and
+`::part()` selectors to one instance.
 
 ```css
 context7-widget[widget-id='docs'] {
@@ -316,11 +321,11 @@ context7-widget[widget-id='docs'] {
   --c7-panel-color: #f7f2e8;
   --c7-border-color: rgba(247, 242, 232, 0.18);
   --c7-panel-radius: 8px;
+  --c7-code-font-size: 14px;
 }
 
-context7-widget::part(send-button) {
-  min-width: 5rem;
-  text-transform: uppercase;
+context7-widget[widget-id='docs']::part(header-icon) {
+  border-radius: 4px;
 }
 ```
 
@@ -328,8 +333,8 @@ Native Vue, React, Svelte, and Angular packages render light DOM. Apply the
 same variables to `.context7-widget`; their package guides document the
 framework-specific trigger selector and customization examples.
 
-See the [live customization guide](https://context7.desourcelabs.com/customization)
-and [integration examples](https://context7.desourcelabs.com/examples).
+See the [live customization guide](https://context7.desourcelabs.com/docs/presets)
+and [installation guides](https://context7.desourcelabs.com/docs).
 
 ## Public Options
 
@@ -346,14 +351,18 @@ property. See the [core option table](./packages/core#options) for the mapping.
 - `backdrop`
 - `closeOnOutsideClick`
 - `defaultOpen`
+- `expandable`
+- `headerIcon`
 - `initialMessage`
 - `labels`
 - `launcherLabel`
 - `launcherVariant`
 - `linkBaseUrl`
+- `messageStyle`
 - `panelHeight`
 - `panelWidth`
 - `placeholder`
+- `suggestions`
 - `title`
 - `widgetId`
 

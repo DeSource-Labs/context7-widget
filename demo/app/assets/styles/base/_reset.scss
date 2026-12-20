@@ -1,51 +1,120 @@
-*,
-*::before,
-*::after {
+* {
   box-sizing: border-box;
 }
-
-html {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  scroll-padding-top: 6rem;
-  scroll-behavior: smooth;
-}
-
-body {
+body,
+h1,
+h2,
+h3,
+p,
+button,
+ul,
+pre,
+fieldset,
+legend,
+figure,
+input {
   margin: 0;
-  min-width: min(320px, 100%);
+  padding: 0;
 }
-
-body::selection {
-  background: rgba(124, 255, 178, 0.28);
+fieldset {
+  border: 0;
+  min-width: 0;
 }
-
+html {
+  // Keep height breakpoints and layout on the same viewport as the browser bars move.
+  container: viewport / size;
+  height: var(--vh-100);
+  scroll-padding-block: var(--bar) 8px;
+}
 a {
   color: inherit;
+  text-decoration: none;
 }
-
 button,
-input,
-select {
+input {
   font: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: 0;
+  color: inherit;
+  min-width: 0;
 }
-
-main {
-  background: linear-gradient(180deg, #0a0f0c 0, var(--bg) 44rem, var(--bg) 100%);
-  min-height: 100dvh;
-  overflow: hidden;
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
 }
-
-pre {
-  margin: 0;
+a,
+button {
+  transition:
+    color 0.16s,
+    background 0.16s,
+    border-color 0.16s,
+    box-shadow 0.16s;
 }
-
-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+button:hover,
+a:hover {
+  color: var(--mint);
 }
-
-:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 4px;
+:where(:focus-visible, :is(.find, .hex, .custom):has(input:focus-visible)) {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+  scroll-margin-block: 6px;
+}
+:where(a, button, summary):focus-visible {
+  border-radius: 5px;
+}
+svg,
+img {
+  flex: none;
+  display: block;
+}
+button > svg,
+a > svg {
+  flex-shrink: 0;
+}
+h1,
+h2,
+h3,
+strong {
+  font-weight: 610;
+}
+h1,
+h2 {
+  letter-spacing: -0.054em;
+  line-height: 1.07;
+}
+h1 {
+  font-size: 44px;
+}
+h2 {
+  font-size: clamp(38px, 3.85vw, 60px);
+}
+::selection {
+  background: #a3ffca;
+  color: #05150f;
+}
+.frame {
+  margin-inline: auto;
+  width: min(1216px, 100% - var(--gutter) * 2);
+}
+.barinner,
+.workspace {
+  margin-inline: auto;
+  width: min(1304px, 100% - clamp(38px, 10vw, 152px));
+}
+.skip {
+  position: fixed;
+  z-index: 50;
+  top: 6px;
+  left: 6px;
+  transform: translateY(-130%);
+  background: var(--panel);
+  padding: 12px;
+  color: var(--mint);
+}
+.skip:focus {
+  transform: none;
 }

@@ -3,6 +3,8 @@ import type { Context7WidgetLabels } from './types.js';
 export const context7WidgetLabels = /* @__PURE__ */ Object.freeze({
   branding: 'Powered by Context7, Enhanced by DeSource Labs',
   close: 'Close chat',
+  expand: 'Expand chat',
+  restore: 'Restore chat size',
   conversation: 'Documentation chat conversation',
   context7Attribution: 'Powered by Context7',
   copied: 'Copied',
@@ -23,9 +25,7 @@ export const context7WidgetLabels = /* @__PURE__ */ Object.freeze({
   retry: 'Retry',
   searching: 'Searching',
   searchResults: 'Documentation search results',
-  send: 'Send',
   sendQuestion: 'Send question',
-  stop: 'Stop',
   stopResponse: 'Stop response',
   viewResults: 'View results'
 } as const satisfies Context7WidgetLabels);

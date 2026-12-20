@@ -161,21 +161,6 @@ and ${range(enhanced.map((r) => r.open!.applicable))} on the enhanced panel.`,
 ];
 await replace('COMPARISON.md', report.join('\n\n'));
 
-// Only ship data used by the public comparison. Full reports stay in output/comparison.
-const rows = results.map((r) => ({
-  host: r.host,
-  client: r.client,
-  label: label(r),
-  checks: r.client === 'baseline' ? [] : keys.map((key) => r.checks[key]),
-  answer: r.answer,
-  change: r.client === 'baseline' || r.client === 'official' ? null : change(r),
-  scores: r.scores,
-  open: r.open && { score: r.open.score, issues: openIssues(r) }
-}));
-await writeFile(
-  'demo/app/utils/comparison.json',
-  JSON.stringify({ date, rounds, checks: Object.values(checks), rows })
-);
 await copyFile('output/comparison/comparison.png', 'demo/public/comparison.png');
 
 // Compare stable audit IDs locally, even when Lighthouse's estimates change between builds.

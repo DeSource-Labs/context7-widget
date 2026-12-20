@@ -51,6 +51,7 @@ type EventStats = {
             <option value="top-left">top-left</option>
             <option value="center">center</option>
             <option value="anchor">anchor</option>
+            <option value="inline">inline</option>
           </select>
         </label>
         <label
@@ -127,6 +128,7 @@ type EventStats = {
           title="Demo Docs"
           widgetId="demo-widget"
           [backdrop]="backdrop()"
+          [expandable]="true"
           [closeOnOutsideClick]="closeOnOutsideClick()"
           [color]="color() || undefined"
           [customTrigger]="customTrigger()"

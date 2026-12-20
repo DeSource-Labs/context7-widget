@@ -42,18 +42,18 @@ describe('core kit', () => {
     expect(
       kit.mergeContext7WidgetOptions(
         {
-          labels: { close: 'Dismiss', send: 'Ask' },
+          labels: { close: 'Dismiss', sendQuestion: 'Ask' },
           library: '/default/library',
           preset: 'minimal'
         },
         {
-          labels: { send: 'Search' },
+          labels: { sendQuestion: 'Search' },
           library: '',
           theme: 'dark'
         }
       )
     ).toEqual({
-      labels: { close: 'Dismiss', send: 'Search' },
+      labels: { close: 'Dismiss', sendQuestion: 'Search' },
       library: '/default/library',
       preset: 'minimal',
       theme: 'dark'

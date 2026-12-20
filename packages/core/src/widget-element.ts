@@ -15,7 +15,7 @@ import {
 import { createContext7ConversationEngine } from './engine.js';
 import { renderWidgetFooter } from './footer.js';
 import { escapeHtml, renderMarkdown, resolveContext7MarkdownBaseUrl } from './markdown.js';
-import { acquireContext7Modal } from './modal.js';
+import { acquireContext7Modal, restoreContext7Panel, toggleContext7Expansion } from './modal.js';
 import { createContext7ConversationRenderBridge, formatContext7ToolResult, getContext7ToolQuery } from './renderer.js';
 import { buildContext7ErrorHtml } from './runtime.js';
 import { widgetStyles } from './styles.js';
@@ -53,6 +53,8 @@ interface WidgetElements {
   readonly context7Attribution: HTMLAnchorElement;
   readonly deSourceLabsAttribution: HTMLAnchorElement;
   readonly enhancedBy: HTMLElement;
+  readonly expand: HTMLButtonElement;
+  readonly icon: HTMLImageElement;
   readonly form: HTMLFormElement;
   readonly input: HTMLTextAreaElement;
   readonly launcher: HTMLButtonElement;
@@ -225,6 +227,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
   }
 
   disconnectedCallback(): void {
+    restoreContext7Panel(this._elements.panel);
     this.cancel();
     this._copyActions.reset(false);
     this._releaseModalState();
@@ -254,6 +257,9 @@ export class Context7WidgetElement extends BaseHTMLElement {
       this.reset();
     }
 
+    if ((name === 'suggestions' || name === 'data-suggestions') && !this.getMessages().length)
+      this._renderSuggestions();
+
     if (this._config.defaultOpen && !this.isOpen()) {
       this.open();
     } else if (this.isOpen()) {
@@ -263,12 +269,14 @@ export class Context7WidgetElement extends BaseHTMLElement {
 
   open(): void {
     if (this.isOpen()) return;
-    this._lastFocus = this._root.activeElement ?? document.activeElement;
+    const focused = this._root.activeElement ?? document.activeElement;
+    this._lastFocus = this._config.position === 'inline' || focused === this._getAnchorElement() ? null : focused;
     this.setAttribute('open', '');
     this._syncModalState();
     this._syncExpandedState();
     this._bindFloatingListeners();
     this._emit('c7:open');
+    if (this._config.position === 'inline') return;
     requestRenderFrame(() => {
       if (this.isConnected && this.isOpen()) this._elements.input.focus({ preventScroll: true });
     });
@@ -276,15 +284,16 @@ export class Context7WidgetElement extends BaseHTMLElement {
 
   close(): void {
     if (!this.isOpen()) return;
+    restoreContext7Panel(this._elements.panel);
     this.removeAttribute('open');
     this._releaseModalState();
     this._syncExpandedState();
     this._unbindFloatingListeners();
     this._emit('c7:close');
 
-    if (this._lastFocus instanceof HTMLElement && this._lastFocus.isConnected) {
-      this._lastFocus.focus();
-    }
+    if (this.isOpen()) return;
+    const target = this._lastFocus ?? this._getAnchorElement();
+    if (target instanceof HTMLElement && target.isConnected) target.focus();
   }
 
   toggle(): void {
@@ -318,10 +327,31 @@ export class Context7WidgetElement extends BaseHTMLElement {
       /\{library\}/g,
       this._config.library || this._config.labels.libraryFallback
     );
-    const introElement = this._appendMessage('assistant', this._renderMarkdown(intro));
-    this._addAnswerActions(introElement, intro);
+    if (intro) this._appendMessage('assistant', this._renderMarkdown(intro));
+    this._renderSuggestions();
     if (this._conversationInitialized) this._elements.messages.scrollTop = 0;
     this._conversationInitialized = true;
+  }
+
+  private _renderSuggestions(): void {
+    const { messages, input } = this._elements;
+    messages.querySelector('.c7-suggestions')?.remove();
+    if (!this._config.suggestions.length) return;
+    const row = document.createElement('div');
+    row.className = 'c7-suggestions';
+    for (const question of this._config.suggestions) {
+      const button = document.createElement('button');
+      button.className = 'c7-suggestion';
+      button.type = 'button';
+      button.textContent = question;
+      button.addEventListener('click', () => {
+        input.value = question;
+        resizeContext7Input(input);
+        input.focus();
+      });
+      row.append(button);
+    }
+    messages.append(row);
   }
 
   async retry(): Promise<Context7WidgetSendResult> {
@@ -355,13 +385,10 @@ export class Context7WidgetElement extends BaseHTMLElement {
       <div class="c7-backdrop" data-c7-backdrop part="backdrop"></div>
       <dialog class="c7-panel" id="${this._panelId}" part="panel">
         <header class="c7-header" part="header">
+          <img class="c7-header-icon" part="header-icon" hidden alt="">
           <div class="c7-title" data-c7-title part="title"></div>
-          <button class="c7-close" data-c7-close part="close-button" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
-            </svg>
-          </button>
+          <button class="c7-expand" part="expand-button" type="button" hidden></button>
+          <button class="c7-close" data-c7-close part="close-button" type="button"></button>
         </header>
         <div
           aria-live="polite"
@@ -386,13 +413,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
         part="launcher"
         type="button"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M8 9h8" />
-          <path d="M8 13h6" />
-          <path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12" />
-        </svg>
-        <span class="c7-launcher-label" data-c7-launcher-label></span>
-      </button>
+      <span class="c7-launcher-label" data-c7-launcher-label></span></button>
     `;
   }
 
@@ -405,6 +426,9 @@ export class Context7WidgetElement extends BaseHTMLElement {
       this._activeAnchorElement = launcher;
       this.toggle();
     });
+    this._elements.expand.addEventListener('click', () =>
+      toggleContext7Expansion(panel, this._config.labels, this._config.closeOnOutsideClick)
+    );
     closeButton.addEventListener('click', () => this.close());
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -425,7 +449,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
       const { key, shiftKey, isComposing } = event as KeyboardEvent;
       if (key === 'Escape' && this.isOpen()) {
         event.preventDefault();
-        this.close();
+        if (!restoreContext7Panel(panel)) this.close();
       } else if (key === 'Enter' && !shiftKey && !isComposing && event.target === input && !this.isBusy()) {
         event.preventDefault();
         form.requestSubmit();
@@ -444,6 +468,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
 
   private _applyConfig(): void {
     syncStyleProperty(this, '--c7-accent', this._config.color);
+    this._reflectConfigAttribute('message-style', this._config.messageStyle);
     syncStyleProperty(this, '--c7-panel-height', this._config.panelHeight);
     syncStyleProperty(this, '--c7-panel-width', this._config.panelWidth);
 
@@ -458,18 +483,26 @@ export class Context7WidgetElement extends BaseHTMLElement {
   private _updateStaticText(): void {
     const { _elements: elements, _config: config } = this;
     const { labels } = config;
+    const { icon, panel } = elements;
     elements.title.textContent = config.title;
+    icon.hidden = !config.headerIcon;
+    if (!config.headerIcon) icon.removeAttribute('src');
+    else if (icon.getAttribute('src') !== config.headerIcon) icon.src = config.headerIcon;
+    const expanded = config.expandable && panel.dataset.expanded !== undefined;
+    if (!config.expandable) restoreContext7Panel(panel);
+    elements.expand.hidden = !config.expandable;
+    elements.expand.ariaLabel = expanded ? labels.restore : labels.expand;
     elements.input.placeholder = config.placeholder;
-    elements.input.setAttribute('aria-label', labels.input);
-    elements.closeButton.setAttribute('aria-label', labels.close);
-    elements.messages.setAttribute('aria-label', labels.conversation);
+    elements.input.ariaLabel = labels.input;
+    elements.closeButton.ariaLabel = labels.close;
+    elements.messages.ariaLabel = labels.conversation;
     elements.launcherLabel.textContent = config.launcherLabel;
-    elements.launcher.setAttribute('aria-label', config.launcherLabel);
-    elements.panel.setAttribute('aria-label', config.title);
-    elements.panel.setAttribute('aria-modal', String(config.position === 'center'));
-    elements.branding.setAttribute('aria-label', labels.branding);
+    elements.launcher.ariaLabel = config.launcherLabel;
+    panel.ariaLabel = config.title;
+    panel.ariaModal = String(expanded || config.position === 'center');
+    elements.branding.ariaLabel = labels.branding;
     for (const key of ['context7Attribution', 'deSourceLabsAttribution'] as const) {
-      elements[key].setAttribute('aria-label', labels[key]);
+      elements[key].ariaLabel = labels[key];
       elements[key].title = labels[key];
     }
     elements.poweredBy.textContent = labels.poweredBy;
@@ -492,6 +525,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
 
   private _renderQuestion(event: Context7ConversationEvent<'c7:question'>): WidgetAnswerRender | null {
     const detail = event.detail;
+    this._elements.messages.querySelector('.c7-suggestions')?.remove();
     if (!detail.retry) this._appendMessage('user', escapeHtml(detail.question), detail.message.id);
     return event.request
       ? {
@@ -554,6 +588,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
     button.className = 'c7-copy-answer';
     button.type = 'button';
     button.dataset.c7CopyAnswer = '';
+    button.setAttribute('part', 'answer-copy');
     button.innerHTML = context7CopyIconsHtml;
     this._syncCopyButton(button, false);
     this._copyValues.set(button, answer);
@@ -590,7 +625,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
     const typing = document.createElement('output');
     typing.className = 'c7-typing';
     typing.setAttribute('part', 'typing');
-    typing.setAttribute('aria-label', this._config.labels.responding);
+    typing.ariaLabel = this._config.labels.responding;
     typing.innerHTML =
       '<span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>';
     this._elements.messages.append(typing);
@@ -605,14 +640,8 @@ export class Context7WidgetElement extends BaseHTMLElement {
     tool.setAttribute('part', 'tool-call');
     tool.innerHTML = `
       <div class="c7-tool-header">
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <path d="m21 21-4.35-4.35"></path>
-        </svg>
         <span>${escapeHtml(this._config.labels.searching)}: ${escapeHtml(query)}</span>
-        <svg class="c7-spinner" data-c7-tool-spinner viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
-        </svg>
+        <span class="c7-spinner" data-c7-tool-spinner aria-hidden="true"></span>
       </div>
     `;
     this._toolCalls.set(toolCall.toolCallId, tool);
@@ -641,11 +670,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
         part="tool-toggle"
         type="button"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="m6 9 6 6 6-6"></path>
-        </svg>
-        <span>${escapeHtml(this._config.labels.viewResults)}</span>
-      </button>
+        <span>${escapeHtml(this._config.labels.viewResults)}</span></button>
       <section aria-label="${escapeHtml(this._config.labels.searchResults)}" class="c7-tool-content" hidden id="${resultId}">
         <pre>${escapeHtml(result)}</pre>
       </section>
@@ -655,8 +680,8 @@ export class Context7WidgetElement extends BaseHTMLElement {
     const content = wrapper.querySelector<HTMLElement>('.c7-tool-content');
     toggle?.addEventListener('click', () => {
       if (!content) return;
-      const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
-      toggle.setAttribute('aria-expanded', String(!isExpanded));
+      const isExpanded = toggle.ariaExpanded === 'true';
+      toggle.ariaExpanded = String(!isExpanded);
       content.hidden = isExpanded;
       const label = toggle.querySelector('span');
       if (label) label.textContent = isExpanded ? this._config.labels.viewResults : this._config.labels.hideResults;
@@ -672,9 +697,8 @@ export class Context7WidgetElement extends BaseHTMLElement {
     this._renderedBusy = isBusy;
     const moveFocus = isBusy && this._root.activeElement === input;
     input.readOnly = isBusy;
-    panel.setAttribute('aria-busy', String(isBusy));
-    sendButton.textContent = isBusy ? this._config.labels.stop : this._config.labels.send;
-    sendButton.setAttribute('aria-label', isBusy ? this._config.labels.stopResponse : this._config.labels.sendQuestion);
+    panel.ariaBusy = String(isBusy);
+    sendButton.ariaLabel = isBusy ? this._config.labels.stopResponse : this._config.labels.sendQuestion;
     if (moveFocus) sendButton.focus({ preventScroll: true });
   }
 
@@ -698,6 +722,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
 
   private _bindFloatingListeners(): void {
     this._unbindFloatingListeners();
+    if (this._config.position === 'inline') return;
     if (this._config.closeOnOutsideClick) {
       document.addEventListener('pointerdown', this._onDocumentPointerDown, true);
     }
@@ -765,8 +790,8 @@ export class Context7WidgetElement extends BaseHTMLElement {
       element.addEventListener('click', this._onCustomTrigger);
       this._triggerAccessibilityState = captureTriggerAccessibility(element);
       element.setAttribute('aria-controls', this._panelId);
-      element.setAttribute('aria-haspopup', 'dialog');
-      element.setAttribute('aria-expanded', String(this.isOpen()));
+      element.ariaHasPopup = 'dialog';
+      element.ariaExpanded = String(this.isOpen());
       this.toggleAttribute('custom-trigger-active', element.isConnected);
       this._customTriggerWarningKey = '';
     } else {
@@ -779,9 +804,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
   private _unbindCustomTrigger(): void {
     this._customTriggerObserver?.disconnect();
     this._customTriggerObserver = null;
-    if (this._activeAnchorElement === this._triggerElement) {
-      this._activeAnchorElement = null;
-    }
+    this._activeAnchorElement = null;
     this._triggerElement?.removeEventListener('click', this._onCustomTrigger);
     if (this._triggerAccessibilityState) restoreTriggerAccessibility(this._triggerAccessibilityState);
     this._triggerAccessibilityState = null;
@@ -827,8 +850,8 @@ export class Context7WidgetElement extends BaseHTMLElement {
     const open = this.isOpen();
     this._elements.panel.open = open;
     const expanded = String(open);
-    this._elements.launcher.setAttribute('aria-expanded', expanded);
-    this._triggerElement?.setAttribute('aria-expanded', expanded);
+    this._elements.launcher.ariaExpanded = expanded;
+    if (this._triggerElement) this._triggerElement.ariaExpanded = expanded;
   }
 
   private _nextMessageId(): string {
@@ -931,16 +954,25 @@ function readConfig(
   const options: Partial<Record<keyof Context7WidgetConfig, unknown>> = { labels };
   for (const [key, name, dataName] of optionAttributes) {
     const value = reflectedAttributes.has(name) ? null : element.getAttribute(name);
-    if (typeof context7WidgetDefaults[key] === 'boolean') {
-      const flag = value ?? element.getAttribute(dataName);
-      if (flag !== null) options[key] = flag !== 'false' && flag !== '0' && flag !== 'no';
-    } else {
+    const attribute = value ?? element.getAttribute(dataName);
+    if (key === 'suggestions') options.suggestions = parseSuggestions(attribute);
+    else if (key === 'headerIcon') options.headerIcon = attribute === 'false' ? false : attribute;
+    else if (key === 'initialMessage') options.initialMessage = attribute ?? element.dataset.welcomeMessage;
+    else if (typeof context7WidgetDefaults[key] !== 'boolean')
       options[key] = (value || element.getAttribute(dataName))?.trim();
-    }
+    else if (attribute !== null) options[key] = !['false', '0', 'no'].includes(attribute);
   }
-  options.initialMessage ||= element.dataset.welcomeMessage?.trim();
   options.widgetId ||= element.id;
   return resolveContext7WidgetConfig(options);
+}
+
+function parseSuggestions(value: string | null): unknown {
+  if (!value) return;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return undefined;
+  }
 }
 
 function syncStyleProperty(element: HTMLElement, name: string, value: string): void {
@@ -959,6 +991,8 @@ function collectWidgetElements(root: ShadowRoot): WidgetElements {
     context7Attribution: requireElement(root, '[data-c7-context7-attribution]'),
     deSourceLabsAttribution: requireElement(root, '[data-c7-desource-attribution]'),
     enhancedBy: requireElement(root, '[data-c7-enhanced-by]'),
+    icon: requireElement(root, '.c7-header-icon'),
+    expand: requireElement(root, '.c7-expand'),
     form: requireElement(root, '[data-c7-form]'),
     input: requireElement(root, '[data-c7-input]'),
     launcher: requireElement(root, '[data-c7-launcher]'),

@@ -1,298 +1,145 @@
 <template>
-  <main>
-    <SiteHero
-      eyebrow="Free, open-source widget upgrade"
-      title="Context7 chat, your design."
-      description="Use your own help button, fonts and colors. Give readers multiline questions, copyable code and a way to stop or retry an answer."
-      tone="mint"
-      :marquee-items="heroMarqueeItems"
-    >
-      <template #actions>
-        <a class="button button--primary" href="/examples">
-          <SiteIcon name="sliders-horizontal" :size="18" aria-hidden="true" />
-          Try the upgrade
-        </a>
-        <a class="button button--ghost" href="/customization">
-          <SiteIcon name="palette" :size="18" aria-hidden="true" />
-          Customize
-        </a>
-        <a class="button button--ghost" href="#comparison">
-          <SiteIcon name="stack" :size="18" aria-hidden="true" />
-          Compare
-        </a>
-      </template>
-
-      <template #product>
-        <HeroWidgetDialog class="site-hero__dialog site-hero__dialog--home" tone="mint" />
-      </template>
-    </SiteHero>
-
+  <main id="main" class="home">
+    <SiteHero />
+    <section class="compat" aria-label="Supported integrations">
+      <div class="frame">
+        <span class="microlabel">Works with</span>
+        <NuxtLink
+          v-for="item in stacks"
+          :key="item"
+          :data-framework="item"
+          :to="{ path: '/docs', query: { framework: item.toLowerCase() } }"
+          :title="'Install with ' + item"
+          @click="stack = item"
+        >
+          <img :src="frameworkLogo(item)" width="24" height="24" alt="" />
+          {{ item === 'Script' ? 'JavaScript' : item }}
+        </NuxtLink>
+      </div>
+    </section>
+    <section class="frame feature why">
+      <div class="words">
+        <div class="kicker">Why Context7</div>
+        <h2>One library.<br />Two ways to ask.</h2>
+        <fieldset class="switcher" aria-label="Where to use Context7">
+          <button type="button" :aria-pressed="!editor" @click="editor = false">
+            <SiteIcon name="panes" :size="17" /> On your site
+          </button>
+          <button type="button" :aria-pressed="editor" @click="editor = true">
+            <SiteIcon name="terminal" :size="17" /> In your editor
+          </button>
+        </fieldset>
+        <div class="variants" aria-live="polite">
+          <div :inert="!editor">
+            <p>
+              Connect Context7 to your coding assistant. Ask it to check the docs for the library version you use before
+              it writes code.
+            </p>
+            <NuxtLink class="textlink" to="/docs/assistant"
+              >Set up your coding assistant <SiteIcon name="arrow" :size="17"
+            /></NuxtLink>
+          </div>
+          <div :inert="editor">
+            <p>
+              Context7 searches your library’s documentation and writes an answer. The DeSource widget shows it beside
+              the page your visitor is reading.
+            </p>
+            <NuxtLink class="textlink" to="/docs/context7"
+              >Connect your library <SiteIcon name="arrow" :size="17"
+            /></NuxtLink>
+          </div>
+        </div>
+      </div>
+      <ContextDiagram :editor="editor" />
+    </section>
+    <div class="seam"></div>
     <WidgetComparison />
-
-    <section class="showcase-section">
-      <div class="showcase-copy">
-        <p class="eyebrow">Designed for your app</p>
-        <h2>Style every part of the conversation.</h2>
+    <div class="seam"></div>
+    <section id="installation" class="frame installation">
+      <div class="words">
+        <div class="kicker">Installation</div>
+        <h2>Bring it to your site.</h2>
         <p>
-          Set the type, spacing, colors, and panel shape. Open it from your own help button. Visitors can copy code, ask
-          multiline questions, stop a response, or retry. When they scroll up to read, the conversation stays put.
+          Choose your stack. If you already use the Context7 script, change the script URL and keep your library ID.
         </p>
-        <article class="showcase-card showcase-card--code">
-          <span class="window-title">theme.scss</span>
-          <pre><code>context7-widget {
-  --c7-accent: #7cffb2;
-  --c7-panel-radius: 8px;
-}
-
-context7-widget::part(send-button) {
-  text-transform: uppercase;
-}</code></pre>
-        </article>
+        <NuxtLink class="textlink" :to="{ path: '/docs', query: { framework: stack.toLowerCase() } }">
+          Read the setup guide <SiteIcon name="arrow" :size="17" />
+        </NuxtLink>
       </div>
-
-      <div class="showcase-stage" aria-label="Widget design and chat features">
-        <article class="showcase-card showcase-card--widget">
-          <HeroWidgetDialog
-            title="Context7 Docs"
-            :messages="[
-              { kind: 'assistant', text: 'Ask about setup, API usage, or styles.' },
-              { kind: 'user', text: 'Can I use our help button?' },
-              { kind: 'assistant', text: 'Yes. Open chat from your button and place the panel beside it.' }
-            ]"
-          />
-        </article>
-
-        <article class="showcase-card showcase-card--events">
-          <span v-for="event in eventPulses" :key="event">{{ event }}</span>
-        </article>
+      <div class="instbox">
+        <FrameworkTabs v-model="stack" />
+        <div class="variants" aria-live="polite">
+          <CodeBlock :inert="stack !== 'Script'" :source="script.code" :label="script.file" />
+          <div v-if="quick.packageName">
+            <InstallCommand :package-name="quick.packageName" />
+            <p>{{ quick.caption }}</p>
+          </div>
+        </div>
       </div>
     </section>
-
-    <section id="paths" class="paths-section">
-      <div class="section-heading">
-        <p class="eyebrow">Make the switch</p>
-        <h2>Choose the integration for your stack.</h2>
-        <p>
-          Already using the official widget? Replace its script URL with ours and keep your library settings. For a new
-          integration, choose the script or a native package for your framework.
-        </p>
-        <p class="prerequisite">
-          New to Context7? Claim your library, enable its widget in Admin → Chat, and allow your site's domain. Replace
-          <code>/owner/repo</code> below with your library id.
-        </p>
-        <p class="prerequisite">
-          <a href="https://context7.com/docs/howto/chat-widget" target="_blank" rel="noopener noreferrer">
-            Context7 setup
-          </a>
-        </p>
+    <div class="seam"></div>
+    <section id="questions" class="frame feature questions" aria-labelledby="questions-title">
+      <div class="words">
+        <h2 id="questions-title">Common questions</h2>
+        <NuxtLink class="textlink" to="/docs">Read the docs <SiteIcon name="arrow" /></NuxtLink>
       </div>
-
-      <div class="path-grid">
-        <article v-for="path in paths" :key="path.title" class="path-card" :class="path.class">
-          <div class="path-card__heading">
-            <img :src="path.logo" alt="" width="24" height="24" loading="lazy" />
-            <h3>{{ path.title }}</h3>
-          </div>
-          <p>{{ path.copy }}</p>
-          <a :href="path.href">{{ path.cta }}<SiteIcon name="arrow-square-out" :size="16" /></a>
-        </article>
-      </div>
-
-      <div class="install-grid">
-        <CodeBlock id="script-install" label="Drop-in script" :code="scriptInstall" />
-        <CodeBlock id="core-install" label="Core package" :code="coreInstall" />
-        <CodeBlock id="vue-install" label="Vue package" :code="vueInstall" />
-        <CodeBlock id="nuxt-install" label="Nuxt module" :code="nuxtInstall" />
-        <CodeBlock id="react-install" label="React package" :code="reactInstall" />
-        <CodeBlock id="svelte-install" label="Svelte package" :code="svelteInstall" />
-        <CodeBlock id="angular-install" label="Angular package" :code="angularInstall" />
-      </div>
-      <p>
-        Defer the widget and its styles until a visitor opens chat. Follow the
-        <a href="/examples#load-on-first-interaction">Load on first interaction</a> guide for your framework.
-      </p>
-    </section>
-
-    <section id="use-cases" class="use-cases-section">
-      <div class="section-heading">
-        <p class="eyebrow">Where it fits</p>
-        <h2>Help people go from browsing to building.</h2>
-      </div>
-
-      <div class="use-case-grid">
-        <article v-for="item in useCases" :key="item.title" class="use-case">
-          <span>{{ item.number }}</span>
-          <div>
-            <h3>{{ item.title }}</h3>
-            <p>{{ item.copy }}</p>
-          </div>
-        </article>
+      <div>
+        <details v-for="{ question, answer, link, label } in questions" :key="question">
+          <summary>{{ question }} <SiteIcon name="down" /></summary>
+          <p>{{ answer }}</p>
+          <NuxtLink class="textlink" :to="link">{{ label }} <SiteIcon name="arrow" /></NuxtLink>
+        </details>
       </div>
     </section>
   </main>
 </template>
 
 <script setup lang="ts">
-const scriptInstall =
-  `<script
-  async
-  src="https://context7.desourcelabs.com/widget.js"
-  data-library="/owner/repo"
-  data-color="#10b981"
-></scr` + `ipt>`;
+import { home } from '#shared/seo';
+import { frameworkLogo, snippetFor } from '~/utils/snippets';
 
-const coreInstall = `npm install @desource/context7-widget
+usePageSeo(home);
 
-import { mountContext7Widget } from "@desource/context7-widget";
+const { stack, stacks } = useIntegrations();
+const editor = ref(false);
+const script = snippetFor('Script', { theme: '', preset: '', color: '' });
+const quick = computed(() => snippetFor(stack.value));
 
-mountContext7Widget({
-  library: "/owner/repo",
-  theme: "auto",
-  color: "#10b981"
-});`;
-
-const vueInstall =
-  `npm install @desource/context7-widget-vue
-
-<script setup>
-import { Context7Widget } from "@desource/context7-widget-vue";
-import "@desource/context7-widget-vue/styles.css";
-</scr` +
-  `ipt>
-
-<template>
-  <Context7Widget library="/owner/repo" color="#10b981" />
-</template>`;
-
-const nuxtInstall = `npm install @desource/context7-widget-nuxt
-
-export default defineNuxtConfig({
-  modules: ["@desource/context7-widget-nuxt"],
-  context7Widget: {
-    defaults: { library: "/owner/repo", preset: "glass" }
-  }
-});`;
-
-const reactInstall = `npm install @desource/context7-widget-react
-
-import { Context7Widget } from "@desource/context7-widget-react/component";
-import "@desource/context7-widget-react/styles.css";
-
-export function DocsHelp() {
-  return <Context7Widget library="/owner/repo" color="#10b981" />;
-}`;
-
-const svelteInstall =
-  `npm install @desource/context7-widget-svelte
-
-<script>
-import { Context7Widget } from "@desource/context7-widget-svelte";
-import "@desource/context7-widget-svelte/styles.css";
-</scr` +
-  `ipt>
-
-<Context7Widget
-  library="/owner/repo"
-  preset="glass"
-  customTrigger
-/>`;
-
-const angularInstall = `npm install @desource/context7-widget-angular
-
-// In styles.css: @import '@desource/context7-widget-angular/styles.css';
-import { Component } from "@angular/core";
-import { Context7Widget } from "@desource/context7-widget-angular";
-
-@Component({
-  selector: 'docs-help',
-  imports: [Context7Widget],
-  template: \`<context7-widget
-    library="/owner/repo"
-    preset="glass"
-    [customTrigger]="true"
-  />\`
-})
-export class DocsHelp {}`;
-
-const heroMarqueeItems = librariesArray.map(({ key, href, label, logo }) => ({ key, href, label, logo }));
-
-function createFrameworkPath(framework: string, title: string, copy: string) {
-  return {
-    class: '',
-    copy,
-    cta: `View ${title}`,
-    href: `https://github.com/DeSource-Labs/context7-widget/tree/main/packages/${framework}`,
-    logo: `/img/${framework}.png`,
-    title
-  };
-}
-
-const paths = [
+const questions = [
   {
-    class: 'path-card--large',
-    copy: 'Replace the official script URL or add one tag to a new site. Works with static pages, docs, and marketing sites.',
-    cta: 'Open hosted script',
-    href: '/widget.js',
-    logo: '/img/js.png',
-    title: '/widget.js'
+    question: 'How does DeSource differ from the official Context7 widget?',
+    answer:
+      'Context7 still searches your docs and generates the answers. DeSource Labs maintains an independent, MIT-licensed interface with six presets, custom triggers and copy buttons for code and Markdown.',
+    link: '/docs/upgrade',
+    label: 'Switch from the official script'
   },
   {
-    class: '',
-    copy: 'Mount and control the widget with TypeScript, generate script tags, or build your own interface from shared helpers.',
-    cta: 'View core package',
-    href: 'https://github.com/DeSource-Labs/context7-widget/tree/main/packages/core',
-    logo: '/img/ts.png',
-    title: 'Core TypeScript'
-  },
-  createFrameworkPath(
-    'vue',
-    'Vue package',
-    'Add a native Vue component, style it with your CSS, and open it from a slot or the composable.'
-  ),
-  createFrameworkPath(
-    'nuxt',
-    'Nuxt module',
-    'Register one module for auto-imports, styles, and shared defaults across your Nuxt site.'
-  ),
-  createFrameworkPath(
-    'react',
-    'React package',
-    'Use a native React component with controlled state, typed callbacks, custom triggers, and a hook.'
-  ),
-  createFrameworkPath(
-    'svelte',
-    'Svelte package',
-    'Use Svelte 5 snippets for your trigger, bind visibility, and control chat through a reactive controller.'
-  ),
-  createFrameworkPath(
-    'angular',
-    'Angular package',
-    'Add a standalone component with signals, app defaults, custom trigger content, and an injectable service.'
-  )
-];
-
-const eventPulses = ['ready', 'open', 'cancel', 'question', 'first-token', 'tool-call', 'answer-complete', 'error'];
-
-const useCases = [
-  {
-    copy: 'Answer questions about features and integration on your product pages, while visitors decide whether your library fits.',
-    number: '01',
-    title: 'Product discovery'
+    question: 'Can I use any library listed on Context7?',
+    answer:
+      'Website chat requires a library you’ve claimed. Enable chat in your library’s admin settings and add each domain where you plan to show the widget.',
+    link: '/docs/context7',
+    label: 'Set up your library'
   },
   {
-    copy: 'Give new users a place to ask about setup and copy an example as they work through their first integration.',
-    number: '02',
-    title: 'The first integration'
+    question: 'Where do visitors’ questions go?',
+    answer:
+      'The browser sends your library ID and the current conversation directly to Context7. The widget keeps the conversation in memory. DeSource Labs doesn’t proxy chat requests.',
+    link: 'https://github.com/DeSource-Labs/context7-widget/blob/main/docs/INTEGRATION.md#data-flow-and-privacy',
+    label: 'Review the data flow'
   },
   {
-    copy: 'Add chat beside your docs navigation so readers can ask a follow-up question without losing their place.',
-    number: '03',
-    title: 'Documentation sites'
+    question: 'Can I load chat only when someone clicks Help?',
+    answer:
+      'Yes. Keep your own help button on the page and load the widget on the first click. Leave it mounted when closed so readers can pick up the conversation.',
+    link: '/docs/lazy',
+    label: 'See lazy loading examples'
   },
   {
-    copy: 'Open help from an empty state, dashboard, or existing support menu, with the same styling as the rest of your app.',
-    number: '04',
-    title: 'In-product help'
+    question: 'Do I need the widget to use Context7 in my editor?',
+    answer:
+      'No. Connect your coding assistant to Context7 and ask it to look up a library by name or ID. The widget is for visitors to your website.',
+    link: '/docs/assistant',
+    label: 'Try a prompt'
   }
 ];
 </script>

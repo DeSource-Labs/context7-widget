@@ -217,14 +217,15 @@ export function DocsHelp() {
 
 Use `useContext7Widget({ autoMount: true })` for route actions, command
 palettes, or other flows that need imperative control without placing a
-component in the current tree. More runnable patterns are available in the
-[demo gallery](https://context7.desourcelabs.com/examples).
+component in the current tree. Try different settings in the
+[playground](https://context7.desourcelabs.com/playground?framework=react).
 
 ## Props, Events, And Localization
 
 The component accepts the shared options: `library`, `theme`, `preset`,
 `position`, `color`, `customTrigger`, `backdrop`, `closeOnOutsideClick`,
-`defaultOpen`, `initialMessage`, `labels`, `launcherLabel`, `launcherVariant`,
+`defaultOpen`, `expandable`, `headerIcon`, `initialMessage`, `labels`, `launcherLabel`,
+`launcherVariant`, `messageStyle`, `suggestions`,
 `linkBaseUrl`, `panelHeight`, `panelWidth`, `placeholder`, `title`, and
 `widgetId`.
 
@@ -239,8 +240,9 @@ Lifecycle and stream callbacks are `onReady`, `onOpen`, `onClose`, `onCancel`,
 
 A component ref exposes `open`, `close`, `toggle`, `send`, `cancel`, `retry`,
 `reset`, `isOpen`, `isBusy`, `getMessages`, and `subscribe`. While a request is
-active, the multiline composer becomes read-only and its Send action becomes an
-enabled Stop action. Enter sends; Shift+Enter inserts a newline.
+active, the multiline composer becomes read-only and its arrow changes to a stop
+button. Use `labels.sendQuestion` and `labels.stopResponse` for accessible names.
+Enter sends. Shift+Enter inserts a newline.
 Streaming follows the newest content while the conversation is near the
 bottom, preserves the reader's position after they scroll upward, and resumes
 when they return to the bottom or reset the conversation.
@@ -262,6 +264,26 @@ review Context7's policies for backend processing and retention.
 
 ## Customization
 
+Embed an open panel in your docs with `position="inline"`. It leaves focus on
+the page. Choose a suggested question to fill the draft, edit it, then send.
+
+```tsx
+<Context7Widget
+  library="/owner/repo"
+  position="inline"
+  headerIcon="/logo.svg"
+  expandable
+  initialMessage=""
+  suggestions={['How do I install it?', 'Show me a React example.']}
+/>
+```
+
+The logo is optional. Set `headerIcon={false}` to hide it. An empty
+`initialMessage` hides the greeting. Expand opens a larger dialog on desktop.
+Escape restores the original panel with its draft and conversation intact.
+The default `messageStyle="conversation"` gives answers the full width.
+Use `messageStyle="bubbles"` to give both sides a background.
+
 The component renders native light DOM under `.context7-widget`. Apply shared
 CSS variables to that root and use `[part~='send-button']`-style selectors for
 stable component parts. Managed trigger tokens use `--c7-trigger-background`,
@@ -277,13 +299,13 @@ stable component parts. Managed trigger tokens use `--c7-trigger-background`,
 }
 
 .context7-widget.docs-assistant [part~='send-button'] {
-  min-width: 5rem;
+  border-radius: 50%;
 }
 ```
 
 Pass `rootProps={{ className: 'docs-assistant' }}` to scope these overrides. See the
-[live customization guide](https://context7.desourcelabs.com/customization)
-for every public token and part.
+[CSS variables](https://context7.desourcelabs.com/docs/css) and
+[shadow parts](https://context7.desourcelabs.com/docs/parts) guides.
 
 ### Packaging
 

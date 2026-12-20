@@ -80,12 +80,51 @@ go directly to `https://context7.com`.
   data-position="anchor"
   data-preset="glass"
   data-theme="auto"
-  data-placeholder="Ask about setup, API usage, or examples..."
+  data-color="#047857"
+  data-title="Ask the docs"
+  data-header-icon="/logo.svg"
+  data-launcher-variant="pill"
+  data-expandable="true"
 ></script>
 ```
 
-Omit `data-color` when you want the selected preset to own the action color. Set
-`data-color` only for a brand override.
+Omit `data-header-icon` for a text-only title. The widget uses your image
+URL when supplied. In JavaScript, `headerIcon: false` removes the image.
+
+All six presets use `data-color` for the accent. Omit it to use each
+preset's light and dark defaults. The launcher and the built-in framework
+trigger follow the same preset and accent. Your own trigger keeps its
+existing styles.
+
+## Inline Chat
+
+Place this script inside the article or help section where you want the
+panel to appear. The widget mounts immediately after the script, opens
+without moving keyboard focus, and stays open when visitors click elsewhere.
+
+```html
+<section aria-label="Installation help">
+  <script
+    async
+    src="https://context7.desourcelabs.com/widget.js"
+    data-library="/owner/repo"
+    data-position="inline"
+    data-panel-width="100%"
+    data-initial-message="Need help installing **{library}**?"
+    data-suggestions='["How do I install it?", "Which versions are supported?"]'
+    data-expandable="true"
+  ></script>
+</section>
+```
+
+Use `data-default-open="false"` to start closed or `data-initial-message=""`
+to hide the greeting. Suggestions are a JSON array in HTML and a string
+array in JavaScript. Selecting a question puts it in the input. Only the
+text the visitor submits goes into the conversation.
+
+With `expandable` enabled, visitors can enlarge the current panel and press
+Escape to restore it without losing their draft. At viewport widths of
+640px or less, the widget hides the expand control.
 
 ## Custom Trigger
 
@@ -449,7 +488,7 @@ the panel. The widget binds to the same button for subsequent clicks. A failed
 download lets the visitor try again.
 
 ```html
-<button type="button" id="ask-docs">Ask Docs AI</button>
+<button type="button" id="ask-docs">Ask AI</button>
 <script>
   const button = document.getElementById('ask-docs');
   function loadChat() {
@@ -460,7 +499,7 @@ download lets the visitor try again.
     script.dataset.customTrigger = '#ask-docs';
     script.dataset.defaultOpen = 'true';
     script.onload = () => {
-      button.textContent = 'Ask Docs AI';
+      button.textContent = 'Ask AI';
     };
     script.onerror = () => {
       script.remove();
@@ -485,7 +524,7 @@ async function loadChat() {
   try {
     const { mountContext7Widget } = await import('@desource/context7-widget');
     mountContext7Widget({ library: '/owner/repo', customTrigger: button, defaultOpen: true });
-    button.textContent = 'Ask Docs AI';
+    button.textContent = 'Ask AI';
   } catch {
     button.textContent = 'Retry loading docs';
     button.addEventListener('click', loadChat, { once: true });
@@ -499,29 +538,35 @@ button mounts and remove it on unmount if your framework manages the page.
 
 ## Styling
 
-Use presets for a starting point, then override public CSS variables:
+Replies span the message area by default. Use `messageStyle: 'bubbles'`
+or `data-message-style="bubbles"` to give each reply a separate background.
+Set `data-widget-id="docs"` on a script install to try these overrides.
 
 ```css
 context7-widget[widget-id='docs'] {
   --c7-accent: #7cffb2;
+  --c7-accent-contrast: #07120c;
   --c7-panel-background: #101513;
   --c7-panel-color: #f7f2e8;
   --c7-border-color: rgba(247, 242, 232, 0.18);
   --c7-panel-radius: 8px;
+  --c7-title-font-size: 18px;
+  --c7-message-font-size: 16px;
+  --c7-composer-radius: 6px;
+  --c7-code-background: #080f0c;
+  --c7-code-header-background: #19241f;
+  --c7-code-font-size: 14px;
 }
 
-context7-widget::part(send-button) {
-  min-width: 5rem;
-  text-transform: uppercase;
+context7-widget[widget-id='docs']::part(header-icon) {
+  border-radius: 4px;
 }
 ```
 
-Do not target internal `.c7-*` classes. They are implementation details. In a
-native framework package, apply the same CSS variables to `.context7-widget`;
-shadow parts apply only to the core custom element.
-
-Framework `part` attributes remain stable light-DOM selectors and can be
-targeted as `[part~='send-button']`; they are not shadow-DOM `::part()` exports.
+The [core styling contract](../packages/core/README.md#styling-contract)
+lists public variables and parts. Native framework packages use light DOM.
+Apply variables to `.context7-widget` and target parts with selectors such as
+`.context7-widget [part~='header-icon']`. Internal `.c7-*` classes can change.
 
 ## Localization, Links, And Chat UX
 
@@ -530,8 +575,10 @@ English defaults:
 
 ```ts
 const labels = {
-  send: 'Enviar',
-  stop: 'Detener',
+  sendQuestion: 'Enviar pregunta',
+  stopResponse: 'Detener respuesta',
+  expand: 'Ampliar chat',
+  restore: 'Restaurar tamaño del chat',
   retry: 'Reintentar',
   close: 'Cerrar chat',
   poweredBy: 'Con tecnología de',
@@ -541,20 +588,20 @@ const labels = {
 };
 ```
 
-The shared `Context7WidgetLabels` type is exported by each framework package.
-Attribution prefixes, attribution accessibility labels, the initial-message
-library fallback, and missing-library guidance use the same dictionary as the
-chat controls.
+Each framework exports `Context7WidgetLabels`. The icon buttons use
+`sendQuestion`, `stopResponse`, `expand`, and `restore` as accessible names.
+The dictionary also covers attribution prefixes and accessible labels,
+the initial-message library fallback, and missing-library guidance.
 
 Pass `linkBaseUrl="https://docs.example.com/"` when relative links in generated
 Markdown should resolve to your own docs rather than the Context7 library page.
 Raw HTML is escaped and only safe HTTP(S)/relative links are emitted.
 
-The composer supports code paste and multiline questions: Enter sends and
-Shift+Enter adds a newline. Streaming moves keyboard focus to Stop without
-disabling the composer. Completed answers and code blocks are copyable, failed
-requests are retryable, centered dialogs isolate the background, and mobile
-safe-area/overscroll behavior is built in.
+Press Enter to send a question or Shift+Enter to add a newline. During
+streaming the send button becomes a stop button. Visitors can copy a full
+Markdown answer or an individual code block. When a fence includes
+`filename="client.ts"` after the language, the code header displays
+`client.ts`. Copying the code excludes the header.
 
 Keyboard events (`keydown`, `keyup`, and `keypress`) from the chat panel stop
 propagating at the widget's keyboard handler, so typing and Escape do not also
@@ -600,6 +647,7 @@ Content-Security-Policy:
 If you host `widget.js` elsewhere, add that script origin. Keep
 `https://context7.com` in `connect-src` because chat requests use the Context7
 backend. The embedded DeSource Labs mark uses a data URL, hence `img-src data:`.
+If you supply a `headerIcon` from another origin, allow it in `img-src`.
 
 Modern browsers use a shared constructable stylesheet. Browsers that need the
 inline `<style>` fallback also require a `style-src` policy that permits that

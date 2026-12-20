@@ -29,6 +29,7 @@ export type Context7ToolDisplayItem = {
 
 export type Context7DisplayItem = Context7ErrorDisplayItem | Context7MessageDisplayItem | Context7ToolDisplayItem;
 
+export { toggleContext7Expansion, restoreContext7Panel } from './modal.js';
 export { createContext7StackedRegistry } from './registry.js';
 export type { Context7StackedRegistry } from './registry.js';
 

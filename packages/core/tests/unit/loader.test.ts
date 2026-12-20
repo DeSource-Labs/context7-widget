@@ -27,6 +27,37 @@ describe('script loader', () => {
     expect(script.dataset.c7Mounted).toBe('true');
   });
 
+  it('places inline chat next to its script and updates suggestions without sending', () => {
+    const host = document.createElement('main');
+    const script = document.createElement('script');
+    Object.assign(script.dataset, {
+      library: '/owner/docs',
+      position: 'inline',
+      initialMessage: '',
+      headerIcon: '/docs.svg',
+      expandable: 'true',
+      messageStyle: 'bubbles',
+      suggestions: JSON.stringify([' Install? ', 'Install?', '', 1])
+    });
+    host.append(script);
+    document.body.append(host);
+    const widget = mountContext7WidgetFromScript(script)!;
+    const root = widget.shadowRoot!;
+    expect(script.nextElementSibling).toBe(widget);
+    expect(widget.isOpen()).toBe(true);
+    expect(root.querySelector('.c7-message')).toBeNull();
+    expect(root.querySelectorAll('.c7-suggestion')).toHaveLength(1);
+    expect(root.querySelector('.c7-suggestion')?.textContent).toBe('Install?');
+    expect(root.querySelector('.c7-header-icon')?.getAttribute('src')).toBe('/docs.svg');
+    widget.setAttribute('suggestions', '{bad');
+    widget.setAttribute('header-icon', 'false');
+    expect(root.querySelector('.c7-header-icon')?.hasAttribute('src')).toBe(false);
+    expect(root.querySelector('.c7-suggestion')).toBeNull();
+    widget.setAttribute('suggestions', '["Try again"]');
+    expect(root.querySelector('.c7-suggestion')?.textContent).toBe('Try again');
+    expect(widget.getMessages()).toEqual([]);
+  });
+
   it('keeps every supported script option aligned with custom-element attributes', () => {
     const script = document.createElement('script');
     const dataset = {

@@ -1,10 +1,15 @@
 <template>
+  <NuxtRouteAnnouncer />
+  <template v-if="!livePreview">
+    <a class="skip" href="#main">Skip to content</a>
+    <SiteHeader />
+  </template>
   <NuxtPage />
-  <SiteFooter v-if="showsSiteFooter" />
+  <SiteFooter v-if="route.path === '/'" />
+  <DocsChat v-if="!livePreview" />
 </template>
 
 <script setup lang="ts">
-useSectionMotion();
 const route = useRoute();
-const showsSiteFooter = computed(() => !route.path.startsWith('/live'));
+const livePreview = computed(() => route.path.replace(/\/$/, '') === '/live');
 </script>

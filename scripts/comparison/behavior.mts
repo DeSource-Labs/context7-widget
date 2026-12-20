@@ -32,7 +32,7 @@ export async function checkBehavior(page: Page, url: string, native: boolean): P
 
   await page.goto(url);
   const button = (name: string) => page.getByRole('button', { name, exact: true }).last();
-  const launcher = button(native ? 'Open chat' : 'Ask Docs AI');
+  const launcher = button(native ? 'Open chat' : 'Ask AI');
   const input = page.getByRole('textbox');
   await launcher.click();
   await input.fill('How do I paginate?');

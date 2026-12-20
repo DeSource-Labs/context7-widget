@@ -290,8 +290,7 @@ wrap the core custom element. Override shared CSS variables or public parts:
 }
 
 .context7-widget [part~='send-button'] {
-  min-width: 5rem;
-  text-transform: uppercase;
+  border-radius: 50%;
 }
 
 .context7-widget-trigger {
@@ -303,16 +302,37 @@ wrap the core custom element. Override shared CSS variables or public parts:
 }
 ```
 
-See the [live customization guide](https://context7.desourcelabs.com/customization)
-for every public token and part.
+See the [CSS variables](https://context7.desourcelabs.com/docs/css) and
+[shadow parts](https://context7.desourcelabs.com/docs/parts) guides.
 
 ## Inputs and outputs
 
 The component accepts `library`, `theme`, `preset`, `position`, `color`,
 `customTrigger`, `backdrop`, `closeOnOutsideClick`, `defaultOpen`,
-`initialMessage`, `labels`, `launcherLabel`, `launcherVariant`, `linkBaseUrl`,
-`panelHeight`, `panelWidth`, `placeholder`, `title`, `widgetId`, and controlled
-`open`.
+`expandable`, `headerIcon`, `initialMessage`, `labels`, `launcherLabel`,
+`launcherVariant`, `linkBaseUrl`, `messageStyle`, `panelHeight`, `panelWidth`,
+`placeholder`, `suggestions`, `title`, `widgetId`, and controlled `open`.
+
+Use `position="inline"` to place the panel in a page. It opens by default
+without moving focus. Selecting a suggested question fills the input so
+the visitor can edit it before sending.
+
+```html
+<context7-widget
+  library="/owner/repo"
+  position="inline"
+  preset="glass"
+  headerIcon="/logo.svg"
+  [expandable]="true"
+  [suggestions]="['How do I install it?', 'Where is the API reference?']"
+/>
+```
+
+Omit `headerIcon` to show the title alone. Pass `[headerIcon]="false"` to
+override an app-wide icon. Set `initialMessage=""` to hide the greeting or
+`messageStyle="bubbles"` to give assistant replies a background. On larger
+screens, `expandable` lets readers enlarge the panel and press Escape to
+restore it without losing their draft.
 
 Outputs are `ready`, `opened`, `closed`, `cancelled`, `question`, `firstToken`,
 `answer`, `answerComplete`, `toolCall`, `toolResult`, `error`, and `openChange`.
@@ -323,7 +343,7 @@ Use `labels` for partial localization of visible and assistive strings. Relative
 Markdown links resolve against the Context7 library page unless `linkBaseUrl`
 sets a documentation origin.
 
-While a response streams, the send action becomes an enabled Stop action.
+While a response streams, the send arrow becomes a stop button.
 Enter sends, Shift+Enter inserts a newline, completed answers and fenced code
 blocks expose copy actions, and transport failures expose retry. Reader-aware
 autoscroll stops when someone moves up the conversation and resumes at the

@@ -1,7 +1,6 @@
 import {
   callContext7ListenerSafely,
   captureTriggerAccessibility,
-  context7WidgetOptionKeys,
   isContext7WidgetTriggerElement,
   normalizeContext7WidgetTrigger,
   resolveContext7CustomTrigger,
@@ -39,6 +38,10 @@ export function createLazyContext7Widget(loader: () => Promise<typeof Context7Wi
       const placeholder = shallowRef<HTMLElement | null>(null);
       const panelId = `context7-widget-deferred-${useId().replace(/[^\w-]/g, '-')}`;
       const widgetId = computed(() => (props.widgetId || defaults.widgetId)?.trim() || 'default');
+      const initiallyOpen = computed(
+        () =>
+          props.open ?? props.defaultOpen ?? defaults.defaultOpen ?? (props.position ?? defaults.position) === 'inline'
+      );
       const trigger = computed(() => {
         const { customTrigger = defaults.customTrigger } = props;
         // Unresolved template refs/getters must not become built-in launchers.
@@ -194,7 +197,7 @@ export function createLazyContext7Widget(loader: () => Promise<typeof Context7Wi
         toggle() {
           if (instance.value) instance.value.toggle();
           else {
-            requestedOpen = !(requestedOpen ?? props.open ?? props.defaultOpen ?? defaults.defaultOpen);
+            requestedOpen = !(requestedOpen ?? initiallyOpen.value);
             if (requestedOpen) loadFromInteraction();
           }
         }
@@ -206,17 +209,14 @@ export function createLazyContext7Widget(loader: () => Promise<typeof Context7Wi
         unregisterVueContext7Widget(previous, controller);
         registerVueContext7Widget(id, controller);
       });
-      watch(
-        () => props.open ?? props.defaultOpen ?? defaults.defaultOpen,
-        (open) => {
-          requestedOpen = undefined;
-          if (open) loadFromInteraction();
-        }
-      );
+      watch(initiallyOpen, (open) => {
+        requestedOpen = undefined;
+        if (open) loadFromInteraction();
+      });
       onMounted(() => {
         registerVueContext7Widget(widgetId.value, controller);
         bind();
-        if (props.open ?? props.defaultOpen ?? defaults.defaultOpen) loadFromInteraction();
+        if (initiallyOpen.value) loadFromInteraction();
       });
       onBeforeUnmount(() => {
         disposed = true;
@@ -253,14 +253,12 @@ export function createLazyContext7Widget(loader: () => Promise<typeof Context7Wi
       name: 'LazyContext7Widget',
       inheritAttrs: false,
       props: {
-        ...Object.fromEntries(
-          [...context7WidgetOptionKeys, 'open'].map((key) => [
-            key,
-            ['backdrop', 'closeOnOutsideClick', 'defaultOpen', 'open'].includes(key)
-              ? { type: Boolean, default: undefined }
-              : null
-          ])
-        ),
+        // Pass renderer-only options through attrs so the deferred bundle stays small.
+        defaultOpen: { type: Boolean, default: undefined },
+        open: { type: Boolean, default: undefined },
+        library: String,
+        position: String,
+        widgetId: String,
         customTrigger: { type: [Boolean, String, Object, Function], default: undefined }
       } as ComponentObjectPropsOptions<Context7WidgetProps>
     }

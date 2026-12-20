@@ -1,7 +1,7 @@
 <template>
   <div
     ref="root"
-    v-bind="attrs"
+    v-bind="$attrs"
     class="context7-widget"
     :backdrop-active="resolvedConfig.backdrop ? '' : undefined"
     :close-on-outside-click="String(resolvedCloseOnOutsideClick)"
@@ -11,6 +11,7 @@
     :default-open="String(resolvedConfig.defaultOpen)"
     :launcher-variant="resolvedConfig.launcherVariant"
     :library="resolvedLibrary"
+    :message-style="resolvedConfig.messageStyle"
     :open="isOpen ? '' : undefined"
     :panel-height="resolvedConfig.panelHeight || undefined"
     :panel-width="resolvedConfig.panelWidth || undefined"
@@ -55,13 +56,29 @@
       part="panel"
     >
       <header class="c7-header" part="header">
+        <img
+          v-if="resolvedConfig.headerIcon"
+          class="c7-header-icon"
+          part="header-icon"
+          :src="resolvedConfig.headerIcon"
+          alt=""
+        />
         <div class="c7-title" part="title">{{ resolvedConfig.title }}</div>
-        <button class="c7-close" part="close-button" type="button" :aria-label="resolvedLabels.close" @click="close">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
-        </button>
+        <button
+          v-if="resolvedConfig.expandable"
+          class="c7-expand"
+          part="expand-button"
+          type="button"
+          :aria-label="resolvedLabels.expand"
+          @click="toggleContext7Expansion(panel!, resolvedLabels, resolvedCloseOnOutsideClick)"
+        />
+        <button
+          class="c7-close"
+          part="close-button"
+          type="button"
+          :aria-label="resolvedLabels.close"
+          @click="close"
+        ></button>
       </header>
 
       <div
@@ -75,42 +92,46 @@
         @click="onDelegatedCopyClick"
         @scroll="onMessagesScroll"
       >
+        <div v-if="greeting" class="c7-message c7-message--assistant" part="message assistant-message">
+          <div v-html="greeting" />
+        </div>
+        <div v-if="!displayItems.length && resolvedConfig.suggestions.length" class="c7-suggestions">
+          <button
+            v-for="question in resolvedConfig.suggestions"
+            :key="question"
+            class="c7-suggestion"
+            type="button"
+            @click="suggest(question)"
+          >
+            {{ question }}
+          </button>
+        </div>
         <template v-for="item in displayItems" :key="item.id">
           <div
             v-if="item.kind === 'message'"
             :class="['c7-message', `c7-message--${item.role}`]"
             :part="`message ${item.role}-message`"
           >
-            <div v-if="item.role === 'assistant' && !item.streaming" v-html="renderCompletedMarkdown(item)" />
+            <div
+              v-if="item.role === 'assistant' && !item.streaming"
+              v-html="renderCompletedMarkdown(item, markdownOptions)"
+            />
             <div v-else>{{ item.content }}</div>
             <button
               v-if="item.role === 'assistant' && !item.streaming"
-              :aria-disabled="copiedAnswerIds.has(item.id) ? 'true' : undefined"
-              :aria-label="copiedAnswerIds.has(item.id) ? resolvedLabels.copied : resolvedLabels.copyAnswer"
+              :aria-disabled="item.copied ? 'true' : undefined"
+              :aria-label="item.copied ? resolvedLabels.copied : resolvedLabels.copyAnswer"
               class="c7-copy-answer"
+              part="answer-copy"
               data-c7-copy-answer
-              :data-c7-copied="copiedAnswerIds.has(item.id) ? '' : undefined"
-              :title="copiedAnswerIds.has(item.id) ? resolvedLabels.copied : resolvedLabels.copyAnswer"
+              :data-c7-copied="item.copied ? '' : undefined"
+              :title="item.copied ? resolvedLabels.copied : resolvedLabels.copyAnswer"
               type="button"
-              @click.stop="copyAnswer(item)"
+              @click.stop="copyActions.copy(item, item.content)"
             >
-              <svg
-                class="c7-copy-icon"
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path class="c7-copy-icon--copy" d="M5 5h9v9H5zM2 11V2h9"></path>
-                <path class="c7-copy-icon--copied" d="m3 8 3 3 7-7"></path>
-              </svg>
+              <span class="c7-copy-icon" aria-hidden="true"></span>
               <span aria-live="polite" class="c7-copy-status">
-                {{ copiedAnswerIds.has(item.id) ? resolvedLabels.copied : '' }}
+                {{ item.copied ? resolvedLabels.copied : '' }}
               </span>
             </button>
           </div>
@@ -129,22 +150,8 @@
 
           <div v-else class="c7-tool-call" part="tool-call">
             <div class="c7-tool-header">
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.35-4.35" />
-              </svg>
               <span>{{ resolvedLabels.searching }}: {{ item.query }}</span>
-              <svg
-                v-if="!item.hasResult"
-                class="c7-spinner"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-              </svg>
+              <span v-if="!item.hasResult" class="c7-spinner" aria-hidden="true"></span>
             </div>
 
             <div v-if="item.hasResult" class="c7-tool-result">
@@ -156,9 +163,6 @@
                 :aria-expanded="item.expanded"
                 @click="item.expanded = !item.expanded"
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
                 <span>{{ item.expanded ? resolvedLabels.hideResults : resolvedLabels.viewResults }}</span>
               </button>
               <section
@@ -199,9 +203,7 @@
           class="c7-send"
           part="send-button"
           type="submit"
-        >
-          {{ busy ? resolvedLabels.stop : resolvedLabels.send }}
-        </button>
+        />
       </form>
 
       <footer class="c7-footer" part="footer">
@@ -215,13 +217,7 @@
             :title="resolvedLabels.context7Attribution"
           >
             <span class="c7-brand-prefix">{{ resolvedLabels.poweredBy }}</span>
-            <svg
-              class="c7-brand-logo c7-brand-logo--context7"
-              aria-hidden="true"
-              viewBox="0 0 28 28"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
+            <svg class="c7-brand-logo c7-brand-logo--context7" aria-hidden="true" viewBox="0 0 28 28" fill="none">
               <rect width="28" height="28" rx="4" fill="currentColor"></rect>
               <path :d="context7LogoPath" fill="var(--c7-footer-background, #000)"></path>
             </svg>
@@ -254,20 +250,6 @@
       aria-haspopup="dialog"
       @click="openFrom($event.currentTarget)"
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M8 9h8" />
-        <path d="M8 13h6" />
-        <path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12" />
-      </svg>
       <span class="c7-launcher-label">{{ resolvedConfig.launcherLabel }}</span>
     </button>
 
@@ -284,7 +266,6 @@ import {
   callContext7ListenerSafely,
   cancelRenderFrame,
   captureTriggerAccessibility,
-  compactContext7WidgetOptions,
   createContext7CopyActionController,
   createContext7CompletedMarkdownRenderer,
   createContext7ConversationEngine,
@@ -296,19 +277,21 @@ import {
   isContext7WidgetTriggerElement,
   mergeContext7WidgetOptions,
   normalizeContext7WidgetTrigger,
+  renderMarkdown,
   requestRenderFrame,
   resizeContext7Input,
   resolveContext7MarkdownBaseUrl,
   resolveContext7CustomTrigger,
   resolveContext7WidgetConfig,
+  restoreContext7Panel,
   restoreTriggerAccessibility,
   syncContext7CopyButton,
+  toggleContext7Expansion,
   trapFocus,
   updateAnchorPosition as _updateAnchorPosition,
   type Context7ConversationEvent,
   type Context7ConversationState,
   type Context7Message,
-  type Context7RenderedMarkdown,
   type Context7ToolCall,
   type Context7ToolResult,
   type Context7TriggerA11yState,
@@ -324,7 +307,6 @@ import {
   reactive,
   ref,
   toValue,
-  useAttrs,
   useId,
   useTemplateRef,
   watch,
@@ -338,14 +320,12 @@ import type {
   Context7WidgetProps,
   Context7WidgetSlots,
   Context7WidgetStateListener,
-  Context7WidgetCustomTrigger,
   DisplayItem,
   MessageDisplayItem,
   ToolDisplayItem
 } from '../types';
 
 defineOptions({
-  name: 'Context7Widget',
   inheritAttrs: false
 });
 
@@ -353,12 +333,13 @@ const props = withDefaults(defineProps<Context7WidgetProps>(), {
   backdrop: undefined,
   closeOnOutsideClick: undefined,
   defaultOpen: undefined,
+  expandable: undefined,
+  headerIcon: undefined,
   open: undefined
 });
-const slots = defineSlots<Context7WidgetSlots>();
+defineSlots<Context7WidgetSlots>();
 const emit = defineEmits<Context7WidgetEmits>();
 
-const attrs = useAttrs();
 const defaults = inject(context7WidgetDefaultsKey, {});
 const root = useTemplateRef('root');
 const panel = useTemplateRef('panel');
@@ -370,18 +351,19 @@ const messagesElement = useTemplateRef('messagesElement');
 const isOpen = ref(false);
 const busy = ref(false);
 const draft = ref('');
-const displayItems = ref<DisplayItem[]>([]);
-const copiedAnswerIds = ref<ReadonlySet<string>>(new Set());
+type VueMessage = MessageDisplayItem & { copied?: boolean };
+type VueDisplayItem = Exclude<DisplayItem, MessageDisplayItem> | VueMessage;
+const displayItems = ref<VueDisplayItem[]>([]);
+
 const showTyping = ref(false);
-const activeAnchor = ref<Element | null>(null);
+let activeAnchor: Element | null = null;
 const hasBoundExternalTrigger = ref(false);
-const messageCounter = ref(0);
-const instanceId = useId().replace(/[^a-zA-Z0-9_-]/g, '-');
+let messageCounter = 0;
+const instanceId = useId().replace(/[^\w-]/g, '-');
 const managedTriggerId = `context7-widget-trigger-${instanceId}`;
 const panelId = `context7-widget-panel-${instanceId}`;
 const stateListeners = new Set<Context7WidgetStateListener>();
 let customTriggerObserver: MutationObserver | null = null;
-let customTriggerSelectorInvalid = false;
 let customTriggerWarningKey = '';
 let externalTrigger: Element | null = null;
 let externalTriggerAccessibility: Context7TriggerA11yState | null = null;
@@ -400,28 +382,42 @@ const QUEUED_SCROLL_FRAME = -1;
 
 type VueAnswerRender = {
   answer: string;
-  answerItem: MessageDisplayItem | undefined;
+  answerItem: VueMessage | undefined;
   renderFrame: number | null;
 };
 
-const resolvedConfig = computed(() => {
-  const { customTrigger: _customTrigger, open: _open, ...widgetProps } = props;
-  const { customTrigger: _defaultCustomTrigger, ...defaultOptions } = defaults;
-  const provided = compactContext7WidgetOptions(widgetProps);
-  return resolveContext7WidgetConfig(mergeContext7WidgetOptions(defaultOptions, provided));
-});
+// Vue resolves custom trigger refs and getters separately.
+const resolvedConfig = computed(() =>
+  resolveContext7WidgetConfig(
+    mergeContext7WidgetOptions({ ...defaults, customTrigger: undefined }, { ...props, customTrigger: undefined })
+  )
+);
 const resolvedLibrary = computed(() => resolvedConfig.value.library);
 const resolvedPosition = computed(() => resolvedConfig.value.position);
 const resolvedCloseOnOutsideClick = computed(() => resolvedConfig.value.closeOnOutsideClick);
 const resolvedLabels = computed(() => resolvedConfig.value.labels);
-const resolvedCustomTrigger = computed(() => resolveVueCustomTrigger(props.customTrigger ?? defaults.customTrigger));
+const resolvedCustomTrigger = computed(() => {
+  const trigger = props.customTrigger ?? defaults.customTrigger;
+  const value = toValue(trigger as MaybeRefOrGetter<Element | boolean | string | null | undefined>);
+  if (value === true || isContext7WidgetTriggerElement(value)) return value;
+  return normalizeContext7WidgetTrigger(value) || undefined;
+});
 const rendersManagedTrigger = computed(() => resolvedCustomTrigger.value === true);
 const hasCustomTrigger = computed(() => rendersManagedTrigger.value || hasBoundExternalTrigger.value);
 const customTriggerSelector = computed(() => {
   if (resolvedCustomTrigger.value === true) return `#${managedTriggerId}`;
-  if (typeof resolvedCustomTrigger.value === 'string')
-    return normalizeContext7WidgetTrigger(resolvedCustomTrigger.value);
-  return undefined;
+  return typeof resolvedCustomTrigger.value === 'string' ? resolvedCustomTrigger.value : undefined;
+});
+const markdownOptions = computed(() => ({
+  baseUrl: resolveContext7MarkdownBaseUrl(resolvedLibrary.value, resolvedConfig.value.linkBaseUrl),
+  copyCodeLabel: resolvedLabels.value.copyCode
+}));
+const greeting = computed(() => {
+  const text = resolvedConfig.value.initialMessage.replace(
+    /\{library\}/g,
+    resolvedLibrary.value || resolvedLabels.value.libraryFallback
+  );
+  return text && renderMarkdown(text, markdownOptions.value);
 });
 const widgetStyle = computed(() => ({
   '--c7-accent': resolvedConfig.value.color || undefined,
@@ -429,15 +425,12 @@ const widgetStyle = computed(() => ({
   '--c7-panel-width': resolvedConfig.value.panelWidth || undefined
 }));
 
-type CopyActionKey = HTMLButtonElement | string;
+type CopyActionKey = HTMLButtonElement | VueMessage;
 
 const copyActions = createContext7CopyActionController<CopyActionKey>({
   onChange(key, copied) {
-    if (typeof key === 'string') {
-      const next = new Set(copiedAnswerIds.value);
-      if (copied) next.add(key);
-      else next.delete(key);
-      copiedAnswerIds.value = next;
+    if ('kind' in key) {
+      key.copied = copied;
       return;
     }
     syncContext7CopyButton(key, copied, resolvedLabels.value.copyCode, resolvedLabels.value.copied);
@@ -450,26 +443,9 @@ const detail = (): Context7WidgetLifecycleEventDetail => ({
   widgetId: resolvedConfig.value.widgetId
 });
 
-const renderCompletedMarkdownCached = createContext7CompletedMarkdownRenderer();
-const renderCompletedMarkdown = (item: MessageDisplayItem): Context7RenderedMarkdown =>
-  renderCompletedMarkdownCached(item, {
-    baseUrl: resolveContext7MarkdownBaseUrl(resolvedLibrary.value, resolvedConfig.value.linkBaseUrl),
-    copyCodeLabel: resolvedConfig.value.labels.copyCode
-  });
+const renderCompletedMarkdown = createContext7CompletedMarkdownRenderer();
 
-const resolveVueCustomTrigger = (
-  value: Context7WidgetCustomTrigger | undefined
-): Element | string | true | undefined => {
-  const resolved = toValue(value as MaybeRefOrGetter<Element | boolean | string | null | undefined>);
-  return resolved === true || typeof resolved === 'string' || isContext7WidgetTriggerElement(resolved)
-    ? resolved
-    : undefined;
-};
-
-const nextMessageId = (): string => {
-  messageCounter.value += 1;
-  return `c7m-${messageCounter.value}`;
-};
+const nextMessageId = () => `c7m-${++messageCounter}`;
 
 const engine = createContext7ConversationEngine({
   missingLibraryMessage: () => resolvedLabels.value.missingLibrary,
@@ -480,68 +456,60 @@ const engine = createContext7ConversationEngine({
 const reset = () => {
   engine.reset();
   renderBridge.clearActiveAnswer();
-  copyActions.reset(false);
-  copiedAnswerIds.value = new Set();
-  const intro = resolvedConfig.value.initialMessage.replace(
-    /\{library\}/g,
-    resolvedLibrary.value || resolvedLabels.value.libraryFallback
-  );
-  displayItems.value = [{ content: intro, id: nextMessageId(), kind: 'message', role: 'assistant' }];
+  copyActions.reset();
+  displayItems.value = [];
   cancelScheduledScroll();
   shouldStickToBottom = true;
   scrollToBottom();
 };
 
 const openFrom = (target: EventTarget | null) => {
-  if (target instanceof Element) activeAnchor.value = target;
+  if (target instanceof Element) activeAnchor = target;
   toggle();
+};
+
+const restoreFocus = () => {
+  if (!root.value || isOpen.value) return;
+  const target = lastFocus ?? getAnchorElement();
+  if (target instanceof HTMLElement && target.isConnected) target.focus();
 };
 
 const commitOpen = (value: boolean) => {
   if (isOpen.value === value) return;
+  const inline = resolvedPosition.value === 'inline';
+  if (value) lastFocus = inline ? null : document.activeElement;
+  else restoreContext7Panel(panel.value);
+  isOpen.value = value;
+  syncModalState();
+  externalTrigger?.setAttribute('aria-expanded', String(value));
   if (!value) {
-    isOpen.value = false;
-    syncExternalTriggerExpandedState();
     unbindFloatingListeners();
-    releaseModalState();
     emit('close', detail());
     notifyState();
-    if (lastFocus instanceof HTMLElement && lastFocus.isConnected) lastFocus.focus();
+    if (inline) nextTick(restoreFocus);
+    else restoreFocus();
     return;
   }
 
-  lastFocus = document.activeElement;
-  isOpen.value = true;
-  syncModalState();
-  syncExternalTriggerExpandedState();
   bindFloatingListeners();
   emit('open', detail());
   notifyState();
+  if (inline) return;
   nextTick(() => {
     updateAnchorPosition();
     if (isOpen.value) focusInput();
   });
 };
 
-const open = () => {
-  if (isOpen.value) return;
-  emit('update:open', true);
-  if (props.open !== undefined) {
-    return;
-  }
-  commitOpen(true);
+const requestOpen = (value: boolean) => {
+  if (isOpen.value === value) return;
+  emit('update:open', value);
+  if (props.open === undefined) commitOpen(value);
 };
 
-const close = () => {
-  if (!isOpen.value) return;
-  emit('update:open', false);
-  if (props.open !== undefined) {
-    return;
-  }
-  commitOpen(false);
-};
-
-const toggle = () => (isOpen.value ? close() : open());
+const openPanel = () => requestOpen(true);
+const close = () => requestOpen(false);
+const toggle = () => requestOpen(!isOpen.value);
 
 const cancel = () => {
   engine.cancel();
@@ -561,7 +529,7 @@ const syncModalState = () => {
 };
 
 const retry = async (): Promise<Context7WidgetSendResult> => {
-  open();
+  openPanel();
   const result = await engine.retry();
   if (!busy.value) input.value?.focus();
   return result;
@@ -575,7 +543,7 @@ const retryError = (id: string) => {
 const send = async (rawQuestion?: string): Promise<Context7WidgetSendResult> => {
   const question = (rawQuestion ?? draft.value).trim();
   if (question && !busy.value && resolvedLibrary.value) {
-    open();
+    openPanel();
     draft.value = '';
     void nextTick(resizeInput);
   }
@@ -595,10 +563,6 @@ const onConversationState = (state: Context7ConversationState) => {
   if (moveFocus) void nextTick(() => sendButton.value?.focus({ preventScroll: true }));
 };
 
-const onConversationEvent = (event: Context7ConversationEvent) => {
-  renderBridge.handleEvent(event);
-};
-
 const renderQuestion = (event: Context7ConversationEvent<'c7:question'>): VueAnswerRender => {
   if (!event.detail.retry) displayItems.value.push({ ...event.detail.message, kind: 'message' });
   showTyping.value = true;
@@ -610,7 +574,7 @@ const renderAnswer = (event: Context7ConversationEvent<'c7:answer'>, render: Vue
   showTyping.value = false;
   render.answer = event.detail.answer;
   if (!render.answerItem) {
-    render.answerItem = reactive<MessageDisplayItem>({
+    render.answerItem = reactive<VueMessage>({
       content: '',
       id: nextMessageId(),
       kind: 'message',
@@ -737,7 +701,11 @@ const resizeInput = () => {
   if (input.value) resizeContext7Input(input.value);
 };
 
-const copyAnswer = (item: MessageDisplayItem) => void copyActions.copy(item.id, item.content);
+const suggest = (question: string) => {
+  draft.value = question;
+  focusInput();
+  void nextTick(resizeInput);
+};
 
 const onDelegatedCopyClick = (event: Event) => {
   const target = event.target;
@@ -750,11 +718,11 @@ const onDelegatedCopyClick = (event: Event) => {
 };
 
 const onBackdropClick = () => {
-  if (resolvedCloseOnOutsideClick.value) close();
+  if (resolvedPosition.value !== 'inline' && resolvedCloseOnOutsideClick.value) close();
 };
 
 const onDocumentPointerDown = (event: Event) => {
-  if (!isOpen.value || !resolvedCloseOnOutsideClick.value) return;
+  if (!isOpen.value || !resolvedCloseOnOutsideClick.value || panel.value?.hasAttribute('data-expanded')) return;
   const path = event.composedPath();
   if (root.value && path.includes(root.value)) return;
   if (externalTrigger && path.includes(externalTrigger)) return;
@@ -769,7 +737,7 @@ const onKeyDown = (event: KeyboardEvent) => {
   stopPanelKeyPropagation(event);
   if (event.key === 'Escape' && isOpen.value) {
     event.preventDefault();
-    close();
+    if (!restoreContext7Panel(panel.value)) close();
     return;
   }
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.target === input.value && !busy.value) {
@@ -777,20 +745,17 @@ const onKeyDown = (event: KeyboardEvent) => {
     void send();
     return;
   }
-  if (event.key === 'Tab' && isOpen.value && resolvedPosition.value === 'center' && root.value) {
-    if (panel.value) trapFocus(event, panel.value);
+  if (event.key === 'Tab' && isOpen.value && resolvedPosition.value === 'center' && panel.value) {
+    trapFocus(event, panel.value);
   }
 };
 
 const bindExternalTrigger = () => {
   unbindExternalTrigger();
-  customTriggerSelectorInvalid = false;
-
-  const trigger = normalizeExternalTrigger(resolvedCustomTrigger.value);
-  if (!trigger) return;
+  const trigger = resolvedCustomTrigger.value;
+  if (!trigger || trigger === true) return;
 
   const resolution = resolveContext7CustomTrigger(trigger, false);
-  customTriggerSelectorInvalid = resolution.invalidSelector;
 
   if (resolution.element?.isConnected) {
     externalTrigger = resolution.element;
@@ -805,13 +770,13 @@ const bindExternalTrigger = () => {
     warnExternalTriggerBindingFailure(trigger, resolution.invalidSelector);
   }
 
-  observeExternalTrigger();
+  if (!resolution.invalidSelector) observeExternalTrigger();
 };
 
 const unbindExternalTrigger = () => {
   customTriggerObserver?.disconnect();
   customTriggerObserver = null;
-  if (activeAnchor.value === externalTrigger) activeAnchor.value = null;
+  if (activeAnchor === externalTrigger) activeAnchor = null;
   externalTrigger?.removeEventListener('click', onExternalTriggerClick);
   if (externalTriggerAccessibility) restoreTriggerAccessibility(externalTriggerAccessibility);
   externalTriggerAccessibility = null;
@@ -819,16 +784,8 @@ const unbindExternalTrigger = () => {
   hasBoundExternalTrigger.value = false;
 };
 
-const syncExternalTriggerExpandedState = () => externalTrigger?.setAttribute('aria-expanded', String(isOpen.value));
-
-const normalizeExternalTrigger = (trigger: Element | string | true | undefined): Element | string | null => {
-  if (typeof trigger === 'string') return normalizeContext7WidgetTrigger(trigger) || null;
-  return isContext7WidgetTriggerElement(trigger) ? trigger : null;
-};
-
 const observeExternalTrigger = () => {
-  const trigger = normalizeExternalTrigger(resolvedCustomTrigger.value);
-  if (!trigger || customTriggerSelectorInvalid || typeof MutationObserver !== 'function') return;
+  if (typeof MutationObserver !== 'function') return;
 
   customTriggerObserver = new MutationObserver(() => {
     if (externalTrigger?.isConnected) return;
@@ -842,11 +799,11 @@ const observeExternalTrigger = () => {
 };
 
 const warnExternalTriggerBindingFailure = (trigger: Element | string, invalidSelector: boolean) => {
-  const warningKey = isContext7WidgetTriggerElement(trigger) ? 'element' : `selector:${trigger}`;
+  const warningKey = typeof trigger === 'string' ? trigger : 'element';
   if (customTriggerWarningKey === warningKey) return;
   customTriggerWarningKey = warningKey;
 
-  if (isContext7WidgetTriggerElement(trigger)) {
+  if (typeof trigger !== 'string') {
     console.warn('[Context7 Widget] Custom trigger element is not connected. Keeping the built-in launcher visible.');
     return;
   }
@@ -863,8 +820,7 @@ const warnExternalTriggerBindingFailure = (trigger: Element | string, invalidSel
 
 const onExternalTriggerClick = (event: Event) => {
   event.preventDefault();
-  activeAnchor.value = event.currentTarget as Element;
-  toggle();
+  openFrom(event.currentTarget);
 };
 
 const scheduleAnchorPositionUpdate = () => {
@@ -882,6 +838,7 @@ const onFloatingLayout = (event: Event) => {
 
 const bindFloatingListeners = () => {
   unbindFloatingListeners();
+  if (resolvedPosition.value === 'inline') return;
   if (resolvedCloseOnOutsideClick.value) {
     document.addEventListener('pointerdown', onDocumentPointerDown, true);
   }
@@ -915,7 +872,7 @@ const unbindFloatingListeners = () => {
 };
 
 const getAnchorElement = (): Element | null =>
-  (activeAnchor.value?.isConnected ? activeAnchor.value : null) ??
+  (activeAnchor?.isConnected ? activeAnchor : null) ??
   managedTrigger.value ??
   (externalTrigger?.isConnected ? externalTrigger : null) ??
   launcher.value;
@@ -932,30 +889,24 @@ const register = () => {
   registeredWidgetId = widgetId;
 };
 
-const getMessages = (): readonly Context7Message[] => engine.getMessages();
+const getMessages = () => engine.getMessages();
+
+const currentState = (messages = getMessages()) => ({ busy: busy.value, messages, open: isOpen.value });
 
 const notifyState = (messages?: readonly Context7Message[]) => {
   if (stateListeners.size === 0) return;
-  const state = {
-    busy: busy.value,
-    messages: messages ?? getMessages(),
-    open: isOpen.value
-  } as const;
+  const state = currentState(messages);
   for (const listener of stateListeners) callContext7ListenerSafely(listener, state);
 };
 
 function subscribe(listener: Context7WidgetStateListener): () => void {
   stateListeners.add(listener);
-  callContext7ListenerSafely(listener, {
-    busy: busy.value,
-    messages: getMessages(),
-    open: isOpen.value
-  });
+  callContext7ListenerSafely(listener, currentState());
   return () => stateListeners.delete(listener);
 }
 
 const unsubscribeEngineState = engine.subscribe(onConversationState, { includeTransient: false });
-const unsubscribeEngineEvents = engine.subscribeEvents(onConversationEvent);
+const unsubscribeEngineEvents = engine.subscribeEvents((event) => renderBridge.handleEvent(event));
 
 const exposed: Context7WidgetExpose = {
   get element() {
@@ -966,7 +917,7 @@ const exposed: Context7WidgetExpose = {
   getMessages,
   isBusy: () => busy.value,
   isOpen: () => isOpen.value,
-  open,
+  open: openPanel,
   reset,
   retry,
   send,
@@ -979,19 +930,24 @@ watch(
   resolvedCustomTrigger,
   () => {
     bindExternalTrigger();
-    activeAnchor.value = null;
+    activeAnchor = null;
   },
   { flush: 'post' }
 );
 watch(
   () => resolvedConfig.value.defaultOpen,
   (value) => {
-    if (value && props.open === undefined) open();
+    if (value && props.open === undefined) openPanel();
+  }
+);
+watch(
+  () => resolvedConfig.value.expandable,
+  (enabled) => {
+    if (!enabled) restoreContext7Panel(panel.value);
   }
 );
 watch(resolvedPosition, () => {
   syncModalState();
-  unbindFloatingListeners();
   if (isOpen.value) {
     bindFloatingListeners();
     updateAnchorPosition();
@@ -1014,11 +970,12 @@ onMounted(() => {
   register();
   emit('ready', detail());
   if (props.open !== undefined) commitOpen(props.open);
-  else if (resolvedConfig.value.defaultOpen) open();
+  else if (resolvedConfig.value.defaultOpen) openPanel();
 });
 
 onBeforeUnmount(() => {
-  cancel();
+  restoreContext7Panel(panel.value);
+  engine.cancel();
   cancelScheduledScroll();
   copyActions.reset(false);
   unsubscribeEngineState();

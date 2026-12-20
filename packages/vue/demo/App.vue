@@ -31,6 +31,7 @@
           <option value="top-left">top-left</option>
           <option value="center">center</option>
           <option value="anchor">anchor</option>
+          <option value="inline">inline</option>
         </select>
       </label>
 
@@ -92,6 +93,7 @@
         :close-on-outside-click="closeOnOutsideClick"
         :color="color || undefined"
         :custom-trigger="customTrigger"
+        expandable
         initial-message="Hello from the Vue demo for **{library}**."
         launcher-label="Ask docs"
         launcher-variant="pill"

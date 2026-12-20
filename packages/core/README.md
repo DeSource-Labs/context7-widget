@@ -136,40 +136,72 @@ await widget.send('Show the installation steps.');
 
 Use `position: 'center'` with `backdrop: true` for a modal help flow. Use a
 corner position without `customTrigger` for the built-in floating launcher.
-Runnable framework-neutral examples are available in the
-[demo gallery](https://context7.desourcelabs.com/examples).
+Try different settings in the
+[playground](https://context7.desourcelabs.com/playground?framework=typescript).
+
+To embed chat in a docs page, pass the container selector as the second
+argument. For example, add `<div id="docs-chat"></div>` to the article and
+mount the widget once the container exists.
+
+```ts
+import { mountContext7Widget } from '@desource/context7-widget';
+
+mountContext7Widget(
+  {
+    library: '/owner/repo',
+    position: 'inline',
+    panelWidth: '100%',
+    headerIcon: '/logo.svg',
+    expandable: true,
+    suggestions: ['How do I install it?', 'Show me a TypeScript example.']
+  },
+  '#docs-chat'
+);
+```
+
+Inline chat opens without a backdrop or autofocus and stays open when a
+visitor clicks elsewhere on the page. Selecting a suggestion fills the
+composer for editing. Sending the first question hides the suggestions.
+`reset()` brings them back.
 
 ## Options
 
 JavaScript uses camel-case option names. Direct custom-element attributes use
-kebab case; script installs prefix those attributes with `data-`.
+kebab case. Script installs prefix those attributes with `data-`.
 
-| JavaScript option     | Custom-element attribute | Type / default                                                     |
-| --------------------- | ------------------------ | ------------------------------------------------------------------ |
-| `library`             | `library`                | Required Context7 library id                                       |
-| `position`            | `position`               | `bottom-right`; also corners, `center`, or `anchor`                |
-| `preset`              | `preset`                 | `default`; also `minimal`, `glass`, `neo`, `terminal`, `brutalist` |
-| `theme`               | `theme`                  | `auto`; also `light` or `dark`                                     |
-| `color`               | `color`                  | No override; presets own the accent                                |
-| `customTrigger`       | `custom-trigger`         | CSS selector, simple element id, or Element in JavaScript          |
-| `backdrop`            | `backdrop`               | `true` for `center`, otherwise `false`                             |
-| `closeOnOutsideClick` | `close-on-outside-click` | `true`                                                             |
-| `defaultOpen`         | `default-open`           | `false`                                                            |
-| `initialMessage`      | `initial-message`        | Built-in greeting; `{library}` is interpolated                     |
-| `labels`              | Property only            | Partial localization object merged with English defaults           |
-| `launcherLabel`       | `launcher-label`         | `Ask Docs AI`                                                      |
-| `launcherVariant`     | `launcher-variant`       | `icon`; also `pill` or `badge`                                     |
-| `linkBaseUrl`         | `link-base-url`          | Base for relative links; defaults to the Context7 library page     |
-| `panelHeight`         | `panel-height`           | Responsive stylesheet default                                      |
-| `panelWidth`          | `panel-width`            | Responsive stylesheet default                                      |
-| `placeholder`         | `placeholder`            | `Ask about the docs...`                                            |
-| `title`               | `dialog-title`           | `Chat with Documentation`                                          |
-| `widgetId`            | `widget-id`              | `default`                                                          |
+| JavaScript option     | Custom-element attribute | Type / default                                                         |
+| --------------------- | ------------------------ | ---------------------------------------------------------------------- |
+| `library`             | `library`                | Required Context7 library id                                           |
+| `position`            | `position`               | `bottom-right` by default, any corner, `center`, `anchor`, or `inline` |
+| `preset`              | `preset`                 | `default`, `minimal`, `glass`, `neo`, `terminal`, or `brutalist`       |
+| `theme`               | `theme`                  | `auto` by default, `light`, or `dark`                                  |
+| `color`               | `color`                  | CSS color. Defaults to the preset accent                               |
+| `customTrigger`       | `custom-trigger`         | CSS selector, simple element id, or Element in JavaScript              |
+| `backdrop`            | `backdrop`               | `true` for `center`, otherwise `false`                                 |
+| `closeOnOutsideClick` | `close-on-outside-click` | `true` for floating panels. Inline panels ignore outside clicks        |
+| `defaultOpen`         | `default-open`           | `true` for `inline`, otherwise `false`                                 |
+| `expandable`          | `expandable`             | `false`. Set to `true` to show the expand control on larger screens    |
+| `headerIcon`          | `header-icon`            | Image URL or `false` (default)                                         |
+| `initialMessage`      | `initial-message`        | `What would you like to know about **{library}**?` or `''` to hide it  |
+| `labels`              | Property only            | Partial localization object merged with English defaults               |
+| `launcherLabel`       | `launcher-label`         | `Ask AI`                                                               |
+| `launcherVariant`     | `launcher-variant`       | `icon` by default, `pill`, or `badge`                                  |
+| `linkBaseUrl`         | `link-base-url`          | Base for relative links. Defaults to the Context7 library page         |
+| `messageStyle`        | `message-style`          | `conversation` (full-width replies) by default, or `bubbles`           |
+| `panelHeight`         | `panel-height`           | Responsive stylesheet default                                          |
+| `panelWidth`          | `panel-width`            | Responsive stylesheet default                                          |
+| `placeholder`         | `placeholder`            | `Ask a question…`                                                      |
+| `suggestions`         | `suggestions`            | Array of starter questions. Defaults to `[]`                           |
+| `title`               | `dialog-title`           | `Ask the docs`                                                         |
+| `widgetId`            | `widget-id`              | `default`                                                              |
 
 For script tags, `library` becomes `data-library`, `dialog-title` becomes
 `data-title`, and the remaining attributes follow the same `data-*` pattern.
-The custom element intentionally uses `dialog-title` rather than the native
-HTML `title` attribute, avoiding an accidental browser tooltip.
+The custom element uses `dialog-title` to avoid a native browser tooltip.
+For `suggestions`, pass a string array in JavaScript or a JSON array in
+markup, such as `data-suggestions='["How do I install it?", "Show me an example."]'`.
+The greeting supports Markdown. The widget replaces `{library}` with the
+configured library id.
 
 The script also accepts Context7's `data-welcome-message`, `data-width` and
 `data-height`. Width and height use pixels, with a range of 320–1200 for width
@@ -177,16 +209,14 @@ and 400–1200 for height, subject to the available viewport. Explicit
 `data-initial-message`, `data-panel-width` and `data-panel-height` take
 precedence. The panel options accept CSS lengths.
 
-Boolean attributes accept explicit values such as `backdrop="false"` and
-`close-on-outside-click="false"`; their mere presence does not force them to
-`true`.
+To disable a boolean option explicitly, use `backdrop="false"` or
+`close-on-outside-click="false"`.
 
-For a mounted element, assign `widget.labels = { send: 'Enviar', ... }` to
-localize visible and assistive text, including attribution and missing-library
-fallbacks. JavaScript helpers accept the same
-`labels` option. Script-tag `data-*` values remain live after connection; a
-canonical custom-element attribute takes precedence only when the application
-explicitly authors it.
+Use `widget.labels = { sendQuestion: 'Enviar pregunta', stopResponse: 'Detener respuesta' }`
+to localize the accessible names of the send and stop icons. The same
+`labels` option covers `expand`, `restore`, attribution, and missing-library
+fallbacks. The loader copies script attributes to the custom element at
+mount time. Update the element itself to change an option later.
 
 ## Generate A Script Tag
 
@@ -222,18 +252,20 @@ processing and retention.
 ## Supported Visual Modes
 
 - Positions: `bottom-right`, `bottom-left`, `top-right`, `top-left`, `center`,
-  and `anchor`
+  `anchor`, and `inline`
 - Presets: `default`, `minimal`, `glass`, `neo`, `terminal`, and `brutalist`
 - Themes: `light`, `dark`, and `auto`
 - Launcher variants: `icon`, `pill`, and `badge`
 
-If `color` is omitted, the preset owns the launcher and send-button color. Set
-`color` only when your product needs a brand override.
+Each preset supplies an accent for light and dark themes. Set `color` to
+override it across the panel, launcher, and composer. Brutalist uses the
+accent for the offset shadow and blends it with the panel text color for
+the border. Use `--c7-accent-contrast` to set the foreground on the accent
+explicitly, including in browsers without automatic contrast support.
 
 ## Customization
 
-Choose a preset first, then override public tokens or parts. Internal `.c7-*`
-classes are private and can change between releases.
+Choose a preset first, then override public tokens or parts.
 
 ### Styling Contract
 
@@ -249,11 +281,11 @@ context7-widget[widget-id='docs'] {
   --c7-panel-color: #f7f2e8;
   --c7-border-color: rgba(247, 242, 232, 0.18);
   --c7-panel-radius: 8px;
+  --c7-composer-radius: 6px;
 }
 
-context7-widget::part(send-button) {
-  min-width: 5rem;
-  text-transform: uppercase;
+context7-widget[widget-id='docs']::part(code-header) {
+  font-size: 13px;
 }
 ```
 
@@ -269,20 +301,22 @@ Public variables include:
   `--c7-launcher-gap`, `--c7-launcher-radius`, `--c7-launcher-shadow`,
   `--c7-launcher-size`
 - Backdrop: `--c7-backdrop`, `--c7-backdrop-filter`
-- Header/footer: `--c7-header-background`, `--c7-footer-background`
-- Messages: `--c7-message-assistant-background`,
+- Header/footer: `--c7-header-background`, `--c7-title-font-size`, `--c7-footer-background`
+- Messages: `--c7-message-font-size`, `--c7-message-assistant-background`,
   `--c7-message-assistant-color`, `--c7-message-user-background`,
   `--c7-message-user-color`, `--c7-message-radius`,
   `--c7-error-background`, `--c7-error-color`
+- Code: `--c7-code-background`, `--c7-code-header-background`, `--c7-code-font-size`
 - Controls: `--c7-control-background`, `--c7-control-border`,
-  `--c7-control-color`
+  `--c7-control-color`, `--c7-composer-radius`
 
 Stable shadow parts:
 
-`backdrop`, `panel`, `header`, `title`, `close-button`, `messages`, `message`,
-`assistant-message`, `user-message`, `error-message`, `typing`, `tool-call`,
-`tool-toggle`, `code-block`, `composer`, `input`, `send-button`, `footer`,
-`powered-by`, and `launcher`.
+`backdrop`, `panel`, `header`, `header-icon`, `title`, `expand-button`,
+`close-button`, `messages`, `message`, `assistant-message`, `user-message`,
+`error-message`, `typing`, `tool-call`, `tool-toggle`, `code-card`,
+`code-header`, `code-block`, `code-copy`, `answer-copy`, `composer`, `input`,
+`send-button`, `footer`, `powered-by`, and `launcher`.
 
 ## Events
 
@@ -310,8 +344,11 @@ message in `getMessages()` with `status: 'cancelled'`. `send()` resolves with a
 status result such as `complete`, `cancelled`, `error`, `busy`, or `empty`.
 `retry()` resends the last failed question without duplicating the user message.
 
-The composer is multiline: Enter sends and Shift+Enter inserts a newline.
-Answers and fenced code blocks have copy actions.
+Enter sends the question. Shift+Enter inserts a newline. Visitors can copy
+the full Markdown answer or just the code in a block. A fence such as
+` ```ts filename="client.ts" ` displays `client.ts` in the header and
+uses TypeScript highlighting.
+
 Markdown escapes raw HTML, allows safe HTTP(S) and relative links, and supports
 headings, fenced code with lightweight highlighting, nested lists, tasks,
 blockquotes, tables, and inline formatting. Streaming text stays escaped plain
@@ -368,13 +405,18 @@ stylesheets are shared when available; older browsers receive an inline
 `<style>` fallback. Centered panels use modal dialog semantics, keep keyboard
 focus inside the panel, make outside content inert, lock page scrolling, close
 with Escape, and restore both document state and focus to the opener.
-Corner and anchored panels remain non-modal.
+Corner, anchored, and inline panels are non-modal until expanded. With
+`expandable: true`, visitors can enlarge a panel without losing their draft.
+Escape restores the previous size. The expand control hides at viewport
+widths of 640px or less. The footer pairs “Powered by” and “Enhanced by”
+with linked logos. Each link includes the company name in its accessible label.
 
 For a restrictive Content Security Policy, allow:
 
 - the widget origin in `script-src`;
 - `https://context7.com` in `connect-src`;
-- `data:` in `img-src` for the embedded DeSource Labs mark.
+- `data:` in `img-src` for the embedded DeSource Labs mark and the image
+  origin for any `headerIcon` you supply.
 
 Browsers using the inline stylesheet fallback also need a compatible
 `style-src` policy. Test the final policy in every browser your application

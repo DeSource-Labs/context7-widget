@@ -1,3 +1,5 @@
+import type { Context7WidgetLabels } from './types.js';
+
 interface InertRecord {
   /** Number of active modal containers in this branch. */
   active: number;
@@ -103,4 +105,67 @@ function releaseScrollLock(document: Document): void {
   scrollLocks.delete(document);
   document.body.style.overflow = record.overflow;
   document.body.style.paddingRight = record.paddingRight;
+}
+
+const expansions = new WeakMap<HTMLDialogElement, () => void>();
+
+/** Promote the existing panel to the top layer, including inside transformed inline hosts. */
+export function toggleContext7Expansion(
+  panel: HTMLDialogElement,
+  labels: Pick<Context7WidgetLabels, 'expand' | 'restore'>,
+  closeOnOutsideClick = true
+): void {
+  if (restoreContext7Panel(panel) || !panel.open) return;
+  const button = panel.querySelector<HTMLButtonElement>('.c7-expand');
+  const modal = panel.ariaModal;
+  const document = panel.ownerDocument;
+  const messages = panel.querySelector<HTMLElement>('.c7-messages');
+  const scroll = messages?.scrollTop;
+  const restore = (event: Event) => {
+    event.preventDefault();
+    restoreContext7Panel(panel);
+  };
+  const onClick = (event: MouseEvent) => {
+    if (event.target !== panel) return;
+    const box = panel.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)
+      restore(event);
+  };
+  panel.toggleAttribute('data-expanded', true);
+  panel.ariaModal = 'true';
+  if (button) button.ariaLabel = labels.restore;
+  // A non-modal open dialog must be closed before showModal().
+  if (panel.showModal && panel.isConnected) {
+    panel.open = false;
+    panel.showModal();
+  }
+  retainScrollLock(document);
+  panel.addEventListener('cancel', restore);
+  if (closeOnOutsideClick) panel.addEventListener('click', onClick);
+  expansions.set(panel, () => {
+    panel.removeEventListener('cancel', restore);
+    panel.removeEventListener('click', onClick);
+    releaseScrollLock(document);
+    const open = panel.open;
+    if (open) panel.close?.();
+    panel.toggleAttribute('data-expanded', false);
+    panel.ariaModal = modal;
+    if (button) button.ariaLabel = labels.expand;
+    if (open) {
+      panel.open = true;
+      if (scroll && !messages.scrollTop) messages.scrollTop = scroll;
+      button?.focus({ preventScroll: true });
+    }
+  });
+  button?.focus({ preventScroll: true });
+}
+
+/** Return true if Escape restored an expanded panel and should not also close it. */
+export function restoreContext7Panel(panel?: HTMLDialogElement | null): boolean {
+  if (!panel) return false;
+  const restore = expansions.get(panel);
+  if (!restore) return false;
+  expansions.delete(panel);
+  restore();
+  return true;
 }

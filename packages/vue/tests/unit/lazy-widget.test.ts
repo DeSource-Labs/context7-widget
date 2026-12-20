@@ -61,6 +61,26 @@ function mount(
 }
 
 describe('deferred widget', () => {
+  it('loads inline by default and forwards presentation props without a trigger interaction', async () => {
+    const { host, loader, props } = mount(
+      { position: 'inline', headerIcon: false, initialMessage: '', expandable: true },
+      undefined,
+      { defaults: { headerIcon: '/logo.svg', suggestions: ['Where do I start?'] } }
+    );
+    await flush();
+    expect(loader).toHaveBeenCalledOnce();
+    expect(host.querySelector('dialog')?.open).toBe(true);
+    expect(host.querySelector('.c7-message')).toBeNull();
+    expect(host.querySelector('.c7-header-icon')).toBeNull();
+    expect(host.querySelector('.c7-expand')).not.toBeNull();
+    expect(host.querySelector('.c7-suggestion')?.textContent).toBe('Where do I start?');
+    props.value.headerIcon = '/custom.svg';
+    props.value.expandable = false;
+    await flush();
+    expect(host.querySelector('.c7-header-icon')?.getAttribute('src')).toBe('/custom.svg');
+    expect(host.querySelector('.c7-expand')).toBeNull();
+  });
+
   it.each(['cancel', 'reset'] as const)('does not send a queued question after %s during loading', async (action) => {
     let finish!: (component: typeof Context7Widget) => void;
     const { exposed } = mount(

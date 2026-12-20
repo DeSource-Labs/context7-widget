@@ -31,7 +31,11 @@ export function mountContext7WidgetFromScript(script: HTMLScriptElement | null):
   }
 
   dataset.c7Mounted = 'true';
-  document.body.append(widget);
+  if (widget.getAttribute('position') === 'inline' && script.parentElement && document.body.contains(script)) {
+    script.after(widget);
+  } else {
+    document.body.append(widget);
+  }
   return widget;
 }
 

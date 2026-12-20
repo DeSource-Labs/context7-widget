@@ -150,7 +150,6 @@ requested paths, the screenshot and full Lighthouse reports in
 `html-official-open.html` to inspect the open panel's failing elements.
 Every HTML report has a matching JSON file.
 
-Run `pnpm comparison:update` to refresh the highlights here, in the README
-and in the [interactive comparison](https://context7.desourcelabs.com/#comparison).
+Run `pnpm comparison:update` to refresh the highlights here and in the README.
 The command also writes a host-by-host breakdown to
 `output/comparison/diagnostics.json`. Run on an idle machine for consistent timings.

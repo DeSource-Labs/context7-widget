@@ -1,152 +1,73 @@
 <template>
-  <section class="site-hero" :class="`site-hero--${tone}`">
-    <LazyGridScan v-if="motionAllowed" class="site-hero__background" v-bind="scanOptions" />
-    <div class="site-hero__shade" />
-    <SiteHeader :items="resolvedNavItems" />
-
-    <div class="site-hero__layout">
-      <div class="site-hero__content">
-        <p class="eyebrow">{{ eyebrow }}</p>
-        <h1>{{ title }}</h1>
-        <p>{{ description }}</p>
-
-        <div v-if="$slots.actions" class="site-hero__actions">
-          <slot name="actions" />
+  <section ref="hero" class="hero" :class="{ 'chat-closed': !chatOpen }">
+    <div v-if="motionAllowed" class="tunnel" aria-hidden="true">
+      <LazyGridScan v-bind="grid" />
+    </div>
+    <div class="shade"></div>
+    <div class="frame herogrid">
+      <div class="intro">
+        <div class="kicker">AI docs chat by DeSource Labs</div>
+        <h1>Go straight to<br /><em>the source.</em></h1>
+        <p>
+          The DeSource Context7 Widget adds AI chat to your site. Context7 answers from your docs. Use your own colors
+          and help button.
+        </p>
+        <div id="hero-actions" class="actions">
+          <NuxtLink class="btn primary" to="/docs">Get started <SiteIcon name="arrow" :size="18" /></NuxtLink
+          ><NuxtLink class="btn secondary" to="/playground"
+            ><SiteIcon name="lab" :size="19" /> Open playground</NuxtLink
+          >
         </div>
       </div>
-
-      <div class="site-hero__product" :aria-label="productAriaLabel">
-        <slot name="product" />
+      <div class="stage">
+        <div class="floating">
+          <!-- Move the same widget so reopening keeps the conversation and draft. -->
+          <Teleport to="#hero-actions" :disabled="chatOpen">
+            <WidgetPreview @update:open="chatOpen = $event" />
+          </Teleport>
+        </div>
       </div>
     </div>
-
-    <HeroMarquee class="site-hero__marquee" :items="marqueeItems" />
   </section>
 </template>
-
 <script setup lang="ts">
-type HeroTone = 'amber' | 'blue' | 'mint';
+useHead({ link: [{ rel: 'preload', as: 'image', href: '/img/grid.webp', fetchpriority: 'high' }] });
 
-type HeroNavItem = {
-  href: string;
-  label: string;
-};
+const hero = useTemplateRef('hero');
+const chatOpen = ref(true);
 
-type HeroScanOptions = Partial<{
-  bloomIntensity: number;
-  bloomSmoothing: number;
-  bloomThreshold: number;
-  chromaticAberration: number;
-  gridScale: number;
-  lineJitter: number;
-  lineStyle: 'dashed' | 'dotted' | 'solid';
-  lineThickness: number;
-  linesColor: string;
-  noiseIntensity: number;
-  scanColor: string;
-  scanDelay: number;
-  scanDirection: 'backward' | 'forward' | 'pingpong';
-  scanDuration: number;
-  scanGlow: number;
-  scanOnClick: boolean;
-  scanOpacity: number;
-  scanPhaseTaper: number;
-  scanSoftness: number;
-  sensitivity: number;
-}>;
-
-const defaultNavItems: HeroNavItem[] = [
-  { href: '/#comparison', label: 'Compare' },
-  { href: '/examples', label: 'Examples' },
-  { href: '/customization', label: 'Customize' }
-];
-
-const scanDefaults = {
-  amber: {
-    bloomIntensity: 0.32,
-    bloomSmoothing: 0.36,
-    bloomThreshold: 0.05,
-    chromaticAberration: 0.0015,
-    gridScale: 0.09,
-    lineJitter: 0.04,
-    lineStyle: 'solid',
-    lineThickness: 1.12,
-    linesColor: '#5a5736',
-    noiseIntensity: 0.012,
-    scanColor: '#ffb45e',
-    scanDelay: 1,
-    scanDirection: 'pingpong',
-    scanDuration: 3.3,
-    scanGlow: 0.86,
-    scanOnClick: true,
-    scanOpacity: 0.74,
-    scanPhaseTaper: 0.38,
-    scanSoftness: 1.6,
-    sensitivity: 0.38
+watch(
+  chatOpen,
+  (open) => {
+    const target = hero.value?.querySelector<HTMLElement>(open ? 'dialog' : '[part="launcher"]');
+    target?.focus({ preventScroll: true });
+    hero.value?.querySelector(open ? '.stage' : '.intro')?.scrollIntoView({ block: 'nearest' });
   },
-  blue: {
-    bloomIntensity: 0.36,
-    bloomSmoothing: 0.34,
-    bloomThreshold: 0.05,
-    chromaticAberration: 0.0016,
-    gridScale: 0.085,
-    lineJitter: 0.04,
-    lineStyle: 'solid',
-    lineThickness: 1.15,
-    linesColor: '#315f68',
-    noiseIntensity: 0.012,
-    scanColor: '#7ab8ff',
-    scanDelay: 0.7,
-    scanDirection: 'pingpong',
-    scanDuration: 3.1,
-    scanGlow: 0.92,
-    scanOnClick: true,
-    scanOpacity: 0.78,
-    scanPhaseTaper: 0.35,
-    scanSoftness: 1.5,
-    sensitivity: 0.42
-  },
-  mint: {
-    bloomIntensity: 0.34,
-    bloomSmoothing: 0.32,
-    bloomThreshold: 0.04,
-    chromaticAberration: 0.0018,
-    gridScale: 0.085,
-    lineJitter: 0.05,
-    lineStyle: 'solid',
-    lineThickness: 1.25,
-    linesColor: '#265746',
-    noiseIntensity: 0.012,
-    scanColor: '#7cffb2',
-    scanDelay: 0.9,
-    scanDirection: 'pingpong',
-    scanDuration: 2.8,
-    scanGlow: 0.92,
-    scanOnClick: true,
-    scanOpacity: 0.76,
-    scanPhaseTaper: 0.32,
-    scanSoftness: 1.45,
-    sensitivity: 0.48
-  }
-} satisfies Record<HeroTone, HeroScanOptions>;
-
-const props = withDefaults(
-  defineProps<{
-    description: string;
-    eyebrow: string;
-    marqueeItems: HeroMarqueeItem[];
-    navItems?: HeroNavItem[];
-    productAriaLabel?: string;
-    scan?: HeroScanOptions;
-    title: string;
-    tone?: HeroTone;
-  }>(),
-  {
-    productAriaLabel: 'Context7 widget preview',
-    tone: 'mint'
-  }
+  { flush: 'post' }
 );
 
+const grid = {
+  bloomIntensity: 0.34,
+  bloomSmoothing: 0.32,
+  bloomThreshold: 0.04,
+  chromaticAberration: 0.0018,
+  gridScale: 0.085,
+  lineJitter: 0.05,
+  lineStyle: 'solid',
+  lineThickness: 1.25,
+  linesColor: '#265746',
+  noiseIntensity: 0.012,
+  scanColor: '#7cffb2',
+  scanDelay: 0.9,
+  scanDirection: 'pingpong',
+  scanDuration: 2.8,
+  scanGlow: 0.92,
+  scanOnClick: true,
+  scanOpacity: 0.76,
+  scanPhaseTaper: 0.32,
+  scanSoftness: 1.45,
+  sensitivity: 0.48
+} as const;
 const motionAllowed = ref(false);
 let stopMotionListener: (() => void) | undefined;
 onMounted(() => {
@@ -154,15 +75,16 @@ onMounted(() => {
   const syncMotion = () => {
     motionAllowed.value = !preference.matches;
   };
-  syncMotion();
+  onNuxtReady(syncMotion);
   preference.addEventListener('change', syncMotion);
   stopMotionListener = () => preference.removeEventListener('change', syncMotion);
 });
 onBeforeUnmount(() => stopMotionListener?.());
 
-const resolvedNavItems = computed(() => props.navItems ?? defaultNavItems);
-const scanOptions = computed(() => ({
-  ...scanDefaults[props.tone],
-  ...props.scan
-}));
+onErrorCaptured((error) => {
+  if (/WebGL/.test(error.message)) {
+    motionAllowed.value = false;
+    return false;
+  }
+});
 </script>

@@ -137,8 +137,6 @@ describe('DOM accessibility helpers', () => {
     expect(root.style.getPropertyValue('--c7-anchor-max-height')).toBe('296px');
     expect(root.style.getPropertyValue('--c7-anchor-max-width')).toBe('576px');
     expect(root.style.getPropertyValue('--c7-anchor-top')).toBe('112px');
-    expect(root.style.getPropertyValue('--c7-anchor-origin')).toBe('bottom right');
-    expect(root.style.getPropertyValue('--c7-anchor-translate-y')).toBe('8px');
   });
 
   it('falls back to document dimensions for zero viewport dimensions', () => {
@@ -186,7 +184,6 @@ describe('DOM accessibility helpers', () => {
 
     updateAnchorPosition('anchor', anchor, panel, root.style);
     expect(root.style.getPropertyValue('--c7-anchor-max-width')).toBe('616px');
-    expect(root.style.getPropertyValue('--c7-anchor-translate-y')).toBe('-8px');
   });
 
   it('uses native animation frames and resolves direct custom-trigger elements without warnings', () => {

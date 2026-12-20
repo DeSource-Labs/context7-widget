@@ -1,0 +1,230 @@
+:is(html, body):has(dialog.code[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+dialog.code {
+  --inset: clamp(14px, 4vw, 26px);
+  --edge: 16px;
+  margin: auto;
+  padding: 0;
+  position: fixed;
+  outline: 0;
+  width: 748px;
+  max-width: calc(100% - 16px);
+  height: 748px;
+  max-height: calc(100dvh - clamp(16px, 6dvh, 64px));
+  overflow: clip;
+  border: 1px solid #c0ffde33;
+  border-radius: 18px;
+  background: radial-gradient(560px 186px at top left, #7cffb212, transparent), #101616;
+  box-shadow: 0 20px 110px #020406aa;
+  color: var(--title);
+}
+dialog.code[open] {
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+dialog.code::backdrop {
+  background: #040806bb;
+  backdrop-filter: blur(7px);
+}
+.modalhead,
+.modalhead h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.modalhead {
+  justify-content: space-between;
+  position: relative;
+  padding: calc(var(--inset) * 0.75) var(--inset) 6px;
+}
+.modalhead h2 {
+  font-size: clamp(21px, 4vw, 26px);
+}
+.modalhead h2 svg {
+  color: var(--mint);
+}
+.modalhead .iconbtn {
+  width: 36px;
+  height: 36px;
+  color: var(--mute);
+  border-radius: 50%;
+  background: #ffffff09;
+}
+.modalhead .iconbtn:hover {
+  color: var(--title);
+  background: #ffffff18;
+}
+// Let the shell place the controls and code in separate rows on tall screens.
+.codecontent {
+  display: contents;
+}
+.codeoptions {
+  position: relative;
+  padding-inline: var(--inset);
+}
+.codeoptions .install {
+  margin-top: var(--edge);
+  background: #0a1010;
+  border-color: #86f8bc38;
+}
+.codecontent,
+.codeview {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #596b64 transparent;
+  scroll-padding-block: var(--edge);
+}
+.codeview {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--edge) + 2px) var(--inset);
+  outline: none;
+}
+// Draw above the scrolling code and the glass edges of the visible grid row.
+dialog.code:has(.codeview:focus-visible)::after {
+  content: '';
+  position: absolute;
+  grid-area: 3 / 1;
+  inset: 2px;
+  z-index: 2;
+  pointer-events: none;
+  border: 2px solid var(--mint);
+  border-radius: 8px;
+}
+.codeview p {
+  font-size: clamp(14px, 2vmin, 15px);
+  line-height: 1.5;
+  color: var(--mute);
+}
+.codeview .block {
+  flex: 1 0 auto;
+  margin-top: var(--edge);
+}
+.codeview .block code {
+  min-width: 0;
+}
+.codeview .line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.codeview .numbered .line {
+  position: relative;
+  padding-left: 3em;
+}
+.codeview .line b {
+  position: absolute;
+  left: 0;
+  user-select: none;
+}
+.codeguide {
+  position: relative;
+  margin: 0;
+  padding: 0 var(--inset);
+  min-height: clamp(52px, 8dvh, 62px);
+  border-top: 1px solid var(--line);
+  background: #86f8bc08;
+  border-radius: 0 0 16px 16px;
+  outline-offset: -4px;
+}
+.codeguide:hover {
+  background: #86f8bc13;
+}
+.codeguide .icon-arrow {
+  margin-left: auto;
+}
+:is(.codeoptions, .modalhead)::after,
+.codeguide::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 100% 0 auto;
+  height: var(--edge);
+  pointer-events: none;
+  backdrop-filter: blur(5px) saturate(140%);
+  background: #10161699;
+  mask-image: linear-gradient(black, transparent);
+}
+.modalhead::after {
+  display: none;
+}
+.codeguide::before {
+  inset: auto 0 100%;
+  mask-image: linear-gradient(transparent, black);
+}
+@media (max-width: 620px) {
+  .codeview .block code {
+    font-size: 12px;
+  }
+  dialog.code {
+    --edge: 12px;
+  }
+  .codeview .block pre {
+    padding: 12px;
+  }
+  .codeview .numbered .line {
+    padding-left: 2.4em;
+  }
+}
+@media (max-height: 520px) {
+  dialog.code {
+    --edge: 8px;
+    --inset: 14px;
+    max-height: calc(100dvh - 12px);
+    border-radius: 12px;
+  }
+  dialog.code[open] {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .modalhead {
+    padding-block: 6px;
+  }
+  // Only the title stays above the scroller when vertical space is limited.
+  .modalhead::after,
+  .codecontent {
+    display: block;
+  }
+  .codeoptions::after {
+    display: none;
+  }
+  .codeview {
+    overflow: visible;
+  }
+  dialog.code:has(.codeview:focus-visible)::after {
+    grid-row: 2;
+  }
+  .codeview .block pre {
+    padding-block: 10px;
+  }
+  .modalhead h2 {
+    font-size: 20px;
+  }
+  .codeoptions .framework button {
+    min-height: 38px;
+  }
+  .codeoptions .block.install {
+    padding-block: 5px;
+  }
+  dialog.code .install .copy {
+    top: 8px;
+  }
+}
+@media (max-height: 520px) and (min-width: 480px) {
+  .codeguide {
+    position: absolute;
+    top: 6px;
+    right: 62px;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    font-size: 14px;
+    gap: 7px;
+  }
+  .codeguide::before {
+    content: none;
+  }
+}

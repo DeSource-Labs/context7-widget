@@ -1,0 +1,157 @@
+@media (prefers-reduced-motion: no-preference) {
+  .site-icon {
+    overflow: visible;
+  }
+  .site-icon,
+  .site-icon path,
+  :is(.word, .base, [data-framework]) img,
+  .thumb i,
+  .custom span {
+    transform-origin: center;
+    transition:
+      transform 240ms ease-out,
+      filter 160ms,
+      opacity 160ms;
+  }
+  .icon-ask path:last-child {
+    transform-origin: 18px 6px;
+  }
+
+  :is(a, button, label, summary):is(:hover, :focus-visible),
+  label:has(:focus-visible) {
+    .icon-arrow,
+    .icon-right,
+    .icon-panes path:last-child {
+      transform: translateX(3px);
+    }
+    .icon-out {
+      transform: translate(2px, -2px);
+    }
+    .icon-down,
+    .icon-layers path:last-child {
+      transform: translateY(2px);
+    }
+    .icon-up,
+    .icon-layers path:first-child,
+    .thumb i {
+      transform: translateY(-2px);
+    }
+    .icon-github,
+    .icon-box {
+      transform: translateY(-1px) rotate(-10deg);
+    }
+    .icon-copy path:first-child {
+      transform: translate(1.5px, 1.5px);
+    }
+    .icon-copy path:last-child,
+    .icon-cursor {
+      transform: translate(-1.5px, -1.5px);
+    }
+    .icon-lab path:first-child,
+    .icon-menu path:first-child,
+    .icon-code path:nth-child(2),
+    .icon-list path:last-child {
+      transform: translateX(2px);
+    }
+    .icon-lab path:last-child,
+    .icon-menu path:last-child,
+    .icon-code path:first-child {
+      transform: translateX(-2px);
+    }
+    .icon-ask path:last-child {
+      transform: rotate(90deg) scale(1.2);
+      transition-duration: 400ms;
+    }
+    .icon-close,
+    .icon-rotate,
+    &.custom span {
+      transform: rotate(90deg);
+    }
+    .icon-reset {
+      transform: rotate(-75deg);
+    }
+    .icon-sun {
+      transform: rotate(45deg);
+    }
+    .icon-moon {
+      transform: rotate(-25deg);
+    }
+    .icon-contrast {
+      transform: rotate(180deg);
+      transition-duration: 380ms;
+    }
+    .icon-desktop,
+    .icon-context,
+    .icon-search {
+      transform: scale(1.14);
+    }
+    .icon-phone {
+      animation: phone-buzz 360ms ease-in-out;
+    }
+    .icon-book path:last-child {
+      animation: turn-page 480ms ease-in-out;
+    }
+    .icon-terminal path:last-child {
+      animation: cursor-blink 400ms steps(1) 2;
+    }
+    .icon-check path {
+      stroke-dasharray: 1;
+      animation: draw-check 250ms ease-out;
+    }
+  }
+
+  :is(.word, .base a):is(:hover, :focus-visible) img {
+    transform: perspective(80px) rotateY(-25deg) rotateX(12deg) scale(1.1);
+  }
+  [data-framework]:is(:hover, :focus-visible) {
+    img {
+      transform: translateY(-2px) rotate(-6deg);
+    }
+    &[data-framework='React'] img {
+      transform: rotate(60deg);
+      transition-duration: 480ms;
+    }
+    &[data-framework='Vue'] img {
+      transform: translateY(2px) scale(1.08);
+    }
+    &[data-framework='Nuxt'] img {
+      transform: translateY(-2px) scale(1.1);
+    }
+    &[data-framework='Svelte'] img {
+      transform: rotate(15deg);
+    }
+    &[data-framework='Angular'] img {
+      transform: perspective(60px) rotateY(-30deg) scale(1.1);
+    }
+  }
+
+  @keyframes phone-buzz {
+    20%,
+    60% {
+      transform: rotate(9deg);
+    }
+    40%,
+    80% {
+      transform: rotate(-9deg);
+    }
+  }
+  @keyframes turn-page {
+    25%,
+    75% {
+      opacity: 1;
+    }
+    to {
+      transform: scaleX(-1);
+    }
+  }
+  @keyframes cursor-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes draw-check {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+}

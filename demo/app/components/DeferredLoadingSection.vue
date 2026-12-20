@@ -1,128 +1,76 @@
 <template>
-  <section id="load-on-first-interaction" class="lazy-loading-section" aria-labelledby="lazy-loading-heading">
-    <div class="section-heading">
-      <p class="eyebrow">Load when needed</p>
-      <h2 id="lazy-loading-heading">Load on first interaction.</h2>
-      <p>
-        Show your help button right away. Download the conversation renderer and widget styles when a visitor opens
-        chat, then keep the widget mounted so later opens retain the conversation and draft.
-      </p>
-      <p>
-        The first open waits for that download. Keep both the widget and its stylesheet out of your initial imports to
-        defer them together.
-      </p>
-    </div>
-
-    <div class="lazy-loading__tabs" role="tablist" aria-label="Lazy loading framework">
-      <button
-        v-for="(example, index) in lazyLoadingExamples"
-        :id="`lazy-${example.id}-tab`"
-        :key="example.id"
-        ref="frameworkTabs"
-        aria-controls="lazy-loading-panel"
-        :aria-selected="selectedIndex === index"
-        :tabindex="selectedIndex === index ? 0 : -1"
-        role="tab"
-        type="button"
-        @click="selectedIndex = index"
-        @keydown="onTabKeydown($event, index)"
+  <div :key="stack">
+    <template v-if="example">
+      <p>{{ example.description }}</p>
+      <CodeBlock
+        v-for="snippet in example.snippets"
+        :key="snippet.filename"
+        :label="snippet.filename"
+        :source="snippet.code"
+        numbered
+      />
+      <h3>{{ example.approach }}</h3>
+      <ul>
+        <li v-for="note in example.notes" :key="note">{{ note }}</li>
+      </ul>
+    </template>
+    <p v-else>
+      Render a help button before loading chat. When a visitor first presses it,
+      {{ stack === 'Script' ? 'add the script tag' : 'import the TypeScript package dynamically' }} and open the widget.
+      Keep the button on the page so Escape can return focus to it.
+    </p>
+    <div class="links">
+      <a class="textlink" :href="guide" target="_blank" rel="noopener noreferrer">
+        {{ stack }} loading guide <SiteIcon name="out" :size="15" />
+      </a>
+      <a
+        v-if="example?.exampleHref"
+        class="textlink"
+        :href="example.exampleHref"
+        target="_blank"
+        rel="noopener noreferrer"
       >
-        <img :src="`/img/${example.id}.png`" alt="" width="20" height="20" loading="lazy" />
-        {{ example.label }}
-      </button>
+        Runnable example <SiteIcon name="out" :size="15" />
+      </a>
     </div>
-
-    <div
-      id="lazy-loading-panel"
-      :key="selectedExample.id"
-      :aria-labelledby="`lazy-${selectedExample.id}-tab`"
-      class="lazy-loading__panel"
-      role="tabpanel"
-      tabindex="0"
-    >
-      <div class="lazy-loading__guidance">
-        <div>
-          <h3>{{ selectedExample.approach }}</h3>
-          <p>{{ selectedExample.description }}</p>
-          <div class="lazy-loading__links">
-            <a :href="selectedExample.docsHref" target="_blank" rel="noopener noreferrer">
-              Read the {{ selectedExample.label }} loading guide
-              <SiteIcon name="arrow-square-out" :size="16" aria-hidden="true" />
-            </a>
-            <a
-              v-if="selectedExample.exampleHref"
-              :href="selectedExample.exampleHref"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View runnable example
-              <SiteIcon name="arrow-square-out" :size="16" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-        <ul>
-          <li v-for="note in selectedExample.notes" :key="note">{{ note }}</li>
-        </ul>
-      </div>
-
-      <div class="lazy-loading__snippets">
-        <CodeBlock
-          v-for="(snippet, index) in selectedExample.snippets"
-          :id="`lazy-${selectedExample.id}-${index}`"
-          :key="snippet.filename"
-          :label="snippet.filename"
-          :code="snippet.code"
-        />
-      </div>
-      <p class="lazy-loading__setup">
-        <a href="/#paths">Install your framework package</a> and replace <code>/owner/repo</code> with your Context7
-        library id. Keep your help button outside the deferred component so visitors can activate it with a mouse,
-        touch, or keyboard.
-      </p>
-    </div>
-  </section>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { lazyLoadingExamples } from '~/utils/lazy-loading';
+import type { Stack } from '~/utils/snippets';
 
-const selectedIndex = ref(0);
-const selectedExample = computed(() => lazyLoadingExamples[selectedIndex.value]!);
-const frameworkTabs = useTemplateRef<HTMLButtonElement[]>('frameworkTabs');
-
-// Nuxt restores the query string after hydrating the prerendered page.
-const route = useRoute();
-watch(
-  () => route.query.framework,
-  (framework) => {
-    const index = lazyLoadingExamples.findIndex((item) => item.id === framework);
-    if (index >= 0) selectedIndex.value = index;
-  },
-  { immediate: true }
+const props = defineProps<{ stack: Stack }>();
+const example = computed(() => lazyLoadingExamples.find((item) => item.label === props.stack));
+const guide = computed(
+  () =>
+    example.value?.docsHref ??
+    'https://github.com/DeSource-Labs/context7-widget/blob/main/docs/INTEGRATION.md#load-the-' +
+      (props.stack === 'Script' ? 'script' : 'typescript-package') +
+      '-on-the-first-click'
 );
-
-async function onTabKeydown(event: KeyboardEvent, index: number) {
-  const last = lazyLoadingExamples.length - 1;
-  let next: number;
-  switch (event.key) {
-    case 'ArrowRight':
-      next = index === last ? 0 : index + 1;
-      break;
-    case 'ArrowLeft':
-      next = index === 0 ? last : index - 1;
-      break;
-    case 'Home':
-      next = 0;
-      break;
-    case 'End':
-      next = last;
-      break;
-    default:
-      return;
-  }
-  event.preventDefault();
-  selectedIndex.value = next;
-  await nextTick();
-  frameworkTabs.value?.[next]?.focus();
-}
 </script>
+
+<style scoped>
+p {
+  margin-top: 12px;
+}
+h3 {
+  margin-top: 24px;
+}
+ul {
+  font-size: 15px;
+  color: var(--mute);
+  line-height: 1.6;
+  padding-left: 20px;
+  margin-top: 12px;
+}
+li + li {
+  margin-top: 8px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
+</style>

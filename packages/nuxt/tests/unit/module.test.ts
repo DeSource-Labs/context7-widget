@@ -188,7 +188,7 @@ describe('Nuxt module', () => {
     const publicRuntimeConfig = {
       context7Widget: {
         defaults: {
-          labels: { send: 'Search' },
+          labels: { sendQuestion: 'Search' },
           theme: 'dark'
         },
         marker: 'preserved'
@@ -202,7 +202,7 @@ describe('Nuxt module', () => {
         componentName: 'DocsAssistant',
         defaults: {
           library: '/vercel/nuxt',
-          labels: { close: 'Dismiss', send: 'Ask' },
+          labels: { close: 'Dismiss', sendQuestion: 'Ask' },
           preset: 'glass',
           theme: 'light'
         }
@@ -214,7 +214,7 @@ describe('Nuxt module', () => {
     expect(publicRuntimeConfig.context7Widget).toEqual({
       defaults: {
         library: '/vercel/nuxt',
-        labels: { close: 'Dismiss', send: 'Search' },
+        labels: { close: 'Dismiss', sendQuestion: 'Search' },
         preset: 'glass',
         theme: 'dark'
       },

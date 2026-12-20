@@ -193,8 +193,6 @@ export function useContext7Widget(source: MaybeRefOrGetter<UseContext7WidgetOpti
     messages.value = [];
   }
 
-  const controls = createContext7WidgetControls(resolveController, syncState);
-
   onMounted(() => {
     if (options.value.autoMount && !ownsWidget.value) mount();
     else syncState();
@@ -227,18 +225,11 @@ export function useContext7Widget(source: MaybeRefOrGetter<UseContext7WidgetOpti
   });
 
   return {
-    cancel: controls.cancel,
-    close: controls.close,
-    getMessages: controls.getMessages,
+    ...createContext7WidgetControls(resolveController, syncState),
     isBusy: readonly(isBusy) as Readonly<Ref<boolean>>,
     isOpen: readonly(isOpen) as Readonly<Ref<boolean>>,
     messages: readonly(messages) as Readonly<ShallowRef<readonly Context7Message[]>>,
     mount,
-    open: controls.open,
-    reset: controls.reset,
-    retry: controls.retry,
-    send: controls.send,
-    toggle: controls.toggle,
     unmount,
     widget: readonly(widget) as Readonly<ShallowRef<HTMLElement | null>>
   };

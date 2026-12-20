@@ -115,7 +115,22 @@ The controller exposes reactive `element`, `isOpenState`, `isBusyState`, and `me
 
 ## Customization
 
-Every shared option is supported: `library`, `theme`, `preset`, `position`, `color`, `customTrigger`, `backdrop`, `closeOnOutsideClick`, `defaultOpen`, `initialMessage`, `labels`, `launcherLabel`, `launcherVariant`, `linkBaseUrl`, `panelHeight`, `panelWidth`, `placeholder`, `title`, and `widgetId`.
+The component accepts `library`, `theme`, `preset`, `position`, `color`, `customTrigger`, `backdrop`, `closeOnOutsideClick`, `defaultOpen`, `expandable`, `headerIcon`, `initialMessage`, `labels`, `launcherLabel`, `launcherVariant`, `linkBaseUrl`, `messageStyle`, `panelHeight`, `panelWidth`, `placeholder`, `suggestions`, `title`, and `widgetId`.
+
+Use `position="inline"` to place the panel in a page. It opens by default without moving focus. Selecting a suggested question fills the input so the visitor can edit it before sending.
+
+```svelte
+<Context7Widget
+  library="/owner/repo"
+  position="inline"
+  preset="glass"
+  headerIcon="/logo.svg"
+  expandable
+  suggestions={['How do I install it?', 'Where is the API reference?']}
+/>
+```
+
+Omit `headerIcon` or pass `headerIcon={false}` to show the title alone. Set `initialMessage=""` to hide the greeting or `messageStyle="bubbles"` to give assistant replies a background. On larger screens, `expandable` lets readers enlarge the panel and press Escape to restore it without losing their draft.
 
 Use `labels` for localized visible and assistive text. Relative Markdown links resolve against the Context7 library page unless `linkBaseUrl` supplies another documentation origin.
 
@@ -141,7 +156,7 @@ Callback props are `onReady`, `onOpen`, `onClose`, `onCancel`, `onQuestion`, `on
 
 ## UX and accessibility
 
-The composer supports multiline input: Enter sends and Shift+Enter inserts a newline. During streaming, Send becomes an enabled Stop action. Completed answers and code blocks have explicit copy actions, errors expose retry, and cancelling preserves partial answers. Reader-aware scrolling follows new output only while the conversation stays near the bottom.
+Enter sends and Shift+Enter inserts a newline. During streaming, the send arrow becomes a stop button. Readers can copy completed answers and code blocks, retry failed requests and keep partial answers after cancellation. The conversation follows new output only while the reader stays near the bottom.
 
 Triggers synchronize `aria-controls`, `aria-expanded`, and `aria-haspopup`. Centered dialogs trap focus, isolate background content, and lock page scrolling; corner and anchored panels remain non-modal. External trigger attributes are restored after unmount.
 

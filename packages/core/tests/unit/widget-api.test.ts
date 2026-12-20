@@ -105,7 +105,7 @@ describe('Context7WidgetElement public API', () => {
     const send = widget.shadowRoot?.querySelector<HTMLButtonElement>('[data-c7-send]');
     expect(widget.isBusy()).toBe(false);
     expect(input?.disabled).toBe(false);
-    expect(send?.textContent?.trim()).toBe('Send');
+    expect(send?.textContent?.trim()).toBe('');
     expect(widget.shadowRoot?.textContent).toContain('Unable to connect to the Context7 chat service.');
     expect(widget.shadowRoot?.querySelector<HTMLAnchorElement>('[role="alert"] a')?.href).toBe(
       'https://context7.com/owner/repo/admin?tab=chat'

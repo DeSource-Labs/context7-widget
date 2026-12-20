@@ -15,6 +15,22 @@ declare function expectType<Type>(value: Type): void;
 const LazyContext7Widget = createLazyContext7Widget(async () => Context7Widget);
 expectType<typeof Context7Widget>(LazyContext7Widget);
 
+expectType<Context7WidgetProps>({
+  library: '/owner/repo',
+  position: 'inline',
+  headerIcon: false,
+  expandable: true,
+  initialMessage: '',
+  messageStyle: 'conversation',
+  suggestions: ['How do I install it?'] as const
+});
+
+expectType<Context7WidgetProps>({
+  library: '/owner/repo',
+  // @ts-expect-error Provide an image URL or false.
+  headerIcon: true
+});
+
 expectType<Partial<Context7WidgetLabels>>({ poweredBy: 'Propulsé par' });
 expectType<Context7WidgetProps>({ preset: 'glass' } as Context7WidgetProps);
 

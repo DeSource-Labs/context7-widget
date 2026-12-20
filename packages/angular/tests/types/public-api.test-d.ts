@@ -1,4 +1,4 @@
-import type { EnvironmentProviders, Signal } from '@angular/core';
+import type { EnvironmentProviders, Signal, Type } from '@angular/core';
 import { ElementRef } from '@angular/core';
 import {
   Context7Widget,
@@ -6,6 +6,7 @@ import {
   Context7WidgetTrigger,
   provideContext7Widget,
   type Context7AngularCustomTrigger,
+  type Context7MessageStyle,
   type Context7WidgetAnswerCompleteEventDetail,
   type Context7WidgetAngularOptions,
   type Context7WidgetHandle,
@@ -13,39 +14,41 @@ import {
   type Context7WidgetSendResult
 } from '@src/public-api';
 
-const providers: EnvironmentProviders = provideContext7Widget({
-  launcherLabel: 'Ask docs',
-  preset: 'glass',
-  theme: 'auto'
-});
+declare function expectType<T>(value: T): void;
+
+expectType<Type<Context7WidgetTrigger>>(Context7WidgetTrigger);
+expectType<EnvironmentProviders>(
+  provideContext7Widget({
+    launcherLabel: 'Ask docs',
+    preset: 'glass',
+    theme: 'auto'
+  })
+);
 
 const triggerElement = document.createElement('button');
 const triggerRef = new ElementRef(triggerElement);
 const triggers: Context7AngularCustomTrigger[] = [true, 'docs-trigger', triggerElement, triggerRef];
+const messageStyle: Context7MessageStyle = 'bubbles';
 const options: Context7WidgetAngularOptions = {
   customTrigger: triggers[0],
+  expandable: true,
+  headerIcon: false,
   library: '/owner/repo',
-  open: true
+  messageStyle,
+  open: true,
+  position: 'inline',
+  suggestions: ['How do I install this library?']
 };
-const mountOptions: Context7WidgetMountOptions = { ...options, library: options.library };
+expectType<Context7WidgetMountOptions>({ ...options, library: options.library });
 
 declare const widget: Context7Widget;
 declare const service: Context7WidgetService;
-const handle: Context7WidgetHandle = widget;
-const componentOpenSignal: Signal<boolean> = widget.isOpen;
-const componentBusySignal: Signal<boolean> = widget.busy;
-const openSignal: Signal<boolean> = service.isOpen;
-const sendResult: Promise<Context7WidgetSendResult> = widget.send('Question');
+expectType<Context7WidgetHandle>(widget);
+expectType<Signal<boolean>>(widget.isOpen);
+expectType<Signal<boolean>>(widget.busy);
+expectType<Signal<boolean>>(service.isOpen);
+expectType<Promise<Context7WidgetSendResult>>(widget.send('Question'));
 widget.answerComplete.subscribe((detail: Context7WidgetAnswerCompleteEventDetail) => detail.answer);
-
-void Context7WidgetTrigger;
-void providers;
-void mountOptions;
-void handle;
-void componentOpenSignal;
-void componentBusySignal;
-void openSignal;
-void sendResult;
 
 // @ts-expect-error component state signals are readonly public views
 widget.isOpen.set(true);

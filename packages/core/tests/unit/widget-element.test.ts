@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Context7WidgetElement, defineContext7Widget } from '@src/index';
+import { Context7WidgetElement, defineContext7Widget, mountContext7Widget } from '@src/index';
 import { setDocumentClientSize, setElementRect, setElementSize, setViewportSize } from '@common/tests/unit/dom';
 import { createSseStream } from '@common/tests/unit/stream';
 
@@ -31,6 +31,30 @@ describe('Context7WidgetElement', () => {
     expect(questions).toEqual(['How do layouts work?']);
     expect(window.Context7Widget?.isOpen()).toBe(true);
     expect(widget.shadowRoot?.textContent).toContain('Use the app router.');
+  });
+
+  it.each(['inline', 'anchor'] as const)('restores %s focus to the trigger that replaces the launcher', (position) => {
+    const trigger = document.createElement('button');
+    document.body.append(trigger);
+    const widget = mountContext7Widget({ defaultOpen: false, library: '/owner/repo', position });
+    const launcher = widget.shadowRoot!.querySelector<HTMLButtonElement>('.c7-launcher')!;
+    launcher.focus();
+    launcher.click();
+    widget.addEventListener('c7:close', () => {
+      widget.customTrigger = trigger;
+    });
+    widget.close();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('skips inline focus restoration when the close listener reopens the panel', () => {
+    const trigger = document.createElement('button');
+    document.body.append(trigger);
+    const widget = mountContext7Widget({ customTrigger: trigger, library: '/owner/repo', position: 'inline' });
+    const focus = vi.spyOn(trigger, 'focus');
+    widget.addEventListener('c7:close', () => widget.open());
+    widget.close();
+    expect(focus).not.toHaveBeenCalled();
   });
 
   it('supports custom trigger clicks', () => {
@@ -126,7 +150,9 @@ describe('Context7WidgetElement', () => {
       clientHeight: { configurable: true, value: 200 },
       scrollHeight: { configurable: true, value: 1_000 }
     });
-    const setPanelAttribute = vi.spyOn(panel, 'setAttribute');
+    const busyChanges: MutationRecord[] = [];
+    const observer = new MutationObserver((records) => busyChanges.push(...records));
+    observer.observe(panel, { attributeFilter: ['aria-busy'], attributeOldValue: true });
 
     const pending = widget.send('Stream a long answer');
     await vi.waitFor(() => expect(stream).toBeDefined());
@@ -144,9 +170,9 @@ describe('Context7WidgetElement', () => {
 
     stream?.close();
     await pending;
-    expect(
-      setPanelAttribute.mock.calls.filter(([name, value]) => name === 'aria-busy' && value === 'true')
-    ).toHaveLength(1);
+    observer.disconnect();
+    expect(busyChanges.map(({ oldValue }) => oldValue)).toEqual(['false', 'true']);
+    expect(panel.getAttribute('aria-busy')).toBe('false');
   });
 
   it('fails open again when a bound selector trigger is removed', async () => {
@@ -193,10 +219,10 @@ describe('Context7WidgetElement', () => {
     document.body.append(widget);
     widget.open();
 
-    widget.labels = { close: 'Dismiss docs', send: 'Ask now' };
+    widget.labels = { close: 'Dismiss docs', sendQuestion: 'Ask now' };
     expect(widget.labels.close).toBe('Dismiss docs');
     expect(widget.shadowRoot?.querySelector('[data-c7-close]')?.getAttribute('aria-label')).toBe('Dismiss docs');
-    expect(widget.shadowRoot?.querySelector('[data-c7-send]')?.textContent).toBe('Ask now');
+    expect(widget.shadowRoot?.querySelector('[data-c7-send]')?.getAttribute('aria-label')).toBe('Ask now');
 
     const detachedTrigger = document.createElement('button');
     widget.customTrigger = detachedTrigger;
@@ -349,8 +375,6 @@ describe('Context7WidgetElement', () => {
 
     expect(widget.style.getPropertyValue('--c7-anchor-top')).toBe('472px');
     expect(widget.style.getPropertyValue('--c7-anchor-max-height')).toBe('760px');
-    expect(widget.style.getPropertyValue('--c7-anchor-origin')).toBe('bottom right');
-    expect(widget.style.getPropertyValue('--c7-anchor-translate-y')).toBe('8px');
 
     setElementRect(launcher, { bottom: 156, height: 56, left: 700, right: 840, top: 100, width: 140 });
     window.dispatchEvent(new Event('resize'));
@@ -358,8 +382,6 @@ describe('Context7WidgetElement', () => {
     await vi.waitFor(() => {
       expect(widget.style.getPropertyValue('--c7-anchor-top')).toBe('168px');
     });
-    expect(widget.style.getPropertyValue('--c7-anchor-origin')).toBe('top right');
-    expect(widget.style.getPropertyValue('--c7-anchor-translate-y')).toBe('-8px');
   });
 
   it('falls back to document dimensions for zero viewport dimensions', () => {
@@ -410,7 +432,6 @@ describe('Context7WidgetElement', () => {
     widget.open();
 
     expect(widget.style.getPropertyValue('--c7-anchor-top')).toBe('100px');
-    expect(widget.style.getPropertyValue('--c7-anchor-origin')).toBe('top right');
   });
 
   it('positions anchor widgets below the opener when there is not enough room above', () => {
@@ -434,7 +455,6 @@ describe('Context7WidgetElement', () => {
     trigger.click();
 
     expect(widget.style.getPropertyValue('--c7-anchor-top')).toBe('100px');
-    expect(widget.style.getPropertyValue('--c7-anchor-origin')).toBe('top right');
   });
 
   it('anchors programmatic opens to the configured external trigger', () => {
@@ -458,7 +478,6 @@ describe('Context7WidgetElement', () => {
     widget.open();
 
     expect(widget.style.getPropertyValue('--c7-anchor-top')).toBe('100px');
-    expect(widget.style.getPropertyValue('--c7-anchor-origin')).toBe('top right');
   });
 
   it('tracks visual viewport and observed element changes while open', async () => {

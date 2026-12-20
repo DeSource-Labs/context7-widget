@@ -2,7 +2,7 @@ import { copyText } from './clipboard.js';
 
 export const CONTEXT7_COPY_FEEDBACK_DELAY = 1600;
 
-export const context7CopyIconHtml = `<svg class="c7-copy-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="c7-copy-icon--copy" d="M5 5h9v9H5zM2 11V2h9"></path><path class="c7-copy-icon--copied" d="m3 8 3 3 7-7"></path></svg>`;
+export const context7CopyIconHtml = `<span class="c7-copy-icon" aria-hidden="true"></span>`;
 
 export const context7CopyIconsHtml = `${context7CopyIconHtml}<span aria-live="polite" class="c7-copy-status"></span>`;
 
@@ -87,10 +87,9 @@ export function syncContext7CopyButton(
 ): void {
   const label = copied ? copiedLabel : copyLabel;
   button.toggleAttribute('data-c7-copied', copied);
-  if (copied) button.setAttribute('aria-disabled', 'true');
-  else button.removeAttribute('aria-disabled');
-  button.setAttribute('aria-label', label);
-  button.setAttribute('title', label);
+  button.ariaDisabled = copied ? 'true' : null;
+  button.ariaLabel = label;
+  button.title = label;
   const status = button.querySelector<HTMLElement>('.c7-copy-status');
   if (status) status.textContent = copied ? copiedLabel : '';
 }

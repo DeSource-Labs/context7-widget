@@ -6,7 +6,6 @@ import {
   callContext7ListenerSafely,
   cancelRenderFrame,
   captureTriggerAccessibility,
-  compactContext7WidgetOptions,
   createContext7CopyActionController,
   createContext7ConversationEngine,
   createContext7ConversationRenderBridge,
@@ -22,8 +21,10 @@ import {
   resolveContext7CustomTrigger,
   resolveContext7MarkdownBaseUrl,
   resolveContext7WidgetConfig,
+  restoreContext7Panel,
   restoreTriggerAccessibility,
   syncContext7CopyButton,
+  toggleContext7Expansion,
   trapFocus,
   updateAnchorPosition,
   type Context7ConversationEvent,
@@ -91,37 +92,6 @@ interface CompletedMarkdownProps {
 
 const STICKY_SCROLL_THRESHOLD = 48;
 
-const CLOSE_ICON = (
-  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
-    <path d="M18 6 6 18" />
-    <path d="m6 6 12 12" />
-  </svg>
-);
-
-const SEARCH_ICON = (
-  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
-    <circle cx="11" cy="11" r="8" />
-    <path d="m21 21-4.35-4.35" />
-  </svg>
-);
-
-const LAUNCHER_ICON = (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M8 9h8" />
-    <path d="M8 13h6" />
-    <path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12" />
-  </svg>
-);
-
 const CompletedMarkdown = memo(function CompletedMarkdown({
   content,
   copyCodeLabel,
@@ -167,27 +137,14 @@ function renderMessage(
           aria-disabled={copied || undefined}
           aria-label={copyLabel}
           className="c7-copy-answer"
+          part="answer-copy"
           data-c7-copy-answer
           data-c7-copied={copied ? '' : undefined}
           title={copyLabel}
           type="button"
           onClick={onCopy}
         >
-          <svg
-            className="c7-copy-icon"
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path className="c7-copy-icon--copy" d="M5 5h9v9H5zM2 11V2h9"></path>
-            <path className="c7-copy-icon--copied" d="m3 8 3 3 7-7"></path>
-          </svg>
+          <span className="c7-copy-icon" aria-hidden="true"></span>
           <span aria-live="polite" className="c7-copy-status">
             {copied ? config.labels.copied : ''}
           </span>
@@ -199,51 +156,7 @@ function renderMessage(
 
 export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetProps>(
   function Context7Widget(props, forwardedRef) {
-    const config = useMemo(
-      () =>
-        resolveContext7WidgetConfig(
-          compactContext7WidgetOptions({
-            backdrop: props.backdrop,
-            closeOnOutsideClick: props.closeOnOutsideClick,
-            color: props.color,
-            defaultOpen: props.defaultOpen,
-            initialMessage: props.initialMessage,
-            labels: props.labels,
-            launcherLabel: props.launcherLabel,
-            launcherVariant: props.launcherVariant,
-            library: props.library,
-            linkBaseUrl: props.linkBaseUrl,
-            panelHeight: props.panelHeight,
-            panelWidth: props.panelWidth,
-            placeholder: props.placeholder,
-            position: props.position,
-            preset: props.preset,
-            theme: props.theme,
-            title: props.title,
-            widgetId: props.widgetId
-          })
-        ),
-      [
-        props.backdrop,
-        props.closeOnOutsideClick,
-        props.color,
-        props.defaultOpen,
-        props.initialMessage,
-        props.labels,
-        props.launcherLabel,
-        props.launcherVariant,
-        props.library,
-        props.linkBaseUrl,
-        props.panelHeight,
-        props.panelWidth,
-        props.placeholder,
-        props.position,
-        props.preset,
-        props.theme,
-        props.title,
-        props.widgetId
-      ]
-    );
+    const config = useMemo(() => resolveContext7WidgetConfig(props), [props]);
     const configRef = useRef(config);
     configRef.current = config;
     const initialMessageLibrary = config.library || config.labels.libraryFallback;
@@ -263,12 +176,13 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
     const lastFocusRef = useRef<Element | null>(null);
     const messageCounterRef = useRef(0);
     const mountedRef = useRef(false);
+    const previousDefaultOpenRef = useRef(config.defaultOpen);
     const previousOpenRef = useRef(false);
     const shouldFocusStopRef = useRef(false);
     const stickToBottomRef = useRef(true);
     const stateListenersRef = useRef(new Set<Context7WidgetStateListener>());
 
-    const [internalOpen, setInternalOpen] = useState(() => Boolean(props.defaultOpen));
+    const [internalOpen, setInternalOpen] = useState(config.defaultOpen);
     const actualOpen = props.open ?? internalOpen;
     const openRef = useRef(actualOpen);
     openRef.current = actualOpen;
@@ -507,11 +421,8 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
       stickToBottomRef.current = true;
       engine.reset();
       renderBridge.clearActiveAnswer();
-      copyActions.reset(false);
-      setCopiedAnswerIds(new Set());
-      const current = configRef.current;
-      const intro = current.initialMessage.replace(/\{library\}/g, current.library || current.labels.libraryFallback);
-      setDisplayItems([{ content: intro, id: nextMessageId(), kind: 'message', role: 'assistant' }]);
+      copyActions.reset();
+      setDisplayItems([]);
       setConversation([]);
       setShowTyping(false);
     }
@@ -599,16 +510,23 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
     }, [copyActions, engine, renderBridge]);
 
     useEffect(() => {
-      stickToBottomRef.current = true;
-      engine.reset();
-      renderBridge.clearActiveAnswer();
-      copyActions.reset(false);
-      setCopiedAnswerIds(new Set());
-      const intro = config.initialMessage.replace(/\{library\}/g, initialMessageLibrary);
-      setDisplayItems([{ content: intro, id: nextMessageId(), kind: 'message', role: 'assistant' }]);
-      setConversation([]);
-      setShowTyping(false);
-    }, [config.initialMessage, copyActions, engine, initialMessageLibrary, renderBridge]);
+      actionsRef.current?.reset();
+    }, [config.initialMessage, initialMessageLibrary]);
+
+    useLayoutEffect(() => {
+      if (previousDefaultOpenRef.current === config.defaultOpen) return;
+      previousDefaultOpenRef.current = config.defaultOpen;
+      const { defaultOpen, open } = propsRef.current;
+      if (config.defaultOpen && defaultOpen === undefined && open === undefined) handle.open();
+    }, [config.defaultOpen, handle]);
+
+    useLayoutEffect(() => {
+      if (!actualOpen || !config.expandable) return;
+      const panel = panelRef.current;
+      return () => {
+        restoreContext7Panel(panel);
+      };
+    }, [actualOpen, config.expandable]);
 
     useLayoutEffect(() => {
       const messages = messagesRef.current;
@@ -648,19 +566,21 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
       externalTriggerRef.current?.setAttribute('aria-expanded', String(actualOpen));
       launcherRef.current?.setAttribute('aria-expanded', String(actualOpen));
       if (actualOpen) {
-        lastFocusRef.current = document.activeElement;
+        const inline = configRef.current.position === 'inline';
+        lastFocusRef.current = inline ? null : document.activeElement;
         propsRef.current.onOpen?.(baseDetail());
+        if (inline) return;
         requestRenderFrame(() => {
           updateAnchor();
           if (openRef.current && !engine.isBusy()) inputRef.current?.focus({ preventScroll: true });
         });
       } else {
         propsRef.current.onClose?.(baseDetail());
-        const lastFocus = lastFocusRef.current;
-        if (lastFocus instanceof HTMLElement && lastFocus.isConnected) lastFocus.focus();
+        const target = lastFocusRef.current ?? getAnchorElement();
+        if (target instanceof HTMLElement && target.isConnected) target.focus();
         lastFocusRef.current = null;
       }
-    }, [actualOpen, engine, updateAnchor]);
+    }, [actualOpen, engine, getAnchorElement, updateAnchor]);
 
     useEffect(() => {
       if (!actualOpen || config.position !== 'center' || !rootRef.current) return;
@@ -726,7 +646,7 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
     }, [panelId, props.customTrigger]);
 
     useEffect(() => {
-      if (!actualOpen) return;
+      if (!actualOpen || config.position === 'inline') return;
       let frame: number | null = null;
       let resizeObserver: ResizeObserver | null = null;
       const viewport = window.visualViewport;
@@ -742,7 +662,7 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
         schedule();
       };
       const onOutside = (event: Event) => {
-        if (!configRef.current.closeOnOutsideClick) return;
+        if (!configRef.current.closeOnOutsideClick || panelRef.current?.hasAttribute('data-expanded')) return;
         const path = event.composedPath();
         if (rootRef.current && path.includes(rootRef.current)) return;
         if (externalTriggerRef.current && path.includes(externalTriggerRef.current)) return;
@@ -837,7 +757,7 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
     function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
       if (event.key === 'Escape' && actualOpen) {
         event.preventDefault();
-        close();
+        if (!restoreContext7Panel(panelRef.current)) close();
       } else if (
         event.key === 'Enter' &&
         !event.shiftKey &&
@@ -915,6 +835,7 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
       'default-open': String(config.defaultOpen),
       'launcher-variant': config.launcherVariant,
       library: config.library,
+      'message-style': config.messageStyle,
       open: actualOpen || undefined,
       'panel-height': config.panelHeight || undefined,
       'panel-width': config.panelWidth || undefined,
@@ -942,7 +863,7 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
           part="backdrop"
           aria-hidden="true"
           onClick={() => {
-            if (config.closeOnOutsideClick) close();
+            if (config.position !== 'inline' && config.closeOnOutsideClick) close();
           }}
         />
 
@@ -977,18 +898,26 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
           part="panel"
         >
           <header className="c7-header" part="header">
+            {config.headerIcon && <img className="c7-header-icon" part="header-icon" src={config.headerIcon} alt="" />}
             <div className="c7-title" part="title">
               {config.title}
             </div>
+            {config.expandable && (
+              <button
+                className="c7-expand"
+                part="expand-button"
+                type="button"
+                aria-label={config.labels.expand}
+                onClick={() => toggleContext7Expansion(panelRef.current!, config.labels, config.closeOnOutsideClick)}
+              />
+            )}
             <button
               className="c7-close"
               part="close-button"
               type="button"
               aria-label={config.labels.close}
               onClick={close}
-            >
-              {CLOSE_ICON}
-            </button>
+            ></button>
           </header>
 
           <div
@@ -1002,6 +931,34 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
             onClick={onDelegatedCopyClick}
             onScroll={onMessagesScroll}
           >
+            {config.initialMessage && (
+              <div className="c7-message c7-message--assistant" part="message assistant-message">
+                <CompletedMarkdown
+                  content={config.initialMessage.replace(/\{library\}/g, initialMessageLibrary)}
+                  copyCodeLabel={config.labels.copyCode}
+                  library={config.library}
+                  linkBaseUrl={config.linkBaseUrl}
+                />
+              </div>
+            )}
+            {displayItems.length === 0 && config.suggestions.length > 0 && (
+              <div className="c7-suggestions">
+                {config.suggestions.map((question) => (
+                  <button
+                    className="c7-suggestion"
+                    key={question}
+                    type="button"
+                    onClick={() => {
+                      setDraft(question);
+                      inputRef.current?.focus({ preventScroll: true });
+                      requestRenderFrame(resizeInput);
+                    }}
+                  >
+                    {question}
+                  </button>
+                ))}
+              </div>
+            )}
             {displayItems.map((item) => {
               if (item.kind === 'message') {
                 const completed = item.role === 'assistant' && !item.streaming;
@@ -1034,22 +991,10 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
               return (
                 <div key={item.id} className="c7-tool-call" part="tool-call">
                   <div className="c7-tool-header">
-                    {SEARCH_ICON}
                     <span>
                       {config.labels.searching}: {item.query}
                     </span>
-                    {!item.hasResult ? (
-                      <svg
-                        className="c7-spinner"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-                      </svg>
-                    ) : null}
+                    {!item.hasResult ? <span className="c7-spinner" aria-hidden="true"></span> : null}
                   </div>
                   {item.hasResult ? (
                     <div className="c7-tool-result">
@@ -1061,9 +1006,6 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
                         aria-expanded={item.expanded}
                         onClick={() => toggleTool(item.id)}
                       >
-                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="m6 9 6 6 6-6" />
-                        </svg>
                         <span>{item.expanded ? config.labels.hideResults : config.labels.viewResults}</span>
                       </button>
                       <section
@@ -1111,9 +1053,7 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
               className="c7-send"
               part="send-button"
               type="submit"
-            >
-              {busy ? config.labels.stop : config.labels.send}
-            </button>
+            />
           </form>
 
           <footer className="c7-footer" part="footer">
@@ -1168,7 +1108,6 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
             aria-haspopup="dialog"
             onClick={onLauncherClick}
           >
-            {LAUNCHER_ICON}
             <span className="c7-launcher-label">{config.launcherLabel}</span>
           </button>
         ) : null}

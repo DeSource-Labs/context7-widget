@@ -1,47 +1,134 @@
-.button,
-.icon-button,
-.lab-trigger {
-  align-items: center;
-  border: 0;
-  cursor: pointer;
+.iconbtn {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 6px;
+  min-width: 28px;
+  height: 30px;
+  color: inherit;
+  flex: none;
+}
+.iconbtn:hover {
+  background: #8882;
+  color: inherit;
+}
+.btn {
   display: inline-flex;
+  align-items: center;
   justify-content: center;
-  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 9px;
+  min-height: 49px;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  padding: 0 21px;
+  gap: 10px;
 }
-
-.lab-trigger {
-  width: 100%;
+.primary {
+  background: var(--mint);
+  color: #092115;
+  box-shadow:
+    0 2px 28px #60ef9a15,
+    inset 0 1px #dbffea8a;
 }
-
-.button {
-  border-radius: 8px;
-  font-weight: 750;
-  gap: 0.55rem;
-  min-height: 2.9rem;
-  padding: 0 1rem;
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease;
+.primary:hover {
+  color: #04190d;
+  background: #acffcf;
+  box-shadow: 0 1px 24px #88ffc431;
 }
-
-.button--primary {
-  background: var(--green);
-  color: #101513;
+.secondary {
+  background: #121a19b5;
+  border: 1px solid #e3fffa3b;
+  color: #f3f8f6;
 }
-
-.button--ghost {
-  background: rgba(247, 242, 232, 0.08);
+.secondary:hover {
+  border-color: #cafce8a1;
+  background: #15241eda;
+}
+.textlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mint);
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.012em;
+  margin-top: 24px;
+}
+.textlink:hover {
+  color: white;
+}
+.switcher {
+  width: fit-content;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: #ffffff05;
   border: 1px solid var(--line);
-  color: var(--ink);
+  border-radius: 9px;
+}
+.switcher button {
+  outline-offset: 0;
+  color: #aab4b3;
+  font-size: 14px;
+  font-weight: 510;
+  padding: 9px 14px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.switcher button:hover {
+  color: var(--title);
+}
+.switcher button[aria-pressed='true'] {
+  background: #293030;
+  box-shadow:
+    inset 0 0 0 1px #ffffff08,
+    0 2px 3px #0002;
+  color: var(--title);
+}
+.compact button {
+  padding: 6px 14px;
+  font-size: 13px;
+}
+.tabs {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.tabs button {
+  font-weight: 500;
+  font-size: 14px;
+  position: relative;
+  min-height: 45px;
+  color: var(--mute);
+}
+.tabs button[aria-pressed='true'] {
+  color: var(--mint);
+}
+.tabs button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--mint);
+}
+.tabs button:hover {
+  color: var(--title);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .button--primary:hover {
-    background: #a4ffcb;
-  }
+// Frame the label without clipping the ring or covering the active underline.
+:is(nav a, .tabs button, .docmobile):focus-visible {
+  position: relative;
+  outline: none;
 
-  .button--ghost:hover {
-    background: rgba(247, 242, 232, 0.12);
-    border-color: rgba(247, 242, 232, 0.32);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: max(3px, 50% - 18px) var(--focus-inset, -7px);
+    border: 2px solid var(--mint);
+    border-radius: 7px;
+    pointer-events: none;
   }
 }

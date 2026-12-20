@@ -45,7 +45,7 @@ async function writeSnippets(framework: Framework, pkg: string, write: Write) {
     snippets.map(({ filename, code }) => {
       const source = code
         .replace('/owner/repo', library)
-        .replace('Ask docs', 'Ask Docs AI')
+        .replace('Ask docs', 'Ask AI')
         .replace('@desource/context7-widget-angular/styles.css', '../dist/styles.css');
       return write(filename === 'nuxt.config.ts' ? 'defaults.ts' : filename, source);
     })
