@@ -188,8 +188,7 @@ context7-widget::part(title) {
 }
 
 context7-widget::part(send-button) {
-  min-width: 5rem;
-  text-transform: uppercase;
+  border-radius: 50%;
 }
 
 context7-widget::part(code-block) {

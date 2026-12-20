@@ -513,6 +513,11 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
     }, [config.initialMessage, initialMessageLibrary]);
 
     useLayoutEffect(() => {
+      const { defaultOpen, open } = propsRef.current;
+      if (config.defaultOpen && defaultOpen === undefined && open === undefined) handle.open();
+    }, [config.defaultOpen, handle]);
+
+    useLayoutEffect(() => {
       if (!actualOpen || !config.expandable) return;
       const panel = panelRef.current;
       return () => {
@@ -568,11 +573,11 @@ export const Context7Widget = forwardRef<Context7WidgetHandle, Context7WidgetPro
         });
       } else {
         propsRef.current.onClose?.(baseDetail());
-        const lastFocus = lastFocusRef.current;
-        if (lastFocus instanceof HTMLElement && lastFocus.isConnected) lastFocus.focus();
+        const target = lastFocusRef.current ?? getAnchorElement();
+        if (target instanceof HTMLElement && target.isConnected) target.focus();
         lastFocusRef.current = null;
       }
-    }, [actualOpen, engine, updateAnchor]);
+    }, [actualOpen, engine, getAnchorElement, updateAnchor]);
 
     useEffect(() => {
       if (!actualOpen || config.position !== 'center' || !rootRef.current) return;

@@ -290,8 +290,7 @@ wrap the core custom element. Override shared CSS variables or public parts:
 }
 
 .context7-widget [part~='send-button'] {
-  min-width: 5rem;
-  text-transform: uppercase;
+  border-radius: 50%;
 }
 
 .context7-widget-trigger {

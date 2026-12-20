@@ -125,6 +125,14 @@ describe('@desource/context7-widget-react', () => {
     expect(onKeyDown).toHaveBeenCalledOnce();
   });
 
+  it.each([{ open: false }, { defaultOpen: false }])('respects %o when switching to inline', (options) => {
+    const props = { ...options, library: '/owner/repo', onOpenChange: vi.fn() };
+    const container = mount(<Context7Widget {...props} />);
+    act(() => roots[0].render(<Context7Widget {...props} position="inline" />));
+    expect(container.querySelector('dialog')!.open).toBe(false);
+    expect(props.onOpenChange).not.toHaveBeenCalled();
+  });
+
   it('embeds the panel without grabbing focus and keeps the draft through expansion', async () => {
     const outside = document.createElement('button');
     document.body.append(outside);

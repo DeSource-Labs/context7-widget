@@ -787,6 +787,7 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
 
   private commitOpen(value: boolean): void {
     if (this.isOpen() === value) return;
+    const inline = this.resolvedPosition() === 'inline';
     if (!value) {
       restoreContext7Panel(this.panel()?.nativeElement);
       this.openState.set(false);
@@ -795,10 +796,11 @@ export class Context7Widget implements AfterViewInit, OnChanges, OnDestroy, Cont
       this.releaseModalState();
       this.closed.emit(this.detail());
       this.notifyState();
-      if (this.lastFocus instanceof HTMLElement && this.lastFocus.isConnected) this.lastFocus.focus();
+      const target = this.lastFocus ?? this.getAnchorElement();
+      if (inline && this.launcher()) requestRenderFrame(() => this.launcher()?.nativeElement.focus());
+      else if (target instanceof HTMLElement && target.isConnected) target.focus();
       return;
     }
-    const inline = this.resolvedPosition() === 'inline';
     this.lastFocus = inline ? null : this.document.activeElement;
     this.openState.set(true);
     this.syncModalState();

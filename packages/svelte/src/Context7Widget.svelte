@@ -243,7 +243,9 @@
       releaseModalState();
       emitCallback('c7:close', detail());
       notifyState();
-      if (lastFocus instanceof HTMLElement && lastFocus.isConnected) lastFocus.focus();
+      const target = lastFocus ?? getAnchorElement();
+      if (inline && launcher) void tick().then(() => launcher?.focus());
+      else if (target instanceof HTMLElement && target.isConnected) target.focus();
       return;
     }
     lastFocus = inline ? null : document.activeElement;

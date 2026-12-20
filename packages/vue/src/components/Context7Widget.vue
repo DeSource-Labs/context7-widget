@@ -480,7 +480,9 @@ const commitOpen = (value: boolean) => {
     unbindFloatingListeners();
     emit('close', detail());
     notifyState();
-    if (lastFocus instanceof HTMLElement && lastFocus.isConnected) lastFocus.focus();
+    const target = lastFocus ?? getAnchorElement();
+    if (inline && launcher.value) nextTick(() => launcher.value?.focus());
+    else if (target instanceof HTMLElement && target.isConnected) target.focus();
     return;
   }
 

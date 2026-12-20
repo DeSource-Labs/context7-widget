@@ -269,9 +269,7 @@ export class Context7WidgetElement extends BaseHTMLElement {
 
   open(): void {
     if (this.isOpen()) return;
-    this._lastFocus =
-      this._root.activeElement ??
-      (this._config.position === 'inline' ? this._elements.launcher : document.activeElement);
+    this._lastFocus = this._config.position === 'inline' ? null : (this._root.activeElement ?? document.activeElement);
     this.setAttribute('open', '');
     this._syncModalState();
     this._syncExpandedState();
@@ -292,9 +290,8 @@ export class Context7WidgetElement extends BaseHTMLElement {
     this._unbindFloatingListeners();
     this._emit('c7:close');
 
-    if (this._lastFocus instanceof HTMLElement && this._lastFocus.isConnected) {
-      this._lastFocus.focus();
-    }
+    const target = this._lastFocus ?? this._getAnchorElement();
+    if (target instanceof HTMLElement && target.isConnected) target.focus();
   }
 
   toggle(): void {

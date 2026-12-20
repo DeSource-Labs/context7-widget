@@ -139,6 +139,24 @@ export function testContext7WidgetDemo(containerSelector: string, selectors: Con
       await expect(panel(widget)).toBeVisible();
     });
 
+    for (const [mode, selector] of [
+      ['managed', '.context7-widget-trigger'],
+      ['external', selectors.externalTrigger],
+      ['built-in', '[part~="launcher"]']
+    ] as const) {
+      test(`opens inline without moving focus and returns focus to the ${mode} trigger on close`, async () => {
+        await container.locator(selectors.triggerMode).selectOption(mode);
+        const position = container.locator(selectors.position);
+        await position.focus();
+        await position.selectOption('inline');
+        await expect(panel(widget)).toBeVisible();
+        await expect(position).toBeFocused();
+        await widget.getByRole('button', { name: 'Close chat' }).press('Enter');
+        await expect(panel(widget)).toBeHidden();
+        await expect(container.locator(selector)).toBeFocused();
+      });
+    }
+
     test('returns focus to the built-in launcher after Escape', async () => {
       await container.locator(selectors.triggerMode).selectOption('built-in');
       const launcher = widget.locator('[part~="launcher"]');

@@ -49,7 +49,7 @@
       Position<select bind:value={position} data-testid="position">
         <option>bottom-right</option><option>bottom-left</option><option>top-right</option><option>
           top-left
-        </option><option>center</option><option>anchor</option>
+        </option><option>center</option><option>anchor</option><option>inline</option>
       </select>
     </label>
     <label>

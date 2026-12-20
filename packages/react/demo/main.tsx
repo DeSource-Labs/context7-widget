@@ -77,7 +77,7 @@ function Demo() {
             value={position}
             onChange={(event) => setPosition(event.target.value as Context7Position)}
           >
-            {['bottom-right', 'bottom-left', 'top-right', 'top-left', 'center', 'anchor'].map((value) => (
+            {['bottom-right', 'bottom-left', 'top-right', 'top-left', 'center', 'anchor', 'inline'].map((value) => (
               <option key={value}>{value}</option>
             ))}
           </select>
